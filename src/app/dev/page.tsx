@@ -18,7 +18,7 @@ export default function DevPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Enquête complète</h2>
         <p className="text-zinc-600">
-          Appelle <code>/api/search</code> comme le fera le formulaire du visiteur et affiche les événements du
+          Appelle <code>/api/search</code> comme le formulaire du visiteur et affiche les événements du
           moteur, sans la réponse brute.
         </p>
         <InvestigationConsole />

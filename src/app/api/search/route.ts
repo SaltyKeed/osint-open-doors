@@ -42,7 +42,7 @@ export async function POST(request: Request): Promise<Response> {
   const followUp = followUpSchema.safeParse(body);
   if (!query.success || !followUp.success) return invalidRequest();
 
-  // request.signal is aborted when the visitor leaves the page.
+  // request.signal is aborted by a new search or a full page load (erase, reload, closed tab), T20.
   const events = investigate([...queryIdentifiers(query.data), ...followUp.data.confirmedProfiles], SOURCES, {
     signal: request.signal,
     alreadySearched: followUp.data.searched,
