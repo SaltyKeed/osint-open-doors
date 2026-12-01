@@ -4,9 +4,12 @@ Ce fichier suit l'efficacité de l'outil d'une version à l'autre (T11). Le
 panel est formé de volontaires qui ont donné leur accord : pour l'instant
 Tiago et Enzo. Seuls des nombres sont notés ici, jamais une donnée trouvée.
 
-## Critère de réussite
+## Indicateurs
 
-| Mesure | Seuil |
+Le critère de réussite est dans T20 (`DECISIONS.md`). Les seuils de T11 restent
+des repères pour comparer deux versions.
+
+| Mesure | Repère (T11) |
 | --- | --- |
 | Champs de la fiche remplis (confirmé ou probable), en moyenne sur le panel | Au moins 25 % des 30 champs |
 | Ville de résidence (C1) trouvée | Pour au moins la moitié du panel |

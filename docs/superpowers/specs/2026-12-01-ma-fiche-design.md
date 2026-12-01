@@ -92,7 +92,7 @@ envoyées. `source-done` ne contient aucun champ d'une fiche.
 
 ### Ville choisie dans l'annuaire
 
-Au deuxième tour, le navigateur envoie `confirmedValues` : les villes (C1) des
+Au deuxième tour, le navigateur envoie `confirmedCities` : les villes (C1) des
 cartes de l'annuaire que le visiteur a cochées. `follow-up.ts` les valide : 3
 valeurs au plus, 100 caractères au plus, sinon `invalid_request`. Le moteur les
 ajoute aux valeurs des dorks et aux indices confirmés. Le commentaire

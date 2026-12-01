@@ -1094,6 +1094,8 @@ de réponses entre les élèves et l'assistant.
 
 ### Critère de réussite
 
+Remplacé par T20.
+
 | Mesure | Seuil |
 | --- | --- |
 | Champs de la fiche remplis (confirmé ou probable), en moyenne sur le panel | Au moins 25 % des 30 champs |
@@ -1222,6 +1224,8 @@ Le plan se termine par « Ce qu'un attaquant pourrait faire de plus » : les
 techniques de `CADRAGE.md`, section 6.4, expliquées sans être exécutées.
 
 ### Planning
+
+Remplacé par T20.
 
 | Période | Travail |
 | --- | --- |
@@ -1415,6 +1419,77 @@ tapées. Le minuteur d'inactivité (#32) appellera la même fonction.
 Next.js garde au plus 3 pages : la fiche serait perdue après une quatrième.
 L'écran de la fiche devra garder son état dans la mise en page commune.
 
+## T20. Écran « Ma fiche » : la piste
+
+Date : 2026-12-01
+
+Le visiteur doit comprendre comment on l'a trouvé et quoi faire. Le but reste
+aussi de trouver le plus d'informations possible sur lui, sans assouplir les
+règles de confiance. La fiche peut être presque vide (T14) : l'écran doit
+apprendre quelque chose dans ce cas aussi. Le détail est dans
+`superpowers/specs/2026-12-01-ma-fiche-design.md`.
+
+### Présenter la fiche
+
+| Approche | Avantages | Inconvénients |
+| --- | --- | --- |
+| **La piste : une branche par information saisie (retenu)** | Répond à « comment » et à « quoi faire » ; « rien trouvé » est un résultat. | Étend le flux du moteur ; branches à replier quand il y a beaucoup de résultats. |
+| La fiche par catégories | Proche de la console ; montre beaucoup d'informations. | Le chemin est caché derrière un clic ; 2 champs sur 30 paraissent vides. |
+| Trois étapes guidées | Simple, rapide. | Le chemin est séparé de la découverte ; chaque étape doit marcher sans données. |
+
+### Flux du moteur (lot 1)
+
+- `source-done` dit qu'une source a répondu, pour quel identifiant et avec
+  combien de fiches, même 0. Les fiches cachées sont comptées, jamais leur
+  contenu. Pour les dorks, il part seulement si une recherche a été envoyée.
+- `lead` nomme la source qui a trouvé l'identifiant ; `source-failed` donne
+  l'identifiant cherché.
+- La ville d'une carte d'annuaire cochée part avec le deuxième tour
+  (`confirmedCities`, 3 au plus). Elle sert au dork « nom et ville » et
+  compte comme indice. Si plusieurs villes sont cochées, seule la plus courte
+  est cherchée. Seules les villes cochées depuis le dernier tour
+  partent, pour ne pas payer deux fois la même recherche. Elle lève la limite
+  qui était notée dans `investigation.ts` (T6).
+
+- WhatsMyName est en échec quand aucun de ses sites n'a répondu (réseau
+  bloqué) : `source-done` avec 0 dirait « rien trouvé » à tort.
+
+Limites : la source « page de profil » répond « aucune fiche » quand la page est
+illisible. WhatsMyName répond normalement dès qu'un seul site a répondu. Pour
+un nom qui a plus de 3 homonymes dans l'annuaire, `records` vaut 1 : ce n'est
+pas un nombre de personnes.
+
+### Critère de réussite
+
+Il remplace le seuil de 25 % de T11 : 5 testeurs qui ne connaissent pas le
+projet terminent le parcours sans aide (#37), et chacun sait citer une chose
+trouvée ou pas trouvée sur lui et un geste à faire. Le taux de remplissage et
+la ville restent notés dans `MESURES.md` comme indicateurs.
+
+### Planning
+
+Il remplace celui de T11. Les lots 1 à 4 suffisent pour que la fiche soit
+terminée ; les lots 5 à 7 peuvent être coupés.
+
+| Lot | Contenu | Prévu pour |
+| --- | --- | --- |
+| 1 | Flux étendu, ville choisie réutilisée | 2026-12-03 |
+| 2 | État dans la mise en page, formulaire, consentement | 2026-12-07 |
+| 3 | Piste, cartes à confirmer, masquage, gestes, fiche vide, pannes | 2026-12-14 |
+| 4 | Boîte de dialogue d'effacement et minuteur | 2026-12-16 |
+| 5 | Maigret (T15) | 2026-12-23 |
+| 6 | LeakCheck, Keybase, Chess.com, dorks élargis | 2027-01-06 |
+| 7 | Liens de recherche d'image (T17) | 2027-01-06, si le temps le permet |
+
+Docker et le mode kiosque (#33) sont à terminer pour le 2027-01-06, les tests
+et la répétition générale vont du 2027-01-06 au 2027-01-14.
+
+### Onglets ouverts
+
+Un lien ouvert dans un nouvel onglet n'est pas fermé par l'effacement. L'élève
+présent au stand ferme ces onglets entre deux visiteurs, à la main. À revoir
+avec le mode kiosque (#33).
+
 ## Récapitulatif
 
 | Couche | Choix | Plan B |
@@ -1455,3 +1530,5 @@ L'écran de la fiche devra garder son état dans la mise en page commune.
 | Effacement | Chargement complet de l'accueil, page rendue par le cache du navigateur rechargée (T19) | Vider l'état de chaque page |
 | Outils de l'enseignant | Sources ouvertes, gratuites et légales seulement ; Maigret, domaine personnel, liens d'image inversée, catalogue HIBP, chacun décidé à son étape (T14 à T18) | Contenu des fuites par des services payants (écarté par l'enseignant) |
 | Rebond des comptes trouvés par pseudo | Aucun identifiant pour l'instant, à revoir avec Maigret (T14) | Adresse renvoyée comme `PROFIL` |
+| Écran de la fiche | La piste : une branche par information saisie, avec le geste à faire (T20) | Fiche par catégories |
+| Critère de réussite | 5 testeurs terminent le parcours sans aide et citent une découverte et un geste (T20, remplace le seuil de T11) | 25 % des champs remplis |
