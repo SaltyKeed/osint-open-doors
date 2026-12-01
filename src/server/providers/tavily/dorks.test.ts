@@ -18,6 +18,11 @@ describe("buildDorks", () => {
     expect(dorks[0]).toMatchObject({ kind: "value", field: "I1", query: '"Léa Martin" "Neuchâtel"', second: ["Neuchâtel"], romandie: false });
   });
 
+  it("dork 1: a quote in the city, which comes from the browser (T20), cannot change the query", () => {
+    const [dork] = buildDorks({ name: "Léa Martin", values: { C1: ['Neuchâtel" OR "x'] }, onlyValues: true });
+    expect(dork?.query).toBe('"Léa Martin" "Neuchâtel OR x"');
+  });
+
   it("dork 2: name and the shortest employer value", () => {
     expect(dorks[1]).toMatchObject({ kind: "value", field: "E1", query: '"Léa Martin" "Exemple SA"', romandie: false });
   });

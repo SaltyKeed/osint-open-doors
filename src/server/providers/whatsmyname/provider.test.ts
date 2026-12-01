@@ -117,6 +117,23 @@ describe("whatsMyName source", () => {
     });
   });
 
+  it("fails when no site gave an answer: the network is blocked, it is not « nothing found » (T20)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("fetch failed"))));
+    await expect(whatsMyName.investigate(pseudo, new AbortController().signal)).rejects.toThrow("whatsmyname: no site answered");
+  });
+
+  it("finds nothing when a site says the account is missing", async () => {
+    const first = WMN_SITES[0]!;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url !== first.uri_check.replace("{account}", "lmartin_06")) throw new TypeError("fetch failed");
+        return new Response(`<html>${first.m_string}</html>`, { status: first.m_code });
+      }),
+    );
+    expect(await whatsMyName.investigate(pseudo, new AbortController().signal)).toEqual([]);
+  });
+
   it("does not call fetch for a type it does not accept", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

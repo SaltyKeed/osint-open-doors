@@ -6,7 +6,7 @@ import type { Identifier } from "@/server/domain/identifier";
 import type { InvestigationEvent } from "@/server/investigation";
 import { summarize, type Urgency } from "@/shared/summary";
 import { FIELDS } from "./dev-console";
-import { accountAddresses, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
+import { accountAddresses, cardCities, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
 import { splitNdjson } from "./ndjson";
 
 const isWebAddress = (value: string) => /^https?:\/\//i.test(value);
@@ -108,7 +108,7 @@ export function InvestigationConsole() {
   }
 
   async function continueInvestigation() {
-    // Only accounts are searched again; a directory card is confirmed for the display only (T13).
+    // Only accounts are searched again; a directory card gives its city to the dorks (T13, T20).
     const newlyConfirmed = accountAddresses(cards, ticked);
     // Accounts confirmed in an earlier round were searched then: they are inputs, so no lead event says so.
     const searchedAccounts = confirmedAccounts.current.map((value): Identifier => ({ type: "PROFIL", value }));
@@ -133,10 +133,13 @@ export function InvestigationConsole() {
       ),
     );
     setTicked(new Set());
-    await runRound({ ...firstInput.current, confirmedProfiles: confirmedAccounts.current, searched });
+    // Only the cities ticked now: an earlier one was searched then, and would use the search quota again (T20).
+    const confirmedCities = cardCities(cards, ticked);
+    await runRound({ ...firstInput.current, confirmedProfiles: confirmedAccounts.current, searched, confirmedCities });
   }
 
   const leads = events.filter((e) => e.type === "lead");
+  const answered = events.filter((e) => e.type === "source-done");
   const failed = events.filter((e) => e.type === "source-failed");
   const done = events.findLast((e) => e.type === "done");
   // Hidden records add up over the rounds.
@@ -202,7 +205,7 @@ export function InvestigationConsole() {
             <ul className="list-inside list-disc font-mono text-xs">
               {leads.map((lead, i) => (
                 <li key={i}>
-                  {lead.identifier.type}:{lead.identifier.value} ({lead.confidence}) : {pathText(lead.path)}
+                  {lead.identifier.type}:{lead.identifier.value} ({lead.confidence}, {lead.source}) : {pathText(lead.path)}
                 </li>
               ))}
             </ul>
@@ -302,13 +305,26 @@ export function InvestigationConsole() {
           </div>
         )}
 
+        {answered.length > 0 && (
+          <div>
+            <h3 className="font-medium">Sources interrogées</h3>
+            <ul className="list-inside list-disc font-mono text-xs">
+              {answered.map((a, i) => (
+                <li key={i}>
+                  {a.source} ({a.identifier.type}:{a.identifier.value}) : {a.records} fiche(s)
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {failed.length > 0 && (
           <div>
             <h3 className="font-medium">Sources en échec</h3>
             <ul className="list-inside list-disc font-mono text-xs">
               {failed.map((f, i) => (
                 <li key={i}>
-                  {f.source} ({f.reason})
+                  {f.source} ({f.reason}) : {f.identifier.type}:{f.identifier.value}
                 </li>
               ))}
             </ul>
