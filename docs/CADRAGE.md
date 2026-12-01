@@ -311,7 +311,8 @@ mesure (T4).
 Il n'y a pas de limite de profondeur ni de durée totale (décision du
 2026-11-16). Chaque appel à une source a 8 secondes. L'enquête s'arrête
 d'elle-même quand les rebonds ne donnent plus rien de nouveau, ou quand le
-visiteur quitte la page. Une source dont le quota est atteint (HTTP 429) est
+visiteur efface ses données, recharge ou ferme le site, ou lance une autre
+recherche (T20). Une source dont le quota est atteint (HTTP 429) est
 sautée jusqu'à la fin de l'enquête et l'écran l'indique ; une source en
 panne ne saute que l'appel en cours.
 
@@ -432,8 +433,8 @@ Règles :
   sans IA (T1). Le contenu des règles est dans T11 et le calcul, fait par le
   navigateur avec `summarize` (`src/shared/summary.ts`), dans T12.
 
-La forme de l'interface (écrans, graphe, identité visuelle) sera décidée plus
-tard. La console `/dev` actuelle sert seulement aux tests.
+L'écran de la fiche est décidé dans T20 (la piste). L'identité visuelle le sera
+plus tard. La console `/dev` sert seulement aux tests.
 
 ## 9. Invariants
 

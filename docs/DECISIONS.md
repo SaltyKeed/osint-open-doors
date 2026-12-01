@@ -1459,6 +1459,24 @@ illisible. WhatsMyName répond normalement dès qu'un seul site a répondu. Pour
 un nom qui a plus de 3 homonymes dans l'annuaire, `records` vaut 1 : ce n'est
 pas un nombre de personnes.
 
+### État et consentement (lot 2)
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **État dans la mise en page commune (retenu)** | La fiche survit à la visite de plusieurs labos ; la recherche continue pendant un labo, donc le menu n'est pas bloqué. | Un composant client autour de tout le site. |
+| État dans la page `/osint` | Plus simple. | Next.js garde 3 pages : la fiche est perdue à la quatrième ; quitter la page annule la recherche. |
+
+La limite notée à la fin de T19 est donc levée. La console `/dev` utilise le
+même état que `/osint`. La logique des deux tours est dans `src/app/_search/` :
+un dossier privé (`_`) n'est pas une adresse du site. Un flux qui s'arrête sans
+`done` est « interrompu » et garde ce qui est reçu.
+
+La liste des services qui reçoivent les données (`src/shared/services.ts`) est
+fixe et affichée avant le consentement. Elle contient aussi les sources sans
+clé : elle annonce plus que ce qui part, jamais moins. Un test échoue si une
+source du registre n'y est pas. La case est vide au départ ; son texte est à
+confirmer pour les mineurs (#62).
+
 ### Critère de réussite
 
 Il remplace le seuil de 25 % de T11 : 5 testeurs qui ne connaissent pas le

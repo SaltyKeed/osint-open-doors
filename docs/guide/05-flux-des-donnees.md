@@ -75,6 +75,8 @@ sont dans le dossier de la source.
 
 ## À mettre à jour en même temps
 
+- Une nouvelle source : son entrée dans `src/shared/services.ts`, qui dit au
+  visiteur ce qu'elle reçoit. Un test échoue si elle manque.
 - Le test du mapper (`mapper.test.ts`), en premier. Il compare le résultat
   avec `toStrictEqual` : il échoue tant que le mapper ne produit pas
   exactement le nouvel objet, ni plus ni moins.
