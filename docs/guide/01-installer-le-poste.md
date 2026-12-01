@@ -86,8 +86,8 @@ détail de cette commande et des suivantes est dans
 [Commandes du projet](02-commandes.md).
 
 Pour vérifier que tout fonctionne, lancer `npm run dev` et ouvrir l'adresse
-affichée dans le terminal (`http://localhost:3000`). La page par défaut de
-Next.js s'affiche.
+affichée dans le terminal (`http://localhost:3000`). La page d'accueil du
+site s'affiche, avec les entrées OSINT et LABOS.
 
 ## Docker Desktop
 

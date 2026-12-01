@@ -1,7 +1,8 @@
 # Architecture de OSINT Open Doors
 
-OSINT Open Doors est un outil d'enquête prévu pour les portes ouvertes du
-CPNE. Un volontaire remplit un formulaire avec ses propres informations
+OSINT Open Doors est le site des portes ouvertes du CPNE. Il a deux parties
+(T19) : LABOS, des exercices courts et indépendants, et OSINT, un outil
+d'enquête. Pour OSINT, un volontaire remplit un formulaire avec ses propres informations
 (email, téléphone, pseudo, nom et prénom, T8). L'outil rebondit d'une
 information à l'autre, reconstitue sa fiche de vie à partir de ce qui est
 public et légal et donne un plan d'action (T1).
@@ -27,7 +28,7 @@ public et légal et donne un plan d'action (T1).
 | Données personnelles jamais dans l'URL | La recherche se fait uniquement en `POST`. |
 | Clés API côté serveur uniquement | Le code serveur se trouve dans `src/server/` et est protégé par `import "server-only"`. Le code partagé avec le navigateur est dans `src/shared/` et n'utilise aucune clé. |
 | Le serveur n'ouvre pas n'importe quelle adresse | La source `profile-page` reçoit une adresse du navigateur : elle n'ouvre que les domaines de la liste WhatsMyName, sans port, identifiants ni adresse IP, seulement s'ils se résolvent vers des adresses publiques (`public-ip.ts`), et suit trois redirections au plus, chacune revérifiée (SSRF, T10). |
-| Effacement côté poste | Bouton « Effacer et terminer » et reset automatique après une période d'inactivité. |
+| Effacement côté poste | Bouton « Effacer et terminer » du menu : chargement complet de l'accueil, qui vide aussi les pages que Next.js garde cachées ; une page rendue par le cache du navigateur est rechargée (T19). Les champs de saisie portent `autoComplete="off"`. Reset automatique après une période d'inactivité : pas encore codé (#32). |
 
 ## 3. Vue d'ensemble
 
@@ -35,7 +36,7 @@ public et légal et donne un plan d'action (T1).
  ┌──────────── Navigateur (PC école, mode kiosque) ─────────────┐
  │  Formulaire + consentement → écran de résultats             │
  │  • POST uniquement, autocomplete="off", pas de localStorage  │
- │  • reset automatique après inactivité                        │
+ │  • reset automatique après inactivité (prévu, #32)           │
  └───────────────────────────┬──────────────────────────────────┘
                              │ POST /api/search
  ┌───────────────────────────▼──────────────────────────────────┐
@@ -62,7 +63,10 @@ dossier dans `providers/` et une ligne dans `registry.ts`.
 ```text
 src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
-│   ├── page.tsx                  ← formulaire + consentement
+│   ├── page.tsx                  ← accueil : OSINT et LABOS (T19)
+│   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
+│   ├── osint/page.tsx            ← recherche de la fiche, écran pas encore codé
+│   ├── labos/                    ← page des labos, liste labos.ts, un dossier par labo (T19)
 │   ├── api/search/route.ts       ← valide l'input, appelle le service, répond
 │   ├── dev/                      ← console de test : sources une par une, enquête complète (npm run dev uniquement, D18)
 │   └── api/dev/search/route.ts   ← réponses brutes pour la console (404 en production)

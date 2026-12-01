@@ -99,6 +99,8 @@ adresses de l'application. C'est ce qu'on appelle l'**App Router**.
 ```text
 src/app/
 ├── page.tsx                  →  GET  /                 une page
+├── osint/page.tsx            →  GET  /osint            une page
+├── labos/page.tsx            →  GET  /labos            une page
 ├── dev/page.tsx              →  GET  /dev              une page
 ├── api/search/route.ts       →  POST /api/search       des données
 └── api/dev/search/route.ts   →  POST /api/dev/search   des données
