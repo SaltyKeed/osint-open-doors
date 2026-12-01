@@ -1,6 +1,10 @@
 # OSINT Open Doors
 
-Outil d'enquête OSINT pour les portes ouvertes du CPNE. Un volontaire saisit
+Site des portes ouvertes du CPNE pour former les visiteurs à leurs données en
+ligne (`docs/DECISIONS.md`, T19). Il a deux parties : OSINT, la recherche de la
+fiche du visiteur, dont l'écran reste à coder, et LABOS, des exercices courts.
+
+La partie OSINT est un outil d'enquête. Un volontaire saisit
 ses propres informations (email, téléphone, pseudo, nom et prénom) sur un PC
 de l'école. L'outil rebondit d'une information à l'autre et reconstitue sa
 fiche de vie à partir de ce qui est public et légal, avec un plan d'action
@@ -46,7 +50,9 @@ Guide, à lire dans l'ordre :
 6. [Fonctionnement de l'enquête](docs/guide/06-fonctionnement-de-l-enquete.md) :
    identifiants, niveaux de confiance, rebonds, constats et sources,
    expliqués simplement.
-7. [Glossaire](docs/guide/glossaire.md) : définition des termes techniques.
+7. [Créer un labo](docs/guide/07-creer-un-labo.md) : règles et étapes pour
+   ajouter un exercice à la page LABOS.
+8. [Glossaire](docs/guide/glossaire.md) : définition des termes techniques.
 
 Documents de référence :
 

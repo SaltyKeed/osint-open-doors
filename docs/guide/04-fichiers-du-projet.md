@@ -25,7 +25,6 @@ ne sont pas versionnés. L'organisation du code est décrite dans
 | `node_modules/` | Dépendances installées par `npm ci` | Non |
 | `package.json` | Nom du projet, scripts et dépendances | Oui |
 | `package-lock.json` | Versions exactes de toutes les dépendances | Oui |
-| `public/` | Fichiers statiques servis tels quels | Oui |
 | `src/` | Code de l'application | Oui |
 | `tsconfig.json` | Configuration de TypeScript | Oui |
 | `tsconfig.tsbuildinfo` | Cache de TypeScript, généré automatiquement | Non |
@@ -37,8 +36,8 @@ Les dossiers non versionnés sont recréés par les outils : `node_modules/` par
 
 ## Le dossier src aujourd'hui
 
-Le dossier `src/` contient la page par défaut de Next.js, la route de
-recherche, le domaine et le premier provider. Les fichiers de test
+Le dossier `src/` contient les pages du site, la route de recherche, le
+domaine et les sources. Les fichiers de test
 (`*.test.ts`) ne sont pas listés : chacun est à côté du fichier qu'il teste.
 
 ```text
@@ -48,6 +47,11 @@ src/
 │   ├── globals.css
 │   ├── layout.tsx
 │   ├── page.tsx
+│   ├── site-header.tsx
+│   ├── osint/page.tsx
+│   ├── labos/
+│   │   ├── page.tsx
+│   │   └── labos.ts
 │   ├── api/search/route.ts
 │   ├── dev/
 │   │   ├── page.tsx
@@ -120,8 +124,14 @@ src/
 
 - `layout.tsx` est la mise en page commune à toutes les pages : il contient
   les balises `<html>` et `<body>` et charge les polices et `globals.css`.
-- `page.tsx` est la page d'accueil, affichée à l'adresse `/`. Elle sera
-  remplacée par le formulaire de recherche.
+- `page.tsx` est la page d'accueil, affichée à l'adresse `/` : deux entrées,
+  OSINT et LABOS.
+- `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
+  « Effacer et terminer ».
+- `osint/page.tsx` recevra la recherche de la fiche. Elle n'a qu'une phrase
+  d'attente pour l'instant.
+- `labos/page.tsx` affiche une carte par entrée de `labos.ts`. Pour ajouter un
+  labo : [Créer un labo](07-creer-un-labo.md).
 - `globals.css` importe Tailwind CSS et définit les couleurs et les polices
   de base.
 - `favicon.ico` est l'icône affichée dans l'onglet du navigateur.
@@ -265,12 +275,6 @@ l'annuaire est sauté).
 
 Fichier de types généré par Next.js, par exemple à chaque `npm run dev` ou
 `npm run build`. Il ne doit pas être modifié et n'est pas versionné.
-
-## public
-
-Fichiers statiques servis tels quels à la racine du site : `public/next.svg`
-est accessible à l'adresse `/next.svg`. Les fichiers actuels sont les images
-de la page par défaut de Next.js.
 
 ## .github
 

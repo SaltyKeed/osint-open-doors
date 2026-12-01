@@ -1330,6 +1330,49 @@ téléphone trouvé en route. Chaque requête lit au plus
 3 résultats. La limite exacte et l'usage aux portes ouvertes sont à
 confirmer par écrit auprès de search.ch.
 
+## T19. Site en deux parties, OSINT et LABOS
+
+Date : 2026-12-01
+
+Après une discussion avec les enseignants, le stand doit aussi former les
+visiteurs à leurs données en ligne et à leurs mots de passe. L'enquête et ses
+rebonds sont gardés pour former la fiche du visiteur, avec des sources
+gratuites. Les outils cités par les enseignants sont des suggestions. La mesure
+du panel (7 % des champs remplis) montre que la formation ne peut pas dépendre
+seulement de ce que l'enquête trouve.
+
+Le site a deux parties : OSINT, avec la fiche du visiteur, et LABOS, avec des
+exercices courts et indépendants. Tiago termine la fiche pendant qu'Enzo crée
+des labos sur ses branches. D'autres labos seront choisis une fois la fiche
+terminée. Le critère de réussite et le planning de T11 seront revus avec la
+fiche.
+
+### Brancher les labos
+
+| Approche | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Un dossier par labo dans le même site (retenu)** | Pages fournies par Next.js ; style, tests et CI communs ; conflits limités à une ligne de la liste. | Une erreur de compilation d'un labo bloque le build du site ; la CI l'arrête avant la fusion. |
+| Mini-sites séparés, intégrés en iframe | Un labo cassé ne gêne pas les autres. | Plusieurs builds et conteneurs, style différent, effacement plus difficile. |
+| Moteur de labos, contenu en JSON | Très rapide pour des quiz. | Un exercice interactif n'entre pas dans un modèle de quiz. |
+
+Les règles d'un labo sont dans le guide
+[Créer un labo](guide/07-creer-un-labo.md). Un labo ne reçoit aucune donnée du
+visiteur : la fiche peut seulement afficher un lien vers lui.
+
+### Effacement
+
+Avec `cacheComponents`, une page quittée reste cachée dans le navigateur avec
+son état. Le visiteur peut donc faire un labo et revenir à sa fiche, mais ses
+données resteraient pour le suivant. Le bouton « Effacer et terminer », dans le
+menu, demande une confirmation puis fait un chargement complet de l'accueil,
+comme le recommande Next.js. Le bouton « précédent » peut aussi rendre une page
+gardée par le navigateur (bfcache) : elle est alors rechargée. Les champs de saisie
+portent `autoComplete="off"`, pour que le navigateur ne remette pas les valeurs
+tapées. Le minuteur d'inactivité (#32) appellera la même fonction.
+
+Next.js garde au plus 3 pages : la fiche serait perdue après une quatrième.
+L'écran de la fiche devra garder son état dans la mise en page commune.
+
 ## Récapitulatif
 
 | Couche | Choix | Plan B |
@@ -1366,3 +1409,5 @@ confirmer par écrit auprès de search.ch.
 | Direction jusqu'aux portes ouvertes | Critère mesuré sur un panel, search.ch puis dorks Tavily, taux sur les 30 champs, planning (T11) | |
 | Taux et plan d'action | Fonction pure `summarize` dans `src/shared/`, appelée par le navigateur sur les constats des deux tours (T12) | Calcul par le serveur |
 | Annuaire | search.ch : téléphone vers adresse, nom inscrit en A1 ou J1, nom vers au plus 3 cartes à confirmer avec l'adresse (T13) | Pages de local.ch (interdit) |
+| Site | Deux parties, OSINT et LABOS, un dossier par labo dans le même site (T19) | Mini-sites en iframe |
+| Effacement | Chargement complet de l'accueil, page rendue par le cache du navigateur rechargée (T19) | Vider l'état de chaque page |
