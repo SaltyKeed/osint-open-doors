@@ -13,9 +13,11 @@ const MAX_DORK_SEARCHES = 8;
 export type InvestigationEvent =
   /** A confirmed, probable or to confirm finding, new or updated (more sources, shorter path...). */
   | { type: "finding"; finding: Finding }
-  /** A new identifier that will be searched. */
-  | { type: "lead"; identifier: Identifier; confidence: Confidence; path: Identifier[] }
-  | { type: "source-failed"; source: string; reason: "error" | "quota" }
+  /** A new identifier that will be searched, and the source that found it. */
+  | { type: "lead"; source: string; identifier: Identifier; confidence: Confidence; path: Identifier[] }
+  /** A source answered (T20). `records` also counts the hidden records, never their content; 0 is « nothing found ». */
+  | { type: "source-done"; source: string; identifier: Identifier; records: number }
+  | { type: "source-failed"; source: string; identifier: Identifier; reason: "error" | "quota" }
   /** Last event. Possible and namesake records are only counted (invariant on namesakes). */
   | { type: "done"; hidden: { possible: number; namesake: number } };
 
@@ -34,12 +36,14 @@ export interface InvestigationOptions {
   alreadySearched?: readonly Identifier[];
   /** Among them, the ones the first round confirmed (T10): they link a record to the visitor, as an input does. */
   alreadyConfirmed?: readonly Identifier[];
+  /** Cities (C1) of the directory cards the visitor ticked (T20). */
+  confirmedCities?: readonly string[];
 }
 
 export async function* investigate(
   inputs: readonly Identifier[],
   sources: readonly Source[],
-  { signal, callTimeoutMs = 8000, alreadySearched = [], alreadyConfirmed = [] }: InvestigationOptions,
+  { signal, callTimeoutMs = 8000, alreadySearched = [], alreadyConfirmed = [], confirmedCities = [] }: InvestigationOptions,
 ): AsyncGenerator<InvestigationEvent> {
   const queue: QueueItem[] = [];
   /** Identifiers already queued, so that each one is searched once. */
@@ -79,6 +83,11 @@ export async function* investigate(
 
   for (const identifier of alreadyConfirmed) confirmedKeys.add(identifierKey(identifier));
 
+  for (const city of confirmedCities) {
+    dorkValues.C1.add(city);
+    confirmedValues.add(findingKey("C1", city));
+  }
+
   // The visitor certified the inputs: they are confirmed, and the name is a confirmed A1.
   for (const input of inputs) {
     confirmedKeys.add(identifierKey(input));
@@ -109,7 +118,7 @@ export async function* investigate(
         if (reason === "quota") quotaReached.add(source.id);
         // Source id and reason only: an error message could contain the visitor's input.
         console.error(`[investigation] source failed: ${source.id} (${reason})`);
-        yield { type: "source-failed", source: source.id, reason };
+        yield { type: "source-failed", source: source.id, identifier: item.identifier, reason };
         continue;
       }
       const records = outcome.value;
@@ -118,6 +127,7 @@ export async function* investigate(
       for (const record of records) {
         yield* handleRecord(record, source, item, commonPseudo);
       }
+      yield { type: "source-done", source: source.id, identifier: item.identifier, records: records.length };
     }
   }
   if (signal.aborted) return;
@@ -125,10 +135,9 @@ export async function* investigate(
   // Dorks: web searches with two pieces of information, once the queue is empty (T6, T11).
   const nameInput = inputs.find((i) => i.type === "NOM");
   const pseudoInput = inputs.find((i) => i.type === "PSEUDO");
-  // shortcut: a directory card the visitor chooses in the first round gives no value to the dorks of the
-  // second (the route does not send confirmed values); add it if the panel shows the need (T6).
   const secondRound = alreadySearched.length > 0;
-  if (nameInput || pseudoInput) {
+  const dorkInput = nameInput ?? pseudoInput;
+  if (dorkInput) {
     for (const source of sources) {
       const left = (source.maxCallsPerInvestigation ?? Infinity) - (calls.get(source.id) ?? 0);
       const maxCalls = secondRound ? Math.min(left, ROUND_TWO_DORK_CALLS) : left;
@@ -161,7 +170,10 @@ export async function* investigate(
       if (result.failed) {
         if (result.failed === "quota") quotaReached.add(source.id);
         console.error(`[investigation] source failed: ${source.id} (${result.failed})`);
-        yield { type: "source-failed", source: source.id, reason: result.failed };
+        yield { type: "source-failed", source: source.id, identifier: dorkInput, reason: result.failed };
+      } else if (result.calls > 0) {
+        // Without any search sent, « nothing found » would be false.
+        yield { type: "source-done", source: source.id, identifier: dorkInput, records: result.records.length };
       }
     }
   }
@@ -275,7 +287,7 @@ export async function* investigate(
       }
       const lead = { identifier, confidence, about: record.about, foundFrom: item.confidence };
       if (shouldRebound(lead) && enqueue(identifier, confidence, item.path)) {
-        yield { type: "lead", identifier, confidence, path: item.path };
+        yield { type: "lead", source: source.id, identifier, confidence, path: item.path };
       }
     }
   }

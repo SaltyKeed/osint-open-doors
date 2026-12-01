@@ -9,11 +9,16 @@ describe("followUpSchema", () => {
       confirmedProfiles: [{ type: "PROFIL", value: "https://site-a.exemple.ch/lmartin_06" }],
       searched: [],
       alreadyConfirmed: [],
+      confirmedCities: [],
     });
   });
 
   it("gives empty lists when nothing is sent", () => {
-    expect(followUpSchema.parse({})).toEqual({ confirmedProfiles: [], searched: [], alreadyConfirmed: [] });
+    expect(followUpSchema.parse({})).toEqual({ confirmedProfiles: [], searched: [], alreadyConfirmed: [], confirmedCities: [] });
+  });
+
+  it("keeps the cities of the directory cards the visitor ticked", () => {
+    expect(followUpSchema.parse({ confirmedCities: [" Neuchâtel "] }).confirmedCities).toEqual(["Neuchâtel"]);
   });
 
   it("normalizes the identifiers already searched", () => {
@@ -45,6 +50,9 @@ describe("followUpSchema", () => {
     [{ searched: Array(301).fill({ type: "EMAIL", value: "a@exemple.ch" }) }, "more than 300 identifiers"],
     [{ searched: [{ type: "INCONNU", value: "x" }] }, "unknown type"],
     [{ searched: [{ type: "TEL", value: "12345" }] }, "invalid value"],
+    [{ confirmedCities: ["Aigle", "Bienne", "Morat", "Neuchâtel"] }, "more than 3 cities"],
+    [{ confirmedCities: ["x".repeat(101)] }, "a city of more than 100 characters"],
+    [{ confirmedCities: [" "] }, "an empty city"],
   ])("rejects %o (%s)", (input) => {
     expect(followUpSchema.safeParse(input).success).toBe(false);
   });

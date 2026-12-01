@@ -75,6 +75,8 @@ async function inspect(input: Identifier, signal: AbortSignal): Promise<SourceIn
     }),
   );
   if (signal.aborted) throw signal.reason;
+  // Without one real answer the network is blocked: « nothing found » would be false (T20).
+  if (results.every((r) => r.result === "unknown")) throw new Error("whatsmyname: no site answered");
   // For the /dev console: the verdict of every site and the og tags of the accounts found, never a page.
   return { raw: results, parsed: results, records };
 }

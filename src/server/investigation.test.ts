@@ -22,7 +22,7 @@ function fake(
   return { id, accepts, investigate: vi.fn(async (input: Identifier, signal: AbortSignal) => respond(input, signal)), inspect: vi.fn(), ...extra };
 }
 
-async function run(inputs: Identifier[], sources: Source[], options: { signal?: AbortSignal; callTimeoutMs?: number; alreadySearched?: Identifier[]; alreadyConfirmed?: Identifier[] } = {}) {
+async function run(inputs: Identifier[], sources: Source[], options: { signal?: AbortSignal; callTimeoutMs?: number; alreadySearched?: Identifier[]; alreadyConfirmed?: Identifier[]; confirmedCities?: string[] } = {}) {
   const events: InvestigationEvent[] = [];
   for await (const event of investigate(inputs, sources, { signal: options.signal ?? new AbortController().signal, ...options })) {
     events.push(event);
@@ -43,7 +43,7 @@ describe("investigate", () => {
     const byTel = fake("b", ["TEL"], () => [record({ fields: [{ field: "C1", value: "Neuchâtel" }] })]);
     const events = await run([email], [byEmail, byTel]);
 
-    expect(ofType(events, "lead")).toEqual([{ type: "lead", identifier: tel, confidence: "confirmed", path: [email] }]);
+    expect(ofType(events, "lead")).toEqual([{ type: "lead", source: "a", identifier: tel, confidence: "confirmed", path: [email] }]);
     expect(byTel.investigate).toHaveBeenCalledWith(tel, expect.any(AbortSignal));
     const city = ofType(events, "finding").find((e) => e.finding.field === "C1");
     expect(city?.finding).toMatchObject({ value: "Neuchâtel", confidence: "confirmed", sources: ["b"], path: [email, tel] });
@@ -131,7 +131,7 @@ describe("investigate", () => {
       return [];
     });
     const events = await run([email], [byEmail, flaky]);
-    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "flaky", reason: "error" }]);
+    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "flaky", identifier: email, reason: "error" }]);
     expect(flaky.investigate).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(log.mock.calls)).not.toContain("lea");
   });
@@ -143,7 +143,7 @@ describe("investigate", () => {
       throw new SourceQuotaError("limited");
     });
     const events = await run([email], [byEmail, limited]);
-    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "limited", reason: "quota" }]);
+    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "limited", identifier: email, reason: "quota" }]);
     expect(limited.investigate).toHaveBeenCalledOnce();
   });
 
@@ -156,7 +156,7 @@ describe("investigate", () => {
     );
     const fast = fake("fast", ["EMAIL"], () => [record({ fields: [{ field: "H1", value: "ExampleShop" }] })]);
     const events = await run([email], [slow, fast], { callTimeoutMs: 20 });
-    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "slow", reason: "error" }]);
+    expect(ofType(events, "source-failed")).toEqual([{ type: "source-failed", source: "slow", identifier: email, reason: "error" }]);
     expect(ofType(events, "finding")).toHaveLength(1);
   });
 
@@ -304,6 +304,16 @@ describe("investigate", () => {
     expect(byEmail.investigate).not.toHaveBeenCalledWith(email, expect.anything());
   });
 
+  it("treats the city of a ticked directory card as a hint (T20)", async () => {
+    const pseudo: Identifier = { type: "PSEUDO", value: "lmartin_06" };
+    const byPseudo = fake("p", ["PSEUDO"], () => [
+      record({ fields: [{ field: "C1", value: "neuchâtel" }, { field: "E1", value: "Exemple SA" }] }),
+    ]);
+    expect(ofType(await run([pseudo], [byPseudo]), "finding")).toEqual([]);
+    const withCity = await run([pseudo], [byPseudo], { confirmedCities: ["Neuchâtel"] });
+    expect(ofType(withCity, "finding").map((e) => e.finding.confidence)).toEqual(["probable", "probable"]);
+  });
+
   it("caps at probable what a bio only cites, and what is found with it (T10)", async () => {
     const profil: Identifier = { type: "PROFIL", value: "https://site-a.exemple.ch/lmartin_06" };
     const byProfil = fake("profile-page", ["PROFIL"], () => [
@@ -312,7 +322,7 @@ describe("investigate", () => {
     const byEmail = fake("a", ["EMAIL"], () => [record({ fields: [{ field: "C1", value: "Neuchâtel" }] })]);
     const events = await run([profil], [byProfil, byEmail]);
     expect(ofType(events, "lead")).toEqual([
-      { type: "lead", identifier: email, confidence: "probable", path: [profil] },
+      { type: "lead", source: "profile-page", identifier: email, confidence: "probable", path: [profil] },
     ]);
     const city = ofType(events, "finding").find((e) => e.finding.field === "C1");
     expect(city?.finding.confidence).toBe("probable");
@@ -488,7 +498,40 @@ describe("investigate", () => {
 
   it("ends with a done event", async () => {
     const events = await run([email], [fake("a", ["EMAIL"], () => [])]);
-    expect(events).toEqual([{ type: "done", hidden: { possible: 0, namesake: 0 } }]);
+    expect(events).toEqual([
+      { type: "source-done", source: "a", identifier: email, records: 0 },
+      { type: "done", hidden: { possible: 0, namesake: 0 } },
+    ]);
+  });
+
+  it("says what each source found, also when it found nothing", async () => {
+    const full = fake("full", ["EMAIL"], () => [record({ fields: [{ field: "H1", value: "ExampleShop" }] })]);
+    const empty = fake("empty", ["EMAIL"], () => []);
+    const events = await run([email], [full, empty]);
+    expect(ofType(events, "source-done")).toEqual([
+      { type: "source-done", source: "full", identifier: email, records: 1 },
+      { type: "source-done", source: "empty", identifier: email, records: 0 },
+    ]);
+    expect(events.map((e) => e.type)).toEqual(["finding", "source-done", "source-done", "done"]);
+  });
+
+  it("counts a hidden record in source-done without its content", async () => {
+    const byName = fake("a", ["NOM"], () => [record({ fields: [{ field: "C1", value: "Lausanne" }] })]);
+    const events = await run([name], [byName]);
+    expect(ofType(events, "source-done")).toEqual([{ type: "source-done", source: "a", identifier: name, records: 1 }]);
+    expect(JSON.stringify(events)).not.toContain("Lausanne");
+  });
+
+  it("does not say done for a source that fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = fake("broken", ["EMAIL"], () => {
+      throw new Error("boom");
+    });
+    const events = await run([email], [broken]);
+    expect(ofType(events, "source-done")).toEqual([]);
+    expect(ofType(events, "source-failed")).toEqual([
+      { type: "source-failed", source: "broken", identifier: email, reason: "error" },
+    ]);
   });
 });
 
@@ -536,6 +579,12 @@ describe("dorks", () => {
     expect(contextOf(source)[1]).toBeLessThanOrEqual(2);
   });
 
+  it("uses the city of a ticked directory card in the dorks of the second round (T20)", async () => {
+    const source = web(none);
+    await run([name], [source], { alreadySearched: [name], confirmedCities: ["Neuchâtel"] });
+    expect(contextOf(source)[0]).toMatchObject({ values: { C1: ["Neuchâtel"] }, onlyValues: true });
+  });
+
   it("gives « probable » to a value dork page, without assessing it", async () => {
     const source = web({ calls: 1, records: [page("value", "I1", "https://club.example/a")] });
     const events = await run([name], [source]);
@@ -580,7 +629,21 @@ describe("dorks", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const events = await run([name], [web({ calls: 2, records: [page("value", "I1", "https://club.example/a")], failed: "quota" })]);
     expect(events.map((e) => e.type)).toEqual(["finding", "source-failed", "done"]);
-    expect(ofType(events, "source-failed")[0]).toEqual({ type: "source-failed", source: "web", reason: "quota" });
+    expect(ofType(events, "source-failed")[0]).toEqual({ type: "source-failed", source: "web", identifier: name, reason: "quota" });
+  });
+
+  it("says what the dorks found, on the typed name, else on the pseudo", async () => {
+    const result = { calls: 2, records: [page("value", "I1", "https://club.example/a")] };
+    expect(ofType(await run([name, pseudo], [web(result)]), "source-done")).toEqual([
+      { type: "source-done", source: "web", identifier: name, records: 1 },
+    ]);
+    expect(ofType(await run([pseudo], [web({ calls: 1, records: [] })]), "source-done")).toEqual([
+      { type: "source-done", source: "web", identifier: pseudo, records: 0 },
+    ]);
+  });
+
+  it("says nothing when no dork was sent", async () => {
+    expect(ofType(await run([name], [web(none)]), "source-done")).toEqual([]);
   });
 
   it("does not run without a typed name or pseudo", async () => {

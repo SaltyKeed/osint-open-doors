@@ -73,9 +73,21 @@ export function confirmCards(
   });
 }
 
-/** Addresses of the ticked accounts: the only cards the engine searches again (T9). */
+/** Addresses of the ticked accounts: the only cards whose identifier the engine searches again (T9). */
 export function accountAddresses(cards: readonly Card[], ticked: ReadonlySet<string>): string[] {
   return cards
     .filter((card) => ticked.has(card.key))
     .flatMap((card) => card.findings.filter((f) => f.field === "F2").map((f) => f.value));
+}
+
+/** The server refuses more or longer cities (follow-up.ts, not imported: that file is server-only). */
+const MAX_CITIES = 3;
+const MAX_CITY_LENGTH = 100;
+
+/** Cities of the ticked directory cards, for the dorks of the next round (T20). */
+export function cardCities(cards: readonly Card[], ticked: ReadonlySet<string>): string[] {
+  const cities = cards
+    .filter((card) => ticked.has(card.key))
+    .flatMap((card) => card.findings.filter((f) => f.field === "C1").map((f) => f.value));
+  return [...new Set(cities)].filter((city) => city.length <= MAX_CITY_LENGTH).slice(0, MAX_CITIES);
 }

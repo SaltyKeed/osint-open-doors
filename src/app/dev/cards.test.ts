@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "@/server/domain/finding";
-import { accountAddresses, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
+import { accountAddresses, cardCities, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
 
 // All values below are invented test data.
 
@@ -101,5 +101,26 @@ describe("accountAddresses", () => {
     const cards = cardsToConfirm([...account, ...first]);
     expect(accountAddresses(cards, new Set(["F2:a", "A1:léa martin#1"]))).toEqual(["https://site-a.exemple.ch/lmartin_06"]);
     expect(accountAddresses(cards, new Set(["A1:léa martin#1"]))).toEqual([]);
+  });
+});
+
+describe("cardCities", () => {
+  it("gives the city of the ticked directory cards only", () => {
+    const cards = cardsToConfirm([...account, ...first, ...second]);
+    expect(cardCities(cards, new Set(["F2:a", "A1:léa martin#1", "A1:léa martin#2"]))).toEqual(["Neuchâtel"]);
+    expect(cardCities(cards, new Set(["F2:a"]))).toEqual([]);
+  });
+
+  it("leaves out a city the server would refuse: it would lose the whole round", () => {
+    const cards = [{ key: "A1:x#1", findings: [finding({ field: "C1", value: "x".repeat(101), card: "A1:x#1" })] }];
+    expect(cardCities(cards, new Set(["A1:x#1"]))).toEqual([]);
+  });
+
+  it("gives each city once and at most three", () => {
+    const cards = ["Neuchâtel", "Neuchâtel", "Bienne", "Morat", "Aigle"].map((value, i) => ({
+      key: `A1:x#${i}`,
+      findings: [finding({ field: "C1", value, card: `A1:x#${i}` })],
+    }));
+    expect(cardCities(cards, new Set(cards.map((c) => c.key)))).toEqual(["Neuchâtel", "Bienne", "Morat"]);
   });
 });

@@ -498,6 +498,9 @@ confirmer par écrit.
 
 ## 11. Critères de réussite
 
+Le critère du stand est dans T20 (`DECISIONS.md`). Cette section mesure la
+justesse de l'enquête.
+
 Mesure sur des volontaires de test (Enzo, Tiago, d'autres élèves
 consentants) :
 

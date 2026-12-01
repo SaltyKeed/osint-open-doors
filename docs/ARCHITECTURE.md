@@ -101,7 +101,7 @@ src/
 │   │   ├── finding.ts            ← constats et fusion des doublons
 │   │   ├── evidence.ts           ← indices, rattachement, pseudo courant
 │   │   ├── name-match.ts         ← compare un nom affiché au nom confirmé (T10)
-│   │   ├── follow-up.ts          ← schéma du deuxième tour (comptes confirmés, déjà cherché)
+│   │   ├── follow-up.ts          ← schéma du deuxième tour (comptes et villes confirmés, déjà cherché)
 │   │   ├── source.ts             ← port des sources de l'enquête (Source)
 │   │   └── masking.ts            ← masquage des valeurs
 │   │
@@ -167,12 +167,13 @@ une ligne JSON par événement (NDJSON).
 Le corps de `/api/search` peut aussi porter un deuxième tour (T9) :
 `confirmedProfiles` (adresses des comptes que le visiteur a confirmés, 60 au
 maximum) et `searched` (identifiants déjà cherchés au premier tour, 300 au
-maximum, chacun avec `confirmed: true` si le premier tour l'a confirmé, T10).
-Le serveur ne garde rien entre deux requêtes : le navigateur renvoie la saisie, ces deux listes, et `followUpSchema` les valide à côté de
+maximum, chacun avec `confirmed: true` si le premier tour l'a confirmé, T10)
+et `confirmedCities` (villes des cartes d'annuaire cochées, 3 au maximum, T20).
+Le serveur ne garde rien entre deux requêtes : le navigateur renvoie la saisie et ces trois listes, et `followUpSchema` les valide à côté de
 `searchRequestSchema` (400 à message fixe, sans écho de la saisie). Le moteur
 traite les comptes confirmés comme une saisie, ajoute les identifiants
 `confirmed` aux identifiants confirmés et ne redonne jamais aux sources un
-identifiant de `searched`.
+identifiant de `searched`. Les villes servent aux dorks et d'indices.
 
 ```mermaid
 sequenceDiagram
@@ -186,7 +187,7 @@ sequenceDiagram
     loop tant que la file n'est pas vide
         M->>S: investigate(identifiant), 8 s par appel
         S-->>M: fiches
-        M-->>R: événements finding, lead, source-failed
+        M-->>R: événements finding, lead, source-done, source-failed
         R-->>N: une ligne JSON par événement
     end
     M-->>R: done (homonymes comptés)
@@ -317,7 +318,7 @@ décide du niveau et le moteur n'appelle pas le calcul de confiance (T6, T11).
 | `pseudo.ts` | Règle du pseudo rare (6 caractères et une lettre) |
 | `confidence.ts` | `assessConfidence`, `isDetailed`, `shouldRebound` |
 | `finding.ts` | `Finding`, `findingKey` et `mergeFindings` (fusion des doublons) |
-| `follow-up.ts` | `followUpSchema` : comptes confirmés et identifiants déjà cherchés, avec leurs limites (T9) |
+| `follow-up.ts` | `followUpSchema` : comptes et villes confirmés, identifiants déjà cherchés, avec leurs limites (T9, T20) |
 | `evidence.ts` | `isLinkedToConfirmed`, `countHints` (A1, A2, C1), `isCommonPseudo` (T4) |
 | `source.ts` | Le port `Source`, les fiches renvoyées, `BreachDetails` et `SourceQuotaError` |
 

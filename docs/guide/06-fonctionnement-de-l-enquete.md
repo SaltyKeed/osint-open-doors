@@ -267,7 +267,8 @@ du dork décide du niveau : « probable » pour le nom et une valeur confirmée,
 « probable » ou « à confirmer » pour un pseudo selon qu'il est rare, et « à
 confirmer » (trois cartes au plus) pour un nom et un mot-clé. Une page ne
 donne aucun nouvel identifiant : il n'y a pas de rebond. Au deuxième tour,
-seuls les dorks sur une valeur confirmée pendant ce tour partent.
+seuls les dorks sur une valeur confirmée pendant ce tour partent, ou sur la
+ville d'une carte d'annuaire que le visiteur vient de cocher (T20).
 
 ## En direct
 
@@ -277,8 +278,9 @@ message au navigateur à chaque étape :
 | Message | Quand |
 | --- | --- |
 | `finding` | Un constat « confirmé », « probable » ou « à confirmer » est trouvé, ou complété (nouvelle source, chemin plus court) |
-| `lead` | Un nouvel identifiant part dans la file de recherche |
-| `source-failed` | Une source est en panne (`error`) ou n'a plus de quota (`quota`) |
+| `lead` | Un nouvel identifiant part dans la file de recherche ; donne la source qui l'a trouvé |
+| `source-done` | Une source a répondu pour un identifiant ; donne le nombre de fiches reçues, 0 si rien, cachées comprises, jamais leur contenu (T20) |
+| `source-failed` | Une source est en panne (`error`) ou n'a plus de quota (`quota`) pour un identifiant |
 | `done` | L'enquête est finie ; donne le nombre de fiches « possible » et « homonyme probable », jamais leur contenu |
 
 Une source sans quota n'est plus appelée jusqu'à la fin. Une source en panne
@@ -295,12 +297,13 @@ Les fiches « à confirmer » arrivent à la fin de l'enquête, regroupées en c
 nom), ou une personne de l'annuaire trouvée par le nom (nom, adresse et ville,
 T13). Le visiteur coche les cartes qui sont à lui, puis le bouton « Continuer l'enquête » envoie une
 nouvelle requête à `/api/search`. Le serveur ne garde rien entre deux
-requêtes : le navigateur renvoie donc la saisie de départ et deux listes.
+requêtes : le navigateur renvoie donc la saisie de départ et trois listes.
 
 | Liste | Contenu | Limite |
 | --- | --- | --- |
-| `confirmedProfiles` | Adresses des comptes cochés (les cartes d'annuaire n'en font pas partie : elles ne relancent rien), traitées comme une saisie « confirmé » | 60 |
+| `confirmedProfiles` | Adresses des comptes cochés (les cartes d'annuaire n'en font pas partie : aucune source ne cherche leurs adresses), traitées comme une saisie « confirmé » | 60 |
 | `searched` | Identifiants déjà cherchés au premier tour (la saisie et tous les rebonds), chacun avec `confirmed: true` si le premier tour l'a confirmé | 300 |
+| `confirmedCities` | Villes des cartes d'annuaire cochées depuis le dernier tour : valeurs pour les dorks et indices (T20) | 3 |
 
 Le moteur ne redonne jamais aux sources un identifiant de `searched`, même
 quand une source le trouve de nouveau : les 569 sites de WhatsMyName et le
@@ -365,7 +368,7 @@ et « Ce qu'un attaquant pourrait faire de plus ».
 | `src/server/domain/pseudo.ts` | Règle du pseudo rare |
 | `src/server/domain/confidence.ts` | Niveaux de confiance et règle de rebond |
 | `src/server/domain/finding.ts` | Constats et fusion des doublons |
-| `src/server/domain/follow-up.ts` | Schéma du deuxième tour : comptes confirmés, identifiants déjà cherchés et déjà confirmés |
+| `src/server/domain/follow-up.ts` | Schéma du deuxième tour : comptes et villes confirmés, identifiants déjà cherchés et déjà confirmés |
 | `src/server/domain/name-match.ts` | Compare un nom affiché au nom confirmé |
 | `src/server/domain/source.ts` | Contrat commun à toutes les sources, erreur de quota |
 | `src/server/domain/evidence.ts` | Indices cohérents, rattachement, pseudo courant |

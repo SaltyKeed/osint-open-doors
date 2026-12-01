@@ -38,7 +38,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   const query = searchRequestSchema.safeParse(body);
   // Same body, two schemas: each one ignores the keys of the other. The second round (T9) adds the
-  // accounts the visitor confirmed and what the first round already searched.
+  // accounts and cities the visitor confirmed and what the first round already searched.
   const followUp = followUpSchema.safeParse(body);
   if (!query.success || !followUp.success) return invalidRequest();
 
@@ -47,6 +47,7 @@ export async function POST(request: Request): Promise<Response> {
     signal: request.signal,
     alreadySearched: followUp.data.searched,
     alreadyConfirmed: followUp.data.alreadyConfirmed,
+    confirmedCities: followUp.data.confirmedCities,
   });
   return new Response(toNdjson(events), {
     headers: { ...NO_STORE, "Content-Type": "application/x-ndjson" },
