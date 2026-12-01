@@ -1330,6 +1330,48 @@ téléphone trouvé en route. Chaque requête lit au plus
 3 résultats. La limite exacte et l'usage aux portes ouvertes sont à
 confirmer par écrit auprès de search.ch.
 
+## T14. Outils de l'enseignant et ping-pong des données
+
+Date : 2026-12-01
+
+Le 2026-11-27, les élèves ont demandé à l'enseignant de choisir entre deux
+directions : montrer le contenu des fuites avec des services payants, ou
+seulement ce qui est public. L'enseignant a répondu le 2026-12-01 : l'OSINT
+repose sur des sources ouvertes (accessibles à tous, gratuites) et sur une
+démarche légale. Le contenu des fuites est donc écarté. Un écran presque vide
+est acceptable : il montre que le visiteur a une bonne hygiène numérique.
+
+Rien de ce qui existe n'est retiré. Les outils proposés par l'enseignant sont
+des suggestions (T19) : chacun est étudié dans sa propre étape, avec sa
+décision.
+
+### Outils proposés par l'enseignant
+
+| Outil | Ce qu'il fait | Piste | Étape |
+| --- | --- | --- | --- |
+| Maigret | Vérifie un pseudo sur environ 3000 sites (licence MIT) | Façon de l'intégrer décidée au début de l'étape | T15 |
+| theHarvester | Récolte les emails, noms et sous-domaines d'un domaine | Domaine personnel : domaine d'un email hors webmail, page d'accueil, emails et comptes cités | T16 |
+| Yandex Images, recherche d'image inversée Google | Retrouvent les pages qui montrent la même photo | Liens ouverts par le visiteur sur chaque photo trouvée : pas d'API gratuite, et les conditions interdisent les requêtes automatiques | T17 |
+| Have I Been Pwned | Dit dans quelles fuites se trouve un email | Catalogue gratuit des fuites seulement ; la recherche par email demande une clé payante, écartée | T18 |
+| Google Dorks | Requêtes avancées ciblées | Déjà en place : dorks envoyés par Tavily (T11, #80, #86) | T11 |
+
+### Rebond des comptes trouvés par pseudo
+
+Un compte trouvé par WhatsMyName ne renvoie aucun identifiant (T7) : la
+chaîne de rebonds (« ping-pong ») s'arrête au compte. Renvoyer son adresse
+comme `PROFIL` ferait lire sa page par la source « page de profil » quand le
+compte est « probable » (nom affiché = nom saisi).
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Garder T7 : aucun identifiant (retenu pour l'instant)** | Aucune requête de plus. | La chaîne s'arrête au compte. |
+| La source renvoie l'adresse comme `PROFIL`, le moteur décide | Aucune règle nouvelle dans le moteur (T2). Un compte déjà confirmé par une autre source fait passer son nom et sa photo en « confirmé ». | Une requête de plus par compte « probable » (20 comptes, 20 requêtes à la suite), pour aucun constat nouveau : le nom et la photo sont déjà lus par WhatsMyName (T10), et les emails et adresses de la bio sont « cités », donc au plus « probables » et jamais relancés (T2, T10). |
+| Relancer tous les comptes trouvés | Chaîne la plus longue. | Ouvre les pages de comptes d'autres personnes, contraire à T9. |
+
+Le rebond `PROFIL` est essayé puis retiré (pull request #95, relue par Tiago) :
+il coûte des requêtes sans rien ajouter à la fiche. À revoir avec Maigret
+(T15).
+
 ## T19. Site en deux parties, OSINT et LABOS
 
 Date : 2026-12-01
@@ -1411,3 +1453,5 @@ L'écran de la fiche devra garder son état dans la mise en page commune.
 | Annuaire | search.ch : téléphone vers adresse, nom inscrit en A1 ou J1, nom vers au plus 3 cartes à confirmer avec l'adresse (T13) | Pages de local.ch (interdit) |
 | Site | Deux parties, OSINT et LABOS, un dossier par labo dans le même site (T19) | Mini-sites en iframe |
 | Effacement | Chargement complet de l'accueil, page rendue par le cache du navigateur rechargée (T19) | Vider l'état de chaque page |
+| Outils de l'enseignant | Sources ouvertes, gratuites et légales seulement ; Maigret, domaine personnel, liens d'image inversée, catalogue HIBP, chacun décidé à son étape (T14 à T18) | Contenu des fuites par des services payants (écarté par l'enseignant) |
+| Rebond des comptes trouvés par pseudo | Aucun identifiant pour l'instant, à revoir avec Maigret (T14) | Adresse renvoyée comme `PROFIL` |
