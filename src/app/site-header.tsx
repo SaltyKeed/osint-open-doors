@@ -29,7 +29,7 @@ export function SiteHeader() {
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-400 p-4">
-      <nav aria-label="Menu principal" className="flex gap-6">
+      <nav aria-label="Menu principal" className="flex flex-wrap gap-x-6 gap-y-2">
         {LINKS.map((link) => (
           <Link
             key={link.href}

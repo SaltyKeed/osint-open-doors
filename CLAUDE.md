@@ -9,8 +9,8 @@ La partie OSINT est un outil d'enquête. Un volontaire saisit ses
 propres informations (email, téléphone, pseudo, nom et prénom) sur un PC de
 l'école. L'outil rebondit d'une information à l'autre et reconstitue sa fiche
 de vie à partir de ce qui est public et légal, avec un plan d'action
-(`docs/DECISIONS.md`, T1). Le moteur d'enquête est en place ; son écran pour
-les visiteurs reste à coder.
+(`docs/DECISIONS.md`, T1). Le moteur d'enquête et le formulaire
+sont en place ; l'écran de la fiche reste à coder (T20).
 
 Projet scolaire mené par deux élèves qui veulent apprendre : en codant, explique
 le pourquoi de chaque choix (pattern, bibliothèque, structure) en quelques
@@ -36,7 +36,8 @@ projet.
 `docs/CADRAGE.md` définit la cible de l'enquête (fiche de vie), la matrice de
 rebond et les niveaux de confiance. Le lire avant tout travail sur le moteur
 d'enquête, une source ou l'affichage. `docs/SOURCES.md` est le catalogue des
-sources : une source absente du catalogue n'est pas appelée par l'outil.
+sources : une source absente du catalogue n'est pas appelée par l'outil. Une
+source a aussi son entrée dans `src/shared/services.ts` (consentement).
 
 `docs/BUDGET.md` liste les services payants et leur coût. Aucun service payant
 n'est souscrit ni intégré avant l'acceptation du budget par l'enseignant.

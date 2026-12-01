@@ -48,7 +48,16 @@ src/
 │   ├── layout.tsx
 │   ├── page.tsx
 │   ├── site-header.tsx
-│   ├── osint/page.tsx
+│   ├── osint/
+│   │   ├── page.tsx
+│   │   └── search-form.tsx
+│   ├── _search/
+│   │   ├── search-provider.tsx
+│   │   ├── run-search.ts
+│   │   ├── rounds.ts
+│   │   ├── form.ts
+│   │   ├── cards.ts
+│   │   └── ndjson.ts
 │   ├── labos/
 │   │   ├── page.tsx
 │   │   └── labos.ts
@@ -56,9 +65,7 @@ src/
 │   ├── dev/
 │   │   ├── page.tsx
 │   │   ├── dev-console.tsx
-│   │   ├── investigation-console.tsx
-│   │   ├── cards.ts
-│   │   └── ndjson.ts
+│   │   └── investigation-console.tsx
 │   └── api/dev/search/route.ts
 ├── server/
 │   ├── env.ts
@@ -110,6 +117,7 @@ src/
 │           ├── schema.ts
 │           └── wmn-data.json
 ├── shared/
+│   ├── services.ts
 │   ├── fiche-fields.ts
 │   └── summary.ts
 └── tests/
@@ -128,8 +136,13 @@ src/
   OSINT et LABOS.
 - `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
   « Effacer et terminer ».
-- `osint/page.tsx` recevra la recherche de la fiche. Elle n'a qu'une phrase
-  d'attente pour l'instant.
+- `osint/` affiche le formulaire et le consentement (`search-form.tsx`). La
+  fiche elle-même reste à coder.
+- `_search/` contient la recherche du visiteur. Le `_` dit à Next.js que ce
+  dossier n'est pas une adresse. `search-provider.tsx` garde l'état dans la mise
+  en page, `form.ts` vérifie la saisie, `run-search.ts` envoie la requête et lit
+  le flux (avec `ndjson.ts`), `rounds.ts` prépare le deuxième tour et `cards.ts`
+  regroupe les constats « à confirmer ».
 - `labos/page.tsx` affiche une carte par entrée de `labos.ts`. Pour ajouter un
   labo : [Créer un labo](07-creer-un-labo.md).
 - `globals.css` importe Tailwind CSS et définit les couleurs et les polices
@@ -143,8 +156,7 @@ src/
   fiches en JSON.
 - `app/dev/` et `app/api/dev/search/` forment la console de test des
   sources (`dev-console.tsx`) et de l'enquête complète
-  (`investigation-console.tsx`, qui lit le flux avec `ndjson.ts` et regroupe
-les constats « à confirmer » en cartes avec `cards.ts`), et
+  (`investigation-console.tsx`, qui utilise `_search/`), et
   `server/dev/` prépare ses données. Elle n'existe qu'avec
   `npm run dev` (voir [Commandes du projet](02-commandes.md#npm-run-dev)).
 - `server/domain/` contient la logique métier sans réseau : normalisation et

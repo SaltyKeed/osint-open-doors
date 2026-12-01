@@ -29,7 +29,7 @@ interface QueueItem {
 }
 
 export interface InvestigationOptions {
-  /** Aborted when the visitor leaves: the engine stops. */
+  /** Aborted by a new search or when the visitor erases or closes the site: the engine stops. */
   signal: AbortSignal;
   callTimeoutMs?: number;
   /** Identifiers a previous round already searched (T9): they are never given to the sources again. */

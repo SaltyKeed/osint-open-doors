@@ -2,7 +2,8 @@
 
 Site des portes ouvertes du CPNE pour former les visiteurs à leurs données en
 ligne (`docs/DECISIONS.md`, T19). Il a deux parties : OSINT, la recherche de la
-fiche du visiteur, dont l'écran reste à coder, et LABOS, des exercices courts.
+fiche du visiteur (le formulaire est en place, la fiche reste à afficher), et
+LABOS, des exercices courts.
 
 La partie OSINT est un outil d'enquête. Un volontaire saisit
 ses propres informations (email, téléphone, pseudo, nom et prénom) sur un PC

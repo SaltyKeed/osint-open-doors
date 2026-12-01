@@ -1,170 +1,53 @@
 "use client";
 
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { confirmCards } from "@/app/_search/cards";
+import { EMPTY_DRAFT, toInput } from "@/app/_search/form";
+import { searchView } from "@/app/_search/rounds";
+import { useSearch, type SearchStatus } from "@/app/_search/search-provider";
 import type { Finding } from "@/server/domain/finding";
 import type { Identifier } from "@/server/domain/identifier";
-import type { InvestigationEvent } from "@/server/investigation";
 import { summarize, type Urgency } from "@/shared/summary";
 import { FIELDS } from "./dev-console";
-import { accountAddresses, cardCities, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
-import { splitNdjson } from "./ndjson";
 
 const isWebAddress = (value: string) => /^https?:\/\//i.test(value);
-
-/** The first round's input as identifiers, in the form the second round sends back (T9). */
-function inputIdentifiers(body: Record<string, unknown>): Identifier[] {
-  const identifiers: Identifier[] = [];
-  if (typeof body.email === "string") identifiers.push({ type: "EMAIL", value: body.email });
-  if (typeof body.phone === "string") identifiers.push({ type: "TEL", value: body.phone });
-  if (typeof body.pseudo === "string") identifiers.push({ type: "PSEUDO", value: body.pseudo });
-  if (typeof body.firstName === "string" && typeof body.lastName === "string") {
-    identifiers.push({ type: "NOM", value: `${body.firstName} ${body.lastName}` });
-  }
-  return identifiers;
-}
 
 const URGENCY_TITLES: Record<Urgency, string> = { urgent: "Urgent", important: "Important", review: "À revoir" };
 const URGENCIES = Object.keys(URGENCY_TITLES) as Urgency[];
 
 const pathText = (path: Identifier[]) => path.map((i) => `${i.type}:${i.value}`).join(" → ");
 
+const ERRORS: Partial<Record<SearchStatus, string>> = {
+  refused: "Saisie refusée par le serveur (400).",
+  failed: "Le serveur ne répond pas ou renvoie une erreur.",
+  interrupted: "Le flux s'est arrêté avant la fin ou est invalide.",
+};
+
 export function InvestigationConsole() {
-  const [events, setEvents] = useState<InvestigationEvent[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  // The request in progress: a new search or leaving the page cancels it.
-  const controller = useRef<AbortController | null>(null);
-  // The form's input, kept in memory for the second round (nothing is stored anywhere else).
-  const firstInput = useRef<Record<string, unknown>>({});
-  // Accounts the visitor confirmed in an earlier round, sent again with each new round.
-  const confirmedAccounts = useRef<string[]>([]);
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  // The same search as the /osint page: one state for the whole site (T20).
+  const { status, events, ticked, start, toggle, continueSearch } = useSearch();
+  const loading = status === "running";
+  const error = ERRORS[status];
 
-  useEffect(() => () => controller.current?.abort(), []);
-
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    // Empty fields are left out: the schema refuses an empty string.
-    const body: Record<string, unknown> = { consent: form.get("consent") === "on" };
-    for (const field of FIELDS) {
-      const value = String(form.get(field.name) ?? "").trim();
-      if (value) body[field.name] = value;
-    }
-
-    firstInput.current = body;
-    confirmedAccounts.current = [];
-    setTicked(new Set());
-    setEvents([]);
-    await runRound(body);
-  }
-
-  /** Sends one request to /api/search and adds the events to the screen as they arrive. */
-  async function runRound(body: Record<string, unknown>) {
-    controller.current?.abort();
-    const current = new AbortController();
-    controller.current = current;
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await fetch("/api/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: current.signal,
-      });
-      if (!response.ok || !response.body) {
-        setError(`HTTP ${response.status} : ${await response.text()}`);
-        return;
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        const { events: received, rest } = splitNdjson(buffer + decoder.decode(value, { stream: true }));
-        buffer = rest;
-        if (received.length > 0) setEvents((previous) => [...previous, ...(received as InvestigationEvent[])]);
-      }
-      // A last line without "\n" is still an event.
-      const last = (buffer + decoder.decode()).trim();
-      if (last !== "") setEvents((previous) => [...previous, JSON.parse(last) as InvestigationEvent]);
-    } catch {
-      // An abort is the visitor's own action, not an error.
-      if (!current.signal.aborted) setError("Le serveur ne répond pas ou le flux est invalide.");
-    } finally {
-      if (controller.current === current) setLoading(false);
-    }
-  }
-
-  function toggle(card: string) {
-    setTicked((current) => {
-      const next = new Set(current);
-      if (next.has(card)) next.delete(card);
-      else next.add(card);
-      return next;
-    });
-  }
-
-  async function continueInvestigation() {
-    // Only accounts are searched again; a directory card gives its city to the dorks (T13, T20).
-    const newlyConfirmed = accountAddresses(cards, ticked);
-    // Accounts confirmed in an earlier round were searched then: they are inputs, so no lead event says so.
-    const searchedAccounts = confirmedAccounts.current.map((value): Identifier => ({ type: "PROFIL", value }));
-    confirmedAccounts.current = [...confirmedAccounts.current, ...newlyConfirmed];
-    // Inputs and confirmed accounts are confirmed; a lead is confirmed when the engine said so (T10).
-    const entries = [
-      ...inputIdentifiers(firstInput.current).map((i) => ({ ...i, confirmed: true })),
-      ...searchedAccounts.map((i) => ({ ...i, confirmed: true })),
-      ...events.flatMap((e) => (e.type === "lead" ? [{ ...e.identifier, confirmed: e.confidence === "confirmed" }] : [])),
-    ];
-    // One entry per identifier, confirmed if any of its entries is: the list is bounded by the server (MAX_SEARCHED).
-    const byKey = new Map<string, (typeof entries)[number]>();
-    for (const entry of entries) {
-      const key = `${entry.type}:${entry.value}`;
-      byKey.set(key, { ...entry, confirmed: entry.confirmed || byKey.get(key)?.confirmed === true });
-    }
-    const searched = [...byKey.values()];
-    // Ticked cards become confirmed, all their findings together; the others leave the screen (T9, T13).
-    setEvents((previous) =>
-      previous.flatMap((e): InvestigationEvent[] =>
-        e.type === "finding" ? confirmCards([e.finding], ticked).map((finding) => ({ type: "finding", finding })) : [e],
-      ),
-    );
-    setTicked(new Set());
-    // Only the cities ticked now: an earlier one was searched then, and would use the search quota again (T20).
-    const confirmedCities = cardCities(cards, ticked);
-    await runRound({ ...firstInput.current, confirmedProfiles: confirmedAccounts.current, searched, confirmedCities });
+    const draft = { ...EMPTY_DRAFT };
+    for (const field of FIELDS) draft[field.name] = String(form.get(field.name) ?? "");
+    // The console may send without consent, to check that the server refuses it.
+    const consent = form.get("consent") === "on";
+    start({ ...toInput(draft), consent: consent as true });
   }
 
   const leads = events.filter((e) => e.type === "lead");
   const answered = events.filter((e) => e.type === "source-done");
   const failed = events.filter((e) => e.type === "source-failed");
   const done = events.findLast((e) => e.type === "done");
-  // Hidden records add up over the rounds.
-  const hidden = { possible: 0, namesake: 0 };
-  for (const e of events) {
-    if (e.type !== "done") continue;
-    hidden.possible += e.hidden.possible;
-    hidden.namesake += e.hidden.namesake;
-  }
-  // An updated finding replaces the previous one (same field and value, and same card).
-  const findings = new Map<string, Finding>();
-  for (const e of events) {
-    if (e.type !== "finding") continue;
-    const id = findingId(e.finding);
-    const existing = findings.get(id);
-    // A confirmed card meets what is already there: sources and path are kept, not overwritten.
-    findings.set(id, existing ? mergeFinding(existing, e.finding) : e.finding);
-  }
-
-  // What only the visitor can recognize: accounts found by the pseudo (T9), directory entries found by the name (T13).
-  const cards = cardsToConfirm(findings.values());
+  const { findings, cards, hidden } = searchView(events);
 
   // The summary is computed here, in the browser, on every finding of every round (T12). The cards the visitor
   // just ticked count as confirmed before the next round starts.
-  const summary = summarize(confirmCards([...findings.values()], ticked, { dropOthers: false }));
+  const summary = summarize(confirmCards(findings, ticked, { dropOthers: false }));
   const filled = summary.fill.confirmed + summary.fill.probable;
 
   return (
@@ -277,7 +160,7 @@ export function InvestigationConsole() {
           </div>
         )}
 
-        {findings.size > 0 && (
+        {findings.length > 0 && (
           <div className="overflow-auto">
             <h3 className="font-medium">Constats</h3>
             <table className="w-full border-collapse text-left text-xs">
@@ -291,7 +174,7 @@ export function InvestigationConsole() {
                 </tr>
               </thead>
               <tbody>
-                {[...findings.entries()].map(([key, finding]) => (
+                {findings.map((finding, key) => (
                   <tr key={key} className="border-b border-zinc-200">
                     <td className="px-2 py-1 font-mono">{finding.field}</td>
                     <td className="px-2 py-1">{finding.value}</td>
@@ -331,7 +214,7 @@ export function InvestigationConsole() {
           </div>
         )}
 
-        {[...findings.values()].some((f) => f.sources.includes("searchch")) && (
+        {findings.some((f) => f.sources.includes("searchch")) && (
           <p className="text-xs">Données d&apos;annuaire : search.ch, Swisscom Directories AG</p>
         )}
 
@@ -389,7 +272,7 @@ export function InvestigationConsole() {
             })}
             <button
               type="button"
-              onClick={continueInvestigation}
+              onClick={continueSearch}
               className="rounded bg-zinc-900 px-4 py-2 text-white"
             >
               Continuer l&apos;enquête

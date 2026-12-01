@@ -65,7 +65,8 @@ src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
 │   ├── page.tsx                  ← accueil : OSINT et LABOS (T19)
 │   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
-│   ├── osint/page.tsx            ← recherche de la fiche, écran pas encore codé
+│   ├── osint/                    ← formulaire et consentement ; l'écran de la fiche reste à coder (T20)
+│   ├── _search/                  ← recherche du visiteur, sans adresse : état dans la mise en page, deux tours, lecture du flux (T20)
 │   ├── labos/                    ← page des labos, liste labos.ts, un dossier par labo (T19)
 │   ├── api/search/route.ts       ← valide l'input, appelle le service, répond
 │   ├── dev/                      ← console de test : sources une par une, enquête complète (npm run dev uniquement, D18)
@@ -110,6 +111,7 @@ src/
 │   └── env.ts                    ← clés d'API lues et validées par zod (seul accès à process.env)
 │
 ├── shared/                       ← code sans clé ni réseau, partagé par le navigateur et le serveur (sans `server-only`, T12)
+│   ├── services.ts               ← services qui reçoivent les données, un par source (T20)
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
 │   └── summary.ts                ← summarize : taux de remplissage, plan d'action (T12)
 │
@@ -151,11 +153,13 @@ complète » appelle `/api/search`, lit le flux NDJSON et n'affiche que les
 Sur la carte d'un compte « à confirmer », elle affiche le nom et la photo du
 compte ; le navigateur charge la photo directement, sans envoyer l'adresse de
 la page (`referrerPolicy="no-referrer"`, T10). Au-dessus du tableau des
-constats, elle appelle `summarize` (`src/shared/summary.ts`) sur tous les
+constats, la console appelle `summarize` (`src/shared/summary.ts`) sur tous les
 constats reçus, des deux tours, et affiche le taux de remplissage, le tableau
 par catégorie, le plan d'action et « Ce qu'un attaquant pourrait faire de
 plus ». Le calcul est refait à chaque événement et se fait dans le navigateur
-(T12).
+(T12). L'état de la recherche (saisie, événements, cartes cochées) est en
+mémoire, dans un composant de la mise en page (`_search/search-provider.tsx`) ;
+`/osint` et la console l'utilisent tous les deux (T20).
 
 `/api/search` transforme la saisie en identifiants (`queryIdentifiers`) et
 lance le moteur d'enquête (`investigation.ts`, T4). Le moteur donne chaque
@@ -194,8 +198,9 @@ sequenceDiagram
     R-->>N: dernière ligne, fin de la réponse
 ```
 
-Si le visiteur quitte la page, `request.signal` est annulé et le moteur
-s'arrête sans lancer de nouvel appel.
+Une nouvelle recherche ou un chargement complet (effacement, rechargement,
+onglet fermé) annule `request.signal` : le moteur s'arrête sans lancer de
+nouvel appel. Ouvrir une autre page du site par le menu n'arrête rien (T20).
 
 Règles du contrat, vérifiées par les tests de `xposedornot/` :
 
