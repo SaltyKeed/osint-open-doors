@@ -2,15 +2,13 @@
 
 import type { FormEvent } from "react";
 import { confirmCards } from "@/app/_search/cards";
+import { CardsToConfirm } from "@/app/_search/cards-to-confirm";
 import { EMPTY_DRAFT, toInput } from "@/app/_search/form";
 import { searchView } from "@/app/_search/rounds";
 import { useSearch, type SearchStatus } from "@/app/_search/search-provider";
-import type { Finding } from "@/server/domain/finding";
 import type { Identifier } from "@/server/domain/identifier";
 import { summarize, type Urgency } from "@/shared/summary";
 import { FIELDS } from "./dev-console";
-
-const isWebAddress = (value: string) => /^https?:\/\//i.test(value);
 
 const URGENCY_TITLES: Record<Urgency, string> = { urgent: "Urgent", important: "Important", review: "À revoir" };
 const URGENCIES = Object.keys(URGENCY_TITLES) as Urgency[];
@@ -25,7 +23,7 @@ const ERRORS: Partial<Record<SearchStatus, string>> = {
 
 export function InvestigationConsole() {
   // The same search as the /osint page: one state for the whole site (T20).
-  const { status, events, ticked, start, toggle, continueSearch } = useSearch();
+  const { status, events, ticked, start } = useSearch();
   const loading = status === "running";
   const error = ERRORS[status];
 
@@ -43,7 +41,7 @@ export function InvestigationConsole() {
   const answered = events.filter((e) => e.type === "source-done");
   const failed = events.filter((e) => e.type === "source-failed");
   const done = events.findLast((e) => e.type === "done");
-  const { findings, cards, hidden } = searchView(events);
+  const { findings, hidden } = searchView(events);
 
   // The summary is computed here, in the browser, on every finding of every round (T12). The cards the visitor
   // just ticked count as confirmed before the next round starts.
@@ -224,61 +222,7 @@ export function InvestigationConsole() {
           </p>
         )}
 
-        {done && !loading && cards.length > 0 && (
-          <fieldset className="space-y-2 rounded border border-zinc-300 p-4">
-            <legend className="font-medium">Ces fiches te correspondent peut-être. Lesquelles sont à toi ?</legend>
-            {cards.map((card) => {
-              // An account (F2) or a web page found by a dork (G1, G3, I3...): both show an address to open.
-              const account = card.findings.find((f) => f.field === "F2" || f.page);
-              const valueOf = (field: Finding["field"]) => card.findings.find((f) => f.field === field)?.value;
-              return (
-                <label key={card.key} className="flex items-center gap-2">
-                  <input type="checkbox" checked={ticked.has(card.key)} onChange={() => toggle(card.key)} />
-                  {account ? (
-                    <>
-                      {account.profile?.photo && (
-                        // A plain <img>: the photo comes from a site we do not know in advance, so next/image cannot be
-                        // configured for it. No referrer: the address of the account page is not sent to the image host (T10).
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={account.profile.photo}
-                          alt={account.profile.name ?? "Photo du compte"}
-                          width={48}
-                          height={48}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          className="h-12 w-12 rounded object-cover"
-                        />
-                      )}
-                      {account.profile?.name && <span className="font-medium">{account.profile.name}</span>}
-                      {account.page && <span className="font-medium">{account.page.title}</span>}
-                      {isWebAddress(account.value) ? (
-                        <a href={account.value} target="_blank" rel="noreferrer" className="text-blue-800 underline">
-                          {account.value}
-                        </a>
-                      ) : (
-                        <span>{account.value}</span>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-medium">{valueOf("A1")}</span>
-                      {valueOf("B3") && <span>{valueOf("B3")}</span>}
-                      {valueOf("C1") && !valueOf("B3") && <span>{valueOf("C1")}</span>}
-                    </>
-                  )}
-                </label>
-              );
-            })}
-            <button
-              type="button"
-              onClick={continueSearch}
-              className="rounded bg-zinc-900 px-4 py-2 text-white"
-            >
-              Continuer l&apos;enquête
-            </button>
-          </fieldset>
-        )}
+        <CardsToConfirm button="Continuer l'enquête" />
       </div>
     </section>
   );
