@@ -40,7 +40,7 @@ function statusText(status: SearchStatus, found: number): string {
     case "running":
       return "Recherche en cours. Tu peux visiter un labo en attendant.";
     case "done":
-      return `Recherche terminée : ${found} ${found > 1 ? "informations trouvées" : "information trouvée"}.`;
+      return `Recherche terminée : ${found} ${found > 1 ? "informations trouvées" : "information trouvée"}. Regarde ta piste plus bas.`;
     case "refused":
       return "Une information n'est pas valide. Vérifie l'email, le téléphone suisse et le pseudo.";
     case "failed":
@@ -110,9 +110,11 @@ export function SearchForm() {
       <div className="space-y-2">
         <button
           type="submit"
-          disabled={problem !== null || running}
+          disabled={problem !== null}
+          // Not disabled while running: a disabled button loses the focus, and onSubmit ignores it anyway.
+          aria-disabled={running || undefined}
           aria-describedby="search-problem"
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 aria-disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
         >
           Lancer la recherche
         </button>

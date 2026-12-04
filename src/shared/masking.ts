@@ -23,7 +23,9 @@ export function isWebAddress(value: string): boolean {
 function siteName(value: string): string | null {
   if (!isWebAddress(value)) return null;
   try {
-    return new URL(value).hostname.replace(/^www\./, "");
+    // The last two labels only: a subdomain can be the pseudo (lea.tumblr.com).
+    // shortcut: "x.co.uk" gives "co.uk"; use a public suffix list if such sites show up.
+    return new URL(value).hostname.split(".").slice(-2).join(".");
   } catch {
     return null;
   }
