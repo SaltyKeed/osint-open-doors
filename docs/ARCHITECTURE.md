@@ -23,7 +23,7 @@ public et légal et donne un plan d'action (T1).
 | Jamais de mot de passe ni de hash affiché | Les mappers des sources appliquent une liste blanche de champs. Le type brut ne sort jamais de l'adaptateur. |
 | Pas d'exposition de tiers (homonymes) | Une fiche trouvée par nom n'est détaillée que si elle contient aussi un autre identifiant saisi par le visiteur (téléphone ou email). Sinon, seul un agrégat est affiché (« N fiches portent ce nom »). Exceptions : un annuaire qui connaît au plus 3 personnes de ce nom les montre en cartes « à confirmer », pour que le visiteur reconnaisse la sienne (T13) ; une page trouvée par un dork n'est montrée (adresse et titre) que si elle contient le nom saisi et une deuxième information, au plus 3 cartes par enquête pour les dorks de mot-clé (T6, T11). |
 | Valeurs masquées | Les fiches correspondantes sont aussi masquées : `+41 79 ••• •• 42`, « Adresse : présente ». |
-| Zéro stockage | Pas de base de données, pas de fichier, pas de `localStorage` ni de cookie contenant des données personnelles. Le conteneur est en `read_only`. |
+| Zéro stockage | Pas de base de données, pas de fichier, pas de `localStorage` ni de cookie contenant des données personnelles. Les conteneurs du site et de Maigret sont en `read_only`. |
 | Aucun log de données personnelles | Aucun `console.log` d'un input ou d'une réponse d'API. Les messages d'erreur n'incluent pas le corps des réponses. |
 | Données personnelles jamais dans l'URL | La recherche se fait uniquement en `POST`. |
 | Clés API côté serveur uniquement | Le code serveur se trouve dans `src/server/` et est protégé par `import "server-only"`. Le code partagé avec le navigateur est dans `src/shared/` et n'utilise aucune clé. |
@@ -74,8 +74,63 @@ rien. Le focus est sur « Annuler » ; Échap ferme sans effacer.
  │  5. réponse : métadonnées uniquement                         │
  └───────────────────────────┬──────────────────────────────────┘
                              │
-        XposedOrNot  ·  Snusbase  ·  Dehashed  ·  (autres)
+   XposedOrNot · GitHub · WhatsMyName · Tavily · search.ch · Maigret · ...
 ```
+
+### Docker compose
+
+Le site et Maigret tournent chacun dans un conteneur, lancés ensemble par
+`compose.yaml` (T15).
+
+```mermaid
+flowchart LR
+    nav["Navigateur du poste"] -->|"127.0.0.1:3000, seul port publié"| site
+    subgraph compose["Docker compose"]
+        subgraph backend["réseau backend (internal: true, sans sortie)"]
+            site["site : Next.js, node:24-alpine"]
+            maigret["maigret : Python, Maigret 0.6.7"]
+        end
+    end
+    site -->|"POST /search, POST /profile"| maigret
+    site -->|"réseau egress"| apis(("API et sites des sources"))
+    maigret -->|"réseau egress"| sites(("2000 sites vérifiés"))
+```
+
+Maigret n'est joignable que par le site, sur le réseau `backend`, à l'adresse
+`http://maigret:8000`. Aucun port de Maigret n'est publié : une autre machine
+du réseau de l'école ne peut pas l'appeler, et sur Windows (Docker Desktop) le
+poste non plus. Sur un poste Linux, l'adresse interne du conteneur reste
+joignable depuis le poste lui-même ; le service n'accepte de toute façon
+qu'un pseudo ou une adresse de sa liste. Le réseau `backend`
+est marqué `internal: true`, donc il ne sort pas sur Internet ; les deux
+conteneurs y sortent par un deuxième réseau, `egress`, qui ne publie aucun
+port.
+
+### Flux de données
+
+```mermaid
+sequenceDiagram
+    participant N as Navigateur
+    participant R as /api/search (site)
+    participant M as Moteur (site)
+    participant S as Sources du site
+    participant G as Maigret (conteneur)
+    participant W as Sites et API
+    N->>R: POST saisie + consentement
+    R->>M: identifiants validés (zod)
+    M->>S: un identifiant à la fois
+    S->>W: requêtes HTTP (clés côté serveur)
+    S->>G: pseudo (POST /search) ou compte coché (POST /profile)
+    G->>W: vérification sur 2000 sites
+    G-->>S: comptes trouvés (liste blanche)
+    S-->>M: fiches (liste blanche, zod)
+    M-->>R: événements, dès que chaque source répond
+    R-->>N: flux NDJSON, valeurs masquées à l'écran
+```
+
+Rien n'est écrit sur le disque : les deux conteneurs sont en lecture seule,
+la saisie et les réponses vivent en mémoire le temps de la requête, et Maigret
+n'a aucun log (`logging: driver: none`).
 
 ## 4. Structure du code (Ports & Adapters)
 
@@ -104,6 +159,7 @@ src/
 │   │   ├── http.ts               ← appel HTTP commun : 404, 429 (quota), erreurs au message fixe
 │   │   ├── og-tags.ts            ← lit og:title, og:image, og:description d'une page HTML, nom affiché, lecture limitée (T10)
 │   │   ├── public-ip.ts          ← une adresse IP est-elle publique ? (SSRF, T10)
+│   │   ├── bio.ts                ← emails et adresses cités dans une bio (T10)
 │   │   ├── xposedornot/
 │   │   │   ├── index.ts          ← la source : client, schéma et mapper assemblés
 │   │   │   ├── client.ts         ← appel HTTP (fetch, timeout, clé)
@@ -115,7 +171,8 @@ src/
 │   │   ├── tavily/               ← même structure, recherche web, clé obligatoire ; dorks.ts : liste des dorks et filtre des deux informations
 │   │   ├── searchch/             ← annuaire : XML Atom lu par expressions régulières (parse.ts), clé obligatoire (T13)
 │   │   ├── whatsmyname/          ← pseudo sur 569 sites : copie figée de la liste, vérification par site
-│   │   ├── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName seulement (T10)
+│   │   ├── maigret/              ← client du service Maigret du compose : pseudo (/search), compte coché (/profile), domaines de sa liste (T15)
+│   │   ├── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName et de Maigret seulement (T10)
 │   │   ├── snusbase/             ← même structure (prévu)
 │   │   └── dehashed/             ← même structure (prévu)
 │   │
@@ -401,29 +458,60 @@ correspondante.
 ## 6. Exécution
 
 Le choix de Docker compose en local est expliqué dans
-[DECISIONS.md, D7](DECISIONS.md#d7-exécution-et-déploiement).
+[DECISIONS.md, D7](DECISIONS.md#d7-exécution-et-déploiement), le service
+Maigret dans [T15](DECISIONS.md#t15-maigret-dans-un-conteneur). Lancement :
+`docker compose up --build`, puis `http://127.0.0.1:3000` (`README.md`).
 
-- Build Docker multi-stage, Next.js en `output: "standalone"`, image
-  `node:24-alpine`.
-- Le conteneur tourne avec un utilisateur non-root.
-- `read_only: true` et `tmpfs` sur `/tmp` : le conteneur ne peut pas écrire sur
-  le disque.
+```text
+compose.yaml         ← deux services, deux réseaux, un seul port publié
+Dockerfile           ← image du site
+.dockerignore        ← exclut .env*, node_modules, .git, docs
+maigret/
+├── Dockerfile       ← image du service Maigret
+├── requirements.txt ← Maigret, version figée
+├── server.py        ← POST /search et POST /profile (aiohttp)
+├── rules.py         ← règles pures : pseudo, adresses acceptées, liste blanche
+├── build_sites.py   ← produit sites.json (lancé à la main)
+├── calibration.json ← résultat des essais avec des pseudos inventés
+└── sites.json       ← liste figée des 2000 sites, lue par Maigret et par le site
+```
+
+| Réglage | Site | Maigret |
+| --- | --- | --- |
+| Image | Multi-stage `node:24-alpine`, Next.js en `output: "standalone"` | `python:3.12.16-slim`, Maigret 0.6.7 |
+| Utilisateur | `node`, non-root | `1000`, non-root |
+| Disque | `read_only: true`, `tmpfs` sur `/tmp` et `/app/.next/cache` | `read_only: true`, `tmpfs` sur `/tmp` |
+| Réseaux | `backend` et `egress` | `backend` et `egress` |
+| Port publié | `127.0.0.1:3000` seulement | aucun |
+| Logs | Identifiants techniques seulement (section 2) | aucun (`logging: driver: none`) |
+
+- `compose.yaml` transmet les clés au site avec `env_file: .env.local` et fixe
+  `MAIGRET_URL=http://maigret:8000` (pas un secret). Un `.dockerignore` exclut
+  `.env*`, pour que les clés n'entrent jamais dans une image. Les clés ne sont
+  jamais passées en paramètre d'une commande.
 - Une seule image et un seul mode : les sources actives sont celles dont la
-  clé d'API est configurée (T3).
-- `compose.yaml` transmet les variables au conteneur avec
-  `env_file: .env.local`. Un `.dockerignore` exclut `.env*`, pour que les
-  clés n'entrent jamais dans l'image. Les clés ne sont jamais passées en
-  paramètre d'une commande.
+  clé est configurée (T3). Avec `npm run dev`, sans `MAIGRET_URL`, Maigret est
+  sauté.
 - Les clés API sont dans `.env.local`, non versionné. Le fichier `.env.example`
   est versionné et liste toutes les variables attendues, sans valeur. Elles
   sont lues et validées par `src/server/env.ts`, le seul fichier qui lit
   `process.env` ; une erreur ne donne que le nom de la variable. Aucune clé ne
   porte le préfixe `NEXT_PUBLIC_`, qui l'enverrait au navigateur.
-- Clés aujourd'hui : `GITHUB_TOKEN` (optionnelle, GitHub marche sans) et
-  `TAVILY_API_KEY` (sans elle, la recherche web est sautée) et
-  `SEARCH_CH_API_KEY` (sans elle, l'annuaire est sauté).
+- Variables aujourd'hui : `GITHUB_TOKEN` (optionnelle, GitHub marche sans),
+  `TAVILY_API_KEY` (sans elle, la recherche web est sautée),
+  `SEARCH_CH_API_KEY` (sans elle, l'annuaire est sauté) et `MAIGRET_URL`
+  (fixée par le compose).
+- Le service Maigret refuse toute adresse hors de sa liste. `/profile`
+  n'ouvre jamais l'adresse reçue : il en tire le site et le pseudo, puis
+  Maigret vérifie ce seul site avec sa propre adresse (SSRF, T10). Seuls les
+  sites dont la liste donne un modèle d'adresse (environ la moitié des 2000)
+  peuvent être lus ainsi ; pour les autres, le compte coché garde seulement
+  la page de profil.
+- Si aucun site ne répond vraiment (réseau bloqué, #67), le service renvoie
+  `502` et la piste dit « indisponible ». Un pseudo refusé par la règle d'un
+  site, sans requête, ne compte pas comme une réponse.
 - Le navigateur du poste est lancé avec
-  `--kiosk --incognito http://localhost:3000`.
+  `--kiosk --incognito http://127.0.0.1:3000` (#33).
 
 ## 7. Cadre légal
 

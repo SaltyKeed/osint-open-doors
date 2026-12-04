@@ -82,8 +82,12 @@ toutes.
 
 ### Réglages de Dependabot
 
-`.github/dependabot.yml` surveille deux écosystèmes : `npm` (`package.json`) et
-`github-actions` (les workflows de `.github/workflows/`).
+`.github/dependabot.yml` surveille trois écosystèmes : `npm` (`package.json`),
+`github-actions` (les workflows de `.github/workflows/`) et `docker` (les
+images de base de `Dockerfile` et de `maigret/Dockerfile`, T15). Il ne
+surveille pas `pip` : `maigret/requirements.txt` ne contient que Maigret, mis à
+jour à la main, car une nouvelle version change ses sites et demande de
+refaire `maigret/sites.json`.
 
 | Réglage | Valeur | Raison |
 | --- | --- | --- |
@@ -91,7 +95,7 @@ toutes.
 | `cooldown` | 7 jours | Une version de paquet piratée est en général retirée en quelques jours. Attendre évite de l'installer. Les mises à jour de sécurité ne sont pas retardées. |
 | Groupes npm | Mises à jour minor et patch regroupées | Une pull request par semaine pour les petites mises à jour. Chaque version majeure a sa propre pull request, car elle peut casser le code. |
 | Groupe actions | Toutes les actions ensemble | Une seule pull request pour les workflows. |
-| Messages de commit | `chore(deps):`, `chore(deps-dev):`, `ci:` | Conventional Commits, comme les autres commits. |
+| Messages de commit | `chore(deps):`, `chore(deps-dev):`, `chore(docker):`, `ci:` | Conventional Commits, comme les autres commits. |
 | Version majeure ignorée | `@types/node` | Les types doivent suivre la version de Node.js du projet (D16), pas la dernière. |
 | Version majeure ignorée | `eslint` | `eslint-config-next` 16 utilise des plugins (react, jsx-a11y, import) qui n'acceptent que ESLint 9. |
 | Version majeure ignorée | `typescript` | `typescript-eslint` TypeScript 7 casse le lint, pour la petite ampleur de ce projet deux migrations de TS 6 puis  7 ne sont pas nécessaires, TS 7 augmente la vitesse de compilation, ce qui ne sera pas un problème dans ce projet |

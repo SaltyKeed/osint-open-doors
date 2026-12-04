@@ -46,6 +46,11 @@ n'est souscrit ni intégré avant l'acceptation du budget par l'enseignant.
 retenue devient une décision dans `docs/DECISIONS.md` et est retirée de ce
 fichier.
 
+Le site et le service Maigret (`maigret/`, Python, testé avec `unittest`)
+tournent dans Docker compose : `docker compose up --build`. Maigret n'est
+joignable que par le site, sur le réseau interne `backend` ; aucun de ses
+ports n'est publié (`docs/ARCHITECTURE.md`, section 6, T15).
+
 Next.js 16 change des API connues : avant d'écrire du code Next.js, lire
 les règles de @AGENTS.md (fichier généré par Next.js).
 

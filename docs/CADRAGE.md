@@ -222,14 +222,14 @@ Statuts :
 | `TEL` | Annuaire search.ch | A1 B3 C1 (J1 si le titulaire n'est pas le visiteur) | aucun | Clé gratuite, quota | En place (T13) |
 | `TEL` | Analyse locale du numéro | pays, type de ligne, opérateur d'origine | aucun | Local | Prototype |
 | `TEL` | Moteur de recherche (plusieurs formats) : Tavily | I1 | aucun | Clé gratuite | En place (T5) |
-| `PSEUDO` | Base de sites (WhatsMyName figé dans le dépôt, 569 sites ; Maigret plus tard) | A1 A5 F2 | aucun | Gratuit | En place (WhatsMyName, T7, T9, T10) |
+| `PSEUDO` | Base de sites (WhatsMyName figé dans le dépôt, 569 sites ; Maigret dans son conteneur, 2000 sites) | A1 A5 C1 F2 | aucun | Gratuit | En place (WhatsMyName T7, T9, T10 ; Maigret T15) |
 | `PSEUDO` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 B1 B2 B3 H1 H2 H3 | `EMAIL` `TEL` | Payant | Retenu |
 | `NOM` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | A2 B1 B2 B3 H1 H2 | `EMAIL` `TEL` (seulement si la fiche est « confirmé ») | Payant | Retenu |
 | `IP` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | H2 | `EMAIL` | Payant | Retenu |
 | `PSEUDO` | Moteur de recherche | I1 | `PROFIL` | Clé gratuite | Pas pour l'instant : aucun champ à comparer (T5) |
 | `PSEUDO` | Infostealers : Hudson Rock | H5 | aucun | Gratuit | En place |
 | `PSEUDO` | GitHub (compte du même nom) | A1 A5 B1 C1 E1 F1 F2 F3 | `PSEUDO` `EMAIL` `DOMAINE` | Gratuit | En place |
-| `PROFIL` | Page de profil d'un compte confirmé (balises `og:`, domaines de WhatsMyName seulement) | A1 A5 | `PROFIL` `EMAIL` (de la bio, « probable » au plus) | Gratuit | En place (T10) |
+| `PROFIL` | Page de profil d'un compte confirmé (balises `og:`, domaines de WhatsMyName et de Maigret ; Maigret `/profile` pour la ville) | A1 A5 C1 | `PROFIL` `EMAIL` (de la bio, « probable » au plus) | Gratuit | En place (T10) |
 | `PROFIL` | API publique du site (GitHub, GitLab, Mastodon, YouTube, Twitch, Steam, Chess.com...) | A1 A5 C1 E1 F2 G2 | `PSEUDO` `PROFIL` `DOMAINE` | Gratuit | Partiel |
 | `PROFIL` | Listes publiques d'abonnés, d'amis et mentions | J1 | aucun (identifiants de tiers, jamais relancés) | Gratuit | Nouveau |
 | `PROFIL` | Wayback Machine | I2 | `PROFIL` | Gratuit | Prototype |
@@ -267,7 +267,7 @@ dans le code.
 | --- | --- |
 | Tester les formulaires d'inscription ou de mot de passe oublié (holehe) | Contraire aux conditions des sites ; agit chez des tiers |
 | Se connecter avec un compte pour lire des profils (GHunt, Instaloader) | Session authentifiée ; contraire aux conditions des sites |
-| Lire directement Instagram, TikTok, LinkedIn, Facebook | Plus d'API publique ; scraping interdit. Ces profils sont trouvés par moteur de recherche (titre et extrait). |
+| Lire les publications et les amis sur Instagram, TikTok, LinkedIn, Facebook | Plus d'API publique ; scraping interdit. Ces profils sont trouvés par moteur de recherche (titre et extrait). Maigret lit seulement ce qu'une page de profil montre sans connexion (nom, photo, lieu, bio), sur les réseaux qui ont passé l'essai de T15 ; Instagram et LinkedIn n'en font pas partie. |
 | Reconnaissance faciale | Données biométriques sensibles (nLPD) |
 | Contourner Cloudflare ou un CAPTCHA | Contournement d'une protection |
 
