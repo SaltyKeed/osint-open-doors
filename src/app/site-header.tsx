@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { EraseButton } from "./erase-dialog";
+import { IdleGuard } from "./idle-guard";
 
 const LINKS = [
   { href: "/", label: "Accueil" },
@@ -41,15 +43,8 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <button
-        type="button"
-        onClick={() => {
-          if (window.confirm("Effacer tes données et revenir à l'accueil ?")) eraseAll();
-        }}
-        className="rounded bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900"
-      >
-        Effacer et terminer
-      </button>
+      <EraseButton />
+      <IdleGuard />
     </header>
   );
 }

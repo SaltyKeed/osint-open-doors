@@ -1510,6 +1510,30 @@ n'apparaît que si ce labo existe dans `LABOS`.
 Pendant la recherche, le bouton « Lancer la recherche » n'est pas désactivé
 mais marqué `aria-disabled` : un bouton désactivé perd le focus du clavier.
 
+### Inactivité -> suppression des données avec confirmation (lot 4)
+
+Un visiteur peut partir sans cliquer sur « Effacer et terminer » : le suivant
+verrait sa fiche. Après 3 minutes sans activité, un avertissement de 30
+secondes propose « Je suis encore là » ; sans réponse, `eraseAll()` vide tout.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Minuteur qui compare deux heures (retenu)** | Juste après une mise en veille : au réveil, l'effacement est immédiat. | Une comparaison de plus à chaque seconde. |
+| Minuteur qui compte les secondes | Plus simple à lire. | Le navigateur arrête les minuteurs pendant la veille : la fiche resterait affichée au réveil. |
+
+Précisions décidées le 2026-12-04 :
+
+- Pendant l'avertissement, un clic, une touche ou Échap répondent. Un simple
+  mouvement de souris ne compte pas : un passant qui frôle la souris ne garde
+  pas la fiche ouverte.
+- Le minuteur ne fait rien sur l'accueil et sur `/osint` quand la saisie est
+  vide, qu'aucune recherche n'a été lancée et qu'aucun labo n'a été visité.
+  Un labo visité compte jusqu'au prochain chargement complet : Next.js garde sa
+  page cachée avec son état, et le menu ne connaît pas cet état.
+- La confirmation du bouton « Effacer et terminer » est un élément `<dialog>`
+  et non `window.confirm`, qu'un navigateur peut bloquer. Le focus est sur
+  « Annuler ».
+
 ### Critère de réussite
 
 Il remplace le seuil de 25 % de T11 : 5 testeurs qui ne connaissent pas le

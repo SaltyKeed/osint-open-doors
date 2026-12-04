@@ -12,7 +12,7 @@ export interface Draft {
 
 export const EMPTY_DRAFT: Draft = { email: "", phone: "", pseudo: "", firstName: "", lastName: "", consent: false };
 
-const TEXT_FIELDS = ["email", "phone", "pseudo", "firstName", "lastName"] as const;
+export const TEXT_FIELDS = ["email", "phone", "pseudo", "firstName", "lastName"] as const;
 
 export type DraftProblem = "empty" | "name" | "consent";
 
