@@ -30,6 +30,8 @@ export interface Finding {
 function comparedValue(field: FieldCode, value: string): string {
   if (field === "B1") return normalizeEmail(value);
   if (field === "B2") return normalizeSwissPhone(value) ?? value.trim();
+  // The same account reaches us written differently by WhatsMyName and Maigret (T15).
+  if (field === "F2") return value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
   return value.trim().toLowerCase();
 }
 

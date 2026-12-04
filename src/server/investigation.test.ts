@@ -492,7 +492,7 @@ describe("investigate", () => {
       );
       const findings = ofType(await run([pseudo], [sites]), "finding").map((e) => e.finding);
       expect(findings).toHaveLength(1);
-      expect(findings[0]).toMatchObject({ field: "F2", card: "F2:https://site-a.exemple.ch/lmartin_06" });
+      expect(findings[0]).toMatchObject({ field: "F2", card: "F2:site-a.exemple.ch/lmartin_06" });
     });
   });
 
@@ -650,5 +650,35 @@ describe("dorks", () => {
     const source = web(none);
     await run([email], [source]);
     expect(source.dork).not.toHaveBeenCalled();
+  });
+});
+
+describe("investigate: events as each source answers", () => {
+  it("sends the events of a fast source before a slow one answers", async () => {
+    let answerSlow: (records: SourceRecord[]) => void = () => undefined;
+    const slow = fake("slow", ["EMAIL"], () => new Promise<SourceRecord[]>((resolve) => (answerSlow = resolve)));
+    const fast = fake("fast", ["EMAIL"], () => []);
+    const events = investigate([email], [slow, fast], { signal: new AbortController().signal });
+    const first = await events.next();
+    expect(first.value).toEqual({ type: "source-done", source: "fast", identifier: email, records: 0 });
+    answerSlow([]);
+    const rest: InvestigationEvent[] = [];
+    for await (const event of events) rest.push(event);
+    expect(rest.map((e) => e.type)).toEqual(["source-done", "done"]);
+  });
+
+  it("starts the next identifier only when every source of the current one answered", async () => {
+    let answerSlow: (records: SourceRecord[]) => void = () => undefined;
+    const slow = fake("slow", ["EMAIL"], () => new Promise<SourceRecord[]>((resolve) => (answerSlow = resolve)));
+    const fast = fake("fast", ["EMAIL"], () => [
+      record({ fields: [{ field: "B2", value: "079 123 45 67" }], identifiers: [tel] }),
+    ]);
+    const onTel = fake("on-tel", ["TEL"], () => []);
+    const events = investigate([email], [slow, fast, onTel], { signal: new AbortController().signal });
+    await events.next();
+    expect(onTel.investigate).not.toHaveBeenCalled();
+    answerSlow([]);
+    for await (const _ of events) void _;
+    expect(onTel.investigate).toHaveBeenCalledTimes(1);
   });
 });

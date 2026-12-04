@@ -103,15 +103,24 @@ export async function* investigate(
         (calls.get(s.id) ?? 0) < (s.maxCallsPerInvestigation ?? Infinity),
     );
     for (const s of active) calls.set(s.id, (calls.get(s.id) ?? 0) + 1);
-    const settled = await Promise.allSettled(
-      active.map((s) =>
-        s.investigate(item.identifier, AbortSignal.any([signal, AbortSignal.timeout(s.callTimeoutMs ?? callTimeoutMs)])),
-      ),
+    // Each source is handled as soon as it answers: a slow one (Maigret) does not hold back the others. The next
+    // identifier of the queue starts only when every source of this one answered, as before.
+    const pending = new Map(
+      active.map((s, i) => [
+        i,
+        Promise.resolve()
+          .then(() => s.investigate(item.identifier, AbortSignal.any([signal, AbortSignal.timeout(s.callTimeoutMs ?? callTimeoutMs)])))
+          .then(
+            (value): { i: number; outcome: PromiseSettledResult<SourceRecord[]> } => ({ i, outcome: { status: "fulfilled", value } }),
+            (reason: unknown): { i: number; outcome: PromiseSettledResult<SourceRecord[]> } => ({ i, outcome: { status: "rejected", reason } }),
+          ),
+      ]),
     );
-    // The visitor left during the calls: nothing more to send.
-    if (signal.aborted) return;
-
-    for (const [i, outcome] of settled.entries()) {
+    while (pending.size > 0) {
+      const { i, outcome } = await Promise.race(pending.values());
+      pending.delete(i);
+      // The visitor left during the calls: nothing more to send.
+      if (signal.aborted) return;
       const source = active[i]!;
       if (outcome.status === "rejected") {
         const reason = outcome.reason instanceof SourceQuotaError ? "quota" : "error";
