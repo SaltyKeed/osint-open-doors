@@ -1477,6 +1477,39 @@ clé : elle annonce plus que ce qui part, jamais moins. Un test échoue si une
 source du registre n'y est pas. La case est vide au départ ; son texte est à
 confirmer pour les mineurs (#62).
 
+### La piste (lot 3)
+
+`buildTrail` (`src/shared/trail.ts`) regroupe les événements par premier
+identifiant du chemin, puis par identifiant cherché, puis par source. Les
+branches viennent des événements et pas de la saisie, car le moteur normalise
+les valeurs (un numéro saisi `079 ...` devient `+41 79 ...`). Une valeur
+trouvée par plusieurs sources n'est montrée qu'une fois. Quand la même source
+répond deux fois pour le même identifiant (deuxième tour), la réponse réussie
+gagne sur l'échec.
+
+| Cas | Affichage |
+| --- | --- |
+| Constats | Nombre et valeurs masquées, avec un bouton « voir » |
+| Cartes à confirmer | « N à confirmer plus bas » |
+| Résultat montré sur une autre ligne (autre source, dork lancé avec le nom) | « résultats déjà montrés sur une autre ligne » |
+| `records` à 0 | « rien trouvé », « rien lu » pour la page de profil |
+| Fiches reçues, aucune montrée | « des résultats incertains, pas montrés » |
+| Échec ou quota | « indisponible » ou « limite atteinte » |
+
+Le masquage (`src/shared/masking.ts`) se fait dans le navigateur : l'œil doit
+pouvoir montrer la valeur sans nouvelle requête. Une adresse web montre ses deux
+derniers niveaux seulement (`tumblr.com`), car un sous-domaine peut être le
+pseudo. Les cartes à confirmer ne
+sont pas masquées (T9, T13). Chaque geste du plan d'action connaît son champ
+et s'affiche à côté des constats de ce champ. « Maintenant » montre les 3
+premiers gestes ; avec moins de 3, la page ajoute des gestes généraux et dit
+qu'on a trouvé peu de choses, sauf si un geste urgent ou important est
+affiché ou si la recherche n'est pas allée au bout. Un geste peut viser un labo, mais le lien
+n'apparaît que si ce labo existe dans `LABOS`.
+
+Pendant la recherche, le bouton « Lancer la recherche » n'est pas désactivé
+mais marqué `aria-disabled` : un bouton désactivé perd le focus du clavier.
+
 ### Critère de réussite
 
 Il remplace le seuil de 25 % de T11 : 5 testeurs qui ne connaissent pas le

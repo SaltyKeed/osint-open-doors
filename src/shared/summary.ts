@@ -20,9 +20,16 @@ export type Urgency = "urgent" | "important" | "review";
 export interface Action {
   id: string;
   urgency: Urgency;
+  /** The field whose findings call for this action: the action is shown next to them. */
+  field: FieldCode;
   title: string;
   detail: string;
+  /** Slug of the lab that trains this gesture; shown only if the lab is in LABOS. */
+  lab?: string;
 }
+
+/** A gesture of "Maintenant": an action, or a general gesture when few were found. */
+export type Gesture = Pick<Action, "id" | "title" | "detail" | "lab">;
 
 export interface Summary {
   fill: FillRate;
@@ -41,7 +48,7 @@ interface Rule {
   id: string;
   urgency: Urgency;
   field: FieldCode;
-  build: (findings: Finding[]) => Pick<Action, "title" | "detail">;
+  build: (findings: Finding[]) => Pick<Action, "title" | "detail" | "lab">;
 }
 
 // The order of this list is the order of the plan inside each urgency level.
@@ -80,6 +87,7 @@ const RULES: readonly Rule[] = [
       return {
         title: "Tes données sont dans des fuites",
         detail: `Tu es dans ${plural(findings.length, "fuite", "fuites")} : ${names}. ${advice} Utilise un gestionnaire de mots de passe et la double authentification.`,
+        ...(passwords && { lab: "mot-de-passe" }),
       };
     },
   },
@@ -187,7 +195,7 @@ export function summarize(findings: readonly Finding[]): Summary {
       return true;
     });
     if (matching.length === 0) return [];
-    return [{ id: rule.id, urgency: rule.urgency, ...rule.build(matching) }];
+    return [{ id: rule.id, urgency: rule.urgency, field: rule.field, ...rule.build(matching) }];
   }).sort((a, b) => URGENCY_ORDER.indexOf(a.urgency) - URGENCY_ORDER.indexOf(b.urgency));
 
   return {
@@ -195,5 +203,38 @@ export function summarize(findings: readonly Finding[]): Summary {
     categories: FIELD_CATEGORIES.map((c) => ({ code: c.code, label: c.label, ...count(c.fields) })),
     actions,
     beyond: BEYOND,
+  };
+}
+
+// Shown in this order when fewer than 3 actions were found (spec, lot 3): a near-empty fiche still gives gestures.
+const GENERAL_GESTURES: readonly Gesture[] = [
+  {
+    id: "two-factor",
+    title: "Active la double authentification",
+    detail:
+      "Sur tes comptes importants (email, réseaux sociaux), ajoute un code reçu sur ton téléphone. Un mot de passe volé ne suffit plus.",
+  },
+  {
+    id: "password-manager",
+    title: "Utilise un gestionnaire de mots de passe",
+    detail: "Il crée un mot de passe différent pour chaque site et s'en souvient pour toi.",
+  },
+  {
+    id: "private-accounts",
+    title: "Passe tes comptes en privé",
+    detail: "Choisis qui voit tes publications, tes photos et ta liste d'amis.",
+  },
+];
+
+const NOW_COUNT = 3;
+
+/**
+ * The 3 gestures of "Maintenant": the first actions, completed with general ones. `few` is true when completed
+ * and nothing urgent or important was found: "c'est bon signe" never stands next to a breach (anti-goal).
+ */
+export function nowActions(actions: readonly Action[]): { gestures: Gesture[]; few: boolean } {
+  return {
+    gestures: [...actions, ...GENERAL_GESTURES].slice(0, NOW_COUNT),
+    few: actions.length < NOW_COUNT && actions.every((a) => a.urgency === "review"),
   };
 }

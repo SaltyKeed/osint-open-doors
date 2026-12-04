@@ -21,3 +21,10 @@ it("gives the real number of sites of the WhatsMyName list", async () => {
   const { WMN_SITES } = await import("@/server/providers/whatsmyname");
   expect(SERVICES.whatsmyname?.name).toContain(String(WMN_SITES.length));
 });
+
+it("gives each service a short name for the trail", () => {
+  for (const service of Object.values(SERVICES)) {
+    expect(service.short.length).toBeGreaterThan(0);
+    expect(service.short.length).toBeLessThanOrEqual(20);
+  }
+});

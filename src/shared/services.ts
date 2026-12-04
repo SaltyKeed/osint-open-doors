@@ -1,6 +1,8 @@
 /** A service that receives information of the visitor: shown before the consent. */
 export interface Service {
   name: string;
+  /** Name on a branch of the trail. */
+  short: string;
   receives: readonly string[];
 }
 
@@ -9,12 +11,12 @@ export interface Service {
  * the visitor is told about more than what is sent, never less.
  */
 export const SERVICES: Readonly<Record<string, Service>> = {
-  xposedornot: { name: "XposedOrNot", receives: ["email"] },
-  gravatar: { name: "Gravatar", receives: ["empreinte de l'email"] },
-  hudsonrock: { name: "Hudson Rock", receives: ["email", "pseudo"] },
-  github: { name: "GitHub", receives: ["email", "pseudo"] },
-  whatsmyname: { name: "569 sites de la liste WhatsMyName", receives: ["pseudo"] },
-  "profile-page": { name: "Sites des comptes trouvés", receives: ["adresse du compte"] },
-  tavily: { name: "Tavily", receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"] },
-  searchch: { name: "search.ch", receives: ["téléphone", "nom"] },
+  xposedornot: { name: "XposedOrNot", short: "XposedOrNot", receives: ["email"] },
+  gravatar: { name: "Gravatar", short: "Gravatar", receives: ["empreinte de l'email"] },
+  hudsonrock: { name: "Hudson Rock", short: "Hudson Rock", receives: ["email", "pseudo"] },
+  github: { name: "GitHub", short: "GitHub", receives: ["email", "pseudo"] },
+  whatsmyname: { name: "569 sites de la liste WhatsMyName", short: "WhatsMyName", receives: ["pseudo"] },
+  "profile-page": { name: "Sites des comptes trouvés", short: "Page de profil", receives: ["adresse du compte"] },
+  tavily: { name: "Tavily", short: "Recherche web", receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"] },
+  searchch: { name: "search.ch", short: "search.ch", receives: ["téléphone", "nom"] },
 };

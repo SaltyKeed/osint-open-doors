@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "@/server/domain/finding";
-import { summarize } from "./summary";
+import { nowActions, summarize, type Action } from "./summary";
 
 // All values below are invented test data.
 
@@ -153,5 +153,56 @@ describe("summarize: action plan", () => {
     const text = JSON.stringify(summarize(findings).actions);
     expect(text).toContain("public-phone");
     for (const value of values) expect(text).not.toContain(value);
+  });
+});
+
+describe("summarize: field and lab of an action", () => {
+  const breach = (dataTypes: ("email" | "password")[]) =>
+    finding("H1", "confirmed", { breach: { domain: null, year: null, dataTypes, records: null, verified: true } });
+
+  it("points a breach with passwords to the password lab", () => {
+    const action = summarize([breach(["email", "password"])]).actions.find((a) => a.id === "breaches");
+    expect(action?.field).toBe("H1");
+    expect(action?.lab).toBe("mot-de-passe");
+  });
+
+  it("gives no lab for a breach without passwords", () => {
+    const action = summarize([breach(["email"])]).actions.find((a) => a.id === "breaches");
+    expect(action?.lab).toBeUndefined();
+  });
+
+  it("gives each action the field of its rule", () => {
+    const action = summarize([finding("B2")]).actions.find((a) => a.id === "public-phone");
+    expect(action?.field).toBe("B2");
+  });
+});
+
+describe("nowActions", () => {
+  const action = (id: string): Action => ({ id, urgency: "review", field: "F2", title: id, detail: id });
+
+  it("gives the general gestures, in order, when nothing was found", () => {
+    const now = nowActions([]);
+    expect(now.gestures.map((g) => g.id)).toEqual(["two-factor", "password-manager", "private-accounts"]);
+    expect(now.few).toBe(true);
+    expect(now.gestures.every((g) => g.title !== "" && g.detail !== "")).toBe(true);
+  });
+
+  it("completes one action with the first general gestures", () => {
+    const now = nowActions([action("a")]);
+    expect(now.gestures.map((g) => g.id)).toEqual(["a", "two-factor", "password-manager"]);
+    expect(now.few).toBe(true);
+  });
+
+  it("never says few were found next to an urgent or important action", () => {
+    const urgent: Action = { ...action("a"), urgency: "urgent" };
+    expect(nowActions([urgent]).few).toBe(false);
+    expect(nowActions([{ ...action("b"), urgency: "important" }]).few).toBe(false);
+    expect(nowActions([urgent]).gestures).toHaveLength(3);
+  });
+
+  it("keeps the first 3 actions when there are more", () => {
+    const now = nowActions(["a", "b", "c", "d"].map(action));
+    expect(now.gestures.map((g) => g.id)).toEqual(["a", "b", "c"]);
+    expect(now.few).toBe(false);
   });
 });
