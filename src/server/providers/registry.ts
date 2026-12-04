@@ -4,6 +4,7 @@ import { loadEnv } from "@/server/env";
 import { github } from "./github";
 import { gravatar } from "./gravatar";
 import { hudsonRock } from "./hudsonrock";
+import { maigret } from "./maigret";
 import { profilePage } from "./profile-page";
 import { searchCh } from "./searchch";
 import { tavily } from "./tavily";
@@ -23,4 +24,5 @@ export const SOURCES: readonly Source[] = [
   profilePage,
   ...(env.TAVILY_API_KEY ? [tavily(env.TAVILY_API_KEY)] : []),
   ...(env.SEARCH_CH_API_KEY ? [searchCh(env.SEARCH_CH_API_KEY)] : []),
+  ...(env.MAIGRET_URL ? [maigret(env.MAIGRET_URL)] : []),
 ];

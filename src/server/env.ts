@@ -8,6 +8,13 @@ const optionalKey = z
   .transform((value) => value?.trim() || undefined)
   .pipe(z.string().regex(/^[\w-]+$/).optional());
 
+/** An address of a service of the compose: http is fine, it never leaves the internal network. */
+const optionalUrl = z
+  .string()
+  .optional()
+  .transform((value) => value?.trim() || undefined)
+  .pipe(z.url({ protocol: /^https?$/ }).optional());
+
 const envSchema = z.object({
   /** Token without any permission: raises the GitHub quota, optional. */
   GITHUB_TOKEN: optionalKey,
@@ -15,6 +22,8 @@ const envSchema = z.object({
   TAVILY_API_KEY: optionalKey,
   /** Phone book (search.ch, free key for personal use): without it, the source is skipped. */
   SEARCH_CH_API_KEY: optionalKey,
+  /** Maigret service (T15), set by compose.yaml: without it, the source is skipped. */
+  MAIGRET_URL: optionalUrl,
 });
 
 export type Env = z.infer<typeof envSchema>;

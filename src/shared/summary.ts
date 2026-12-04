@@ -155,9 +155,9 @@ const BEYOND: Summary["beyond"] = [
       "Avec un compte connecté, un attaquant lit des profils que le public ne voit pas : amis, photos, avis. Cet outil ne se connecte à aucun compte.",
   },
   {
-    title: "Lire directement Instagram, TikTok, LinkedIn et Facebook",
+    title: "Aspirer Instagram, TikTok, LinkedIn et Facebook",
     detail:
-      "Un attaquant peut aspirer ces profils avec des robots, même si les sites l'interdisent. Il y trouve tes publications, tes amis et tes habitudes. Cet outil lit seulement ce qu'une page de profil montre à tout le monde (nom affiché et photo), jamais tes publications ni tes amis.",
+      "Un attaquant peut aspirer ces profils avec des robots, même si les sites l'interdisent. Il y trouve tes publications, tes amis et tes habitudes. Cet outil lit seulement ce qu'une page de profil montre à tout le monde (nom affiché, photo, ville, bio), jamais tes publications ni tes amis.",
   },
   {
     title: "Reconnaître un visage",
