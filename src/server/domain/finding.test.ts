@@ -140,6 +140,14 @@ describe("findingKey: account addresses", () => {
     expect(findingKey("F2", "https://www.Site.ch/Lea/")).toBe(findingKey("F2", "http://site.ch/lea"));
   });
 
+  it("strips many trailing slashes quickly (no regex that backtracks)", () => {
+    const start = performance.now();
+    const key = findingKey("F2", `https://site.ch/lea${"/".repeat(50_000)}x`);
+    expect(performance.now() - start).toBeLessThan(200);
+    expect(key).toBe(`F2:site.ch/lea${"/".repeat(50_000)}x`);
+    expect(findingKey("F2", `https://site.ch/lea${"/".repeat(50_000)}`)).toBe("F2:site.ch/lea");
+  });
+
   it("keeps two accounts apart", () => {
     expect(findingKey("F2", "https://site.ch/lea")).not.toBe(findingKey("F2", "https://site.ch/leo"));
   });
