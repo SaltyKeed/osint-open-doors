@@ -44,3 +44,6 @@ next-env.d.ts
 # Claude Code (fichiers personnels)
 CLAUDE.local.md
 .claude/settings.local.json
+
+# python
+__pycache__/
