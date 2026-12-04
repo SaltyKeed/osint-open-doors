@@ -214,8 +214,12 @@ exception.
 
 Date : 2026-11-10
 
-Statut : ouverte, pas encore tranchée. La CI de vérification (secrets,
-documentation, lint, tests et build) est en place depuis D13.
+Statut : en partie tranchée le 2026-12-04. La CI de vérification (secrets,
+documentation, lint, tests et build) est en place depuis D13. Depuis T15, le
+workflow `docker.yml` construit les images du site et de Maigret à chaque
+pull request, sans les publier. La publication sur GitHub Container Registry
+sera décidée après le test depuis le réseau de l'école (#67) : elle n'est
+utile que si le PC du stand ne peut pas construire les images.
 
 Nous prévoyons d'utiliser GitHub Actions pour la CI/CD et de stocker l'image
 Docker sur GitHub (GitHub Container Registry, `ghcr.io`). Une fois tranchée,
@@ -1376,6 +1380,103 @@ Le rebond `PROFIL` est essayé puis retiré (pull request #95, relue par Tiago) 
 il coûte des requêtes sans rien ajouter à la fiche. À revoir avec Maigret
 (T15).
 
+## T15. Maigret dans un conteneur
+
+Date : 2026-12-04
+
+Maigret vérifie un pseudo sur des milliers de sites et lit sur les pages
+trouvées le nom, la photo, le lieu et la bio (T14). Le détail est dans
+`superpowers/specs/2026-12-04-maigret-docker-design.md`.
+
+### Intégration
+
+| Approche | Avantages | Inconvénients |
+| --- | --- | --- |
+| Liste de sites de Maigret passée au vérificateur WhatsMyName (Node) | Pas de nouveau langage ni de Docker | Ni lieu ni bio ; format de Maigret à convertir |
+| **Conteneur Python avec la bibliothèque Maigret, site et Maigret dans un même compose (retenu)** | Les extracteurs de Maigret (lieu, bio) ; fait aussi la partie Docker de #33 | Un service de plus à sécuriser ; Docker Desktop sur le PC du stand |
+| Conteneur Maigret seul, site lancé avec `npm start` | Pas de conteneur pour le site | Un port de Maigret ouvert sur le poste ; ne suit pas D7 |
+
+Choix de Tiago : le site et Maigret dans un même compose ; le site parle à
+Maigret par le réseau interne de Docker. Maigret ne publie aucun port. Le
+réseau `backend` est `internal: true` ; les deux conteneurs sortent sur
+Internet par un réseau `egress` sans port publié (`ARCHITECTURE.md`,
+sections 3 et 6).
+
+Le service a deux routes : `POST /search` pour un pseudo, `POST /profile` pour
+un compte coché par le visiteur au deuxième tour. `/profile` n'ouvre jamais
+l'adresse reçue : il en tire le site et le pseudo grâce aux modèles d'adresse
+de la liste, puis Maigret vérifie ce seul site (SSRF, T10). Si aucun site n'a
+répondu, la réponse est une erreur : la piste dit « indisponible ». Au bout de
+38 secondes, le service renvoie les comptes déjà trouvés.
+
+### Liste de sites
+
+Maigret 0.6.7 contient 11 071 sites. Sont retirés : les sites pour adultes,
+de rencontre et de jeux d'argent, les sites désactivés, protégés contre les
+robots ou demandant une activation, et ceux qui cherchent autre chose qu'un
+pseudo. Il en reste 9977. Les vérifier tous prenait plus de 100 secondes par
+pseudo, et la plupart dépassaient leur délai.
+
+| Sites gardés (les plus visités) | Temps pour un pseudo | Comptes trouvés pour un compte public connu |
+| --- | --- | --- |
+| 1000 | 15 à 17 s | 108 |
+| **2000 (retenu)** | 22 à 38 s | 111 à 121 |
+| 3000 | 39 à 46 s | 117 |
+
+Deux essais avec des pseudos inventés ont retiré en plus les sites qui
+« trouvaient » un compte (faux positifs) et ceux qui répondaient « inconnu »
+les deux fois. Le résultat est dans `maigret/calibration.json`, la liste dans
+`maigret/sites.json`, produite par `maigret/build_sites.py`. Sur la liste
+finale, aucun faux positif pour les deux pseudos inventés. Les sites dont
+l'adresse contient une clé (Maigret en écrit quelques-unes, publiques, dans son
+`data.json`, comme celle de Disqus) sont retirés : aucune clé n'est dans le
+dépôt (gitleaks).
+
+Les sites déjà vérifiés par WhatsMyName restent dans la liste (choix de
+Tiago : Maigret semble plus efficace ; la mesure du panel le dira, #87). Un
+même compte peut donc arriver par les deux sources : deux adresses de compte
+(F2) sont comparées sans schéma, sans `www.`, sans barre finale et sans
+majuscules.
+
+### Réseaux sociaux
+
+Choix de Tiago : un réseau social reste s'il est lu sans connexion. Essai du
+2026-12-04 avec le compte public noté par Maigret et deux pseudos inventés :
+
+| Réseau | Compte connu | Pseudos inventés | Gardé |
+| --- | --- | --- | --- |
+| Facebook | Trouvé, nom et photo | Absents | Oui |
+| Pinterest | Trouvé, nom et photo | Absents | Oui |
+| Snapchat | Trouvé, nom, photo et bio | Absents | Oui |
+| Telegram | Trouvé, nom, photo et bio | Absents | Oui |
+| Threads | Trouvé, nom, photo et bio | Absents | Oui, malgré sa protection |
+| TikTok | Trouvé, nom, photo et bio | Absents | Oui |
+| X (Twitter) | Trouvé, nom, photo, bio et lieu | Refusés (forme invalide) | Oui, malgré son activation |
+| YouTube | Trouvé, nom, photo et bio | Absents | Oui |
+| Instagram | « Absent » | Absents | Non |
+| Discord | Trouvé | Un pseudo inventé « trouvé » | Non |
+| LinkedIn | Trouvé | « Inconnu » | Non |
+
+Seul ce que la page de profil montre à tout le monde est gardé : nom, photo,
+lieu et, pour un compte coché, les emails et adresses de la bio (T10). Jamais
+les publications ni les amis.
+
+### Ce que deviennent les comptes
+
+Les règles de confiance ne changent pas : un compte trouvé par pseudo est « à
+confirmer », ou « probable » si le pseudo est rare (T9). Une carte à confirmer
+ne montre que l'adresse, le nom et la photo : la ville d'un inconnu n'est
+jamais affichée. La ville (C1) vient d'un compte probable ou d'un compte
+coché (`/profile`).
+
+### Résultats au fil de l'eau
+
+Le moteur attendait toutes les sources d'un identifiant avant d'envoyer leurs
+résultats : avec Maigret, la piste serait restée vide jusqu'à 45 secondes
+pour le pseudo. Choix de Tiago : chaque source envoie ses événements dès
+qu'elle répond. L'identifiant suivant part quand toutes les sources de
+l'identifiant en cours ont répondu, comme avant.
+
 ## T19. Site en deux parties, OSINT et LABOS
 
 Date : 2026-12-01
@@ -1575,7 +1676,7 @@ avec le mode kiosque (#33).
 | Animations | Framer Motion | CSS pur |
 | Validation | zod | Valibot |
 | Tests | Vitest (+ Playwright plus tard) | Jest |
-| Exécution | Docker compose (local) | `npm run start` |
+| Exécution | Docker compose (local) : site et Maigret, un seul port publié (D7, T15) | `npm run start` |
 | Runtime | Node.js 24 LTS (D16) | Node.js 26 LTS |
 | Premier provider | XposedOrNot | Have I Been Pwned |
 | Quota XposedOrNot | Ouverte (D15) | |
@@ -1583,7 +1684,7 @@ avec le mode kiosque (#33).
 | Modes | Un seul mode, port générique `Source` (T1, remplace D10) | Deux modes |
 | CI | GitHub Actions : gitleaks, lint, typage, tests, build, markdownlint, lychee (D13) | |
 | DevSecOps | Dependabot, dependency-review-action, CodeQL (D17) | Renovate, Semgrep |
-| CD et image | Ouverte (D11) | |
+| CD et image | Images du compose construites par la CI, publication sur ghcr.io décidée après le test sur le réseau de l'école (D11) | Publication à chaque fusion |
 | Test des providers | Page `/dev` en développement uniquement (D18) | Commandes PowerShell |
 | Protection de `main` | Ruleset, relecture des pull requests d'Enzo par Tiago (D14) | |
 | Fuites publiques | Par des services qui les indexent (D12) ; gratuits d'abord (T1) | |
@@ -1605,5 +1706,6 @@ avec le mode kiosque (#33).
 | Effacement | Chargement complet de l'accueil, page rendue par le cache du navigateur rechargée (T19) | Vider l'état de chaque page |
 | Outils de l'enseignant | Sources ouvertes, gratuites et légales seulement ; Maigret, domaine personnel, liens d'image inversée, catalogue HIBP, chacun décidé à son étape (T14 à T18) | Contenu des fuites par des services payants (écarté par l'enseignant) |
 | Rebond des comptes trouvés par pseudo | Aucun identifiant pour l'instant, à revoir avec Maigret (T14) | Adresse renvoyée comme `PROFIL` |
+| Maigret | Conteneur Python dans le compose, joignable seulement par le site, 2000 sites, réseaux sociaux gardés s'ils sont lus sans connexion (T15) | Liste de Maigret dans le vérificateur WhatsMyName |
 | Écran de la fiche | La piste : une branche par information saisie, avec le geste à faire (T20) | Fiche par catégories |
 | Critère de réussite | 5 testeurs terminent le parcours sans aide et citent une découverte et un geste (T20, remplace le seuil de T11) | 25 % des champs remplis |

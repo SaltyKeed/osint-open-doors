@@ -1,0 +1,26 @@
+name: Docker
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docker-checks:
+    name: docker-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+        # The rules and the list builder use the standard library only: the runner's Python is enough.
+      - name: Run Maigret service tests
+        working-directory: maigret
+        run: python3 -m unittest test_rules test_build_sites
+
+        # Builds the site and Maigret images as on the school PC; nothing is pushed to a registry (D11).
+      - name: Build compose images
+        run: docker compose build

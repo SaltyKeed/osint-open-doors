@@ -1,0 +1,14 @@
+# Keys never enter an image (ARCHITECTURE.md, section 6).
+.env*
+!.env.example
+node_modules
+.next
+.git
+.github
+.claude
+.superpowers
+coverage
+docs
+maigret/__pycache__
+maigret/test_*.py
+*.md

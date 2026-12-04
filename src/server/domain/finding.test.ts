@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeFindings, type Finding } from "./finding";
+import { findingKey, mergeFindings, type Finding } from "./finding";
 import type { Identifier } from "./identifier";
 import type { BreachDetails } from "./source";
 
@@ -132,5 +132,32 @@ describe("mergeFindings", () => {
     const first = finding({ sources: ["a"] });
     mergeFindings([first, finding({ sources: ["b"] })]);
     expect(first.sources).toEqual(["a"]);
+  });
+});
+
+describe("findingKey: account addresses", () => {
+  it("compares two addresses of the same account whatever their form", () => {
+    expect(findingKey("F2", "https://www.Site.ch/Lea/")).toBe(findingKey("F2", "http://site.ch/lea"));
+  });
+
+  it("strips many trailing slashes quickly (no regex that backtracks)", () => {
+    const start = performance.now();
+    const key = findingKey("F2", `https://site.ch/lea${"/".repeat(50_000)}x`);
+    expect(performance.now() - start).toBeLessThan(200);
+    expect(key).toBe(`F2:site.ch/lea${"/".repeat(50_000)}x`);
+    expect(findingKey("F2", `https://site.ch/lea${"/".repeat(50_000)}`)).toBe("F2:site.ch/lea");
+  });
+
+  it("keeps two accounts apart", () => {
+    expect(findingKey("F2", "https://site.ch/lea")).not.toBe(findingKey("F2", "https://site.ch/leo"));
+  });
+
+  it("makes one finding of the same account found by WhatsMyName and Maigret", () => {
+    const merged = mergeFindings([
+      finding({ field: "F2", value: "https://www.site.ch/lea/", sources: ["whatsmyname"], path: [pseudo] }),
+      finding({ field: "F2", value: "http://site.ch/lea", sources: ["maigret"], path: [pseudo] }),
+    ]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]?.sources).toEqual(["whatsmyname", "maigret"]);
   });
 });

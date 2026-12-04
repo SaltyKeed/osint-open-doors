@@ -1,0 +1,14 @@
+{
+  "accounts": [
+    {
+      "site": "GitHub",
+      "url": "https://github.com/lea_test",
+      "name": "Léa Exemple",
+      "photo": "https://img.exemple.ch/lea.png",
+      "location": "Neuchâtel",
+      "bio": "Écris-moi : lea@exemple.ch",
+      "follower_count": "12"
+    },
+    { "site": "Exemple", "url": "https://exemple.ch/u/lea_test" }
+  ]
+}

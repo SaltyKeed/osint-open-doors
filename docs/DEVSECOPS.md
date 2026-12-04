@@ -16,6 +16,7 @@ branche de travail
       v
 GitHub Actions          ci.yml    -> gitleaks-scan          (obligatoire)
                         app.yml   -> app-checks             (obligatoire)
+                        docker.yml -> docker-checks         (images du compose)
                         docs.yml  -> markdownlint, link check (si docs/ change)
                         codeql.yml -> codeql, puis CodeQL    (obligatoire)
                         dependency-review.yml -> dependency-review (pull request)
@@ -32,8 +33,11 @@ Dependabot (chaque lundi) -> ouvre des pull requests de mise à jour,
 ```
 
 Il n'y a pas encore de déploiement (CD) : l'application est lancée sur le PC de
-l'école. La publication d'une image Docker est une question ouverte
-([D11](DECISIONS.md#d11-cicd-et-stockage-de-limage)).
+l'école avec `docker compose up --build`. La CI construit les deux images du
+compose à chaque pull request, sans les publier. La publication sur GitHub
+Container Registry sera décidée après le test depuis le réseau de l'école
+(#67) : elle n'est utile que si le PC du stand ne peut pas construire les
+images lui-même ([D11](DECISIONS.md#d11-cicd-et-stockage-de-limage)).
 
 ## 2. Workflows
 
@@ -41,6 +45,7 @@ l'école. La publication d'une image Docker est une question ouverte
 | --- | --- | --- | --- | --- |
 | `.github/workflows/ci.yml` | `gitleaks-scan` | Secrets dans tout l'historique Git | Chaque pull request, chaque push sur `main` | Oui |
 | `.github/workflows/app.yml` | `app-checks` | `npm ci`, lint, typage, tests Vitest, build Next.js | Idem | Oui |
+| `.github/workflows/docker.yml` | `docker-checks` | Tests Python du service Maigret (`unittest`), puis `docker compose build` : les images du site et de Maigret se construisent | Chaque pull request, chaque push sur `main` | Non, à rendre obligatoire après un premier échec volontaire |
 | `.github/workflows/docs.yml` | `markdownlint` | Structure des fichiers Markdown de `docs/` | Pull request ou push sur `main` qui modifie `docs/` | Non |
 | `.github/workflows/docs.yml` | `link check` | Liens et ancres des fichiers de `docs/` (lychee) | Idem | Non |
 | `.github/workflows/codeql.yml` | `codeql` | Analyse statique du code TypeScript et JavaScript | Chaque pull request, chaque push sur `main`, chaque lundi | Non : le job reste vert même s'il trouve une faille |
@@ -82,8 +87,12 @@ toutes.
 
 ### Réglages de Dependabot
 
-`.github/dependabot.yml` surveille deux écosystèmes : `npm` (`package.json`) et
-`github-actions` (les workflows de `.github/workflows/`).
+`.github/dependabot.yml` surveille trois écosystèmes : `npm` (`package.json`),
+`github-actions` (les workflows de `.github/workflows/`) et `docker` (les
+images de base de `Dockerfile` et de `maigret/Dockerfile`, T15). Il ne
+surveille pas `pip` : `maigret/requirements.txt` ne contient que Maigret, mis à
+jour à la main, car une nouvelle version change ses sites et demande de
+refaire `maigret/sites.json`.
 
 | Réglage | Valeur | Raison |
 | --- | --- | --- |
@@ -91,7 +100,7 @@ toutes.
 | `cooldown` | 7 jours | Une version de paquet piratée est en général retirée en quelques jours. Attendre évite de l'installer. Les mises à jour de sécurité ne sont pas retardées. |
 | Groupes npm | Mises à jour minor et patch regroupées | Une pull request par semaine pour les petites mises à jour. Chaque version majeure a sa propre pull request, car elle peut casser le code. |
 | Groupe actions | Toutes les actions ensemble | Une seule pull request pour les workflows. |
-| Messages de commit | `chore(deps):`, `chore(deps-dev):`, `ci:` | Conventional Commits, comme les autres commits. |
+| Messages de commit | `chore(deps):`, `chore(deps-dev):`, `chore(docker):`, `ci:` | Conventional Commits, comme les autres commits. |
 | Version majeure ignorée | `@types/node` | Les types doivent suivre la version de Node.js du projet (D16), pas la dernière. |
 | Version majeure ignorée | `eslint` | `eslint-config-next` 16 utilise des plugins (react, jsx-a11y, import) qui n'acceptent que ESLint 9. |
 | Version majeure ignorée | `typescript` | `typescript-eslint` TypeScript 7 casse le lint, pour la petite ampleur de ce projet deux migrations de TS 6 puis  7 ne sont pas nécessaires, TS 7 augmente la vitesse de compilation, ce qui ne sera pas un problème dans ce projet |
@@ -120,6 +129,10 @@ Ces règles s'appliquent à tout nouveau workflow ou à toute modification.
   `package-lock.json`.
 - **Même version de Node.js partout** : 24 dans `setup-node`, sur les postes
   et dans l'image Docker (D16).
+- **Les images sont construites, jamais publiées par la CI.** `docker-checks`
+  n'a que `contents: read` et ne se connecte à aucun registre. Le fichier
+  `.env.local` n'existe pas dans la CI : le compose le déclare optionnel, et
+  `.dockerignore` l'exclut de toute façon des images.
 - **Un check doit avoir échoué une fois.** Avant de rendre un check
   obligatoire, on vérifie qu'il passe au rouge sur une erreur volontaire.
 - **Aucun secret dans un workflow.** Une clé API future sera un secret GitHub
@@ -192,7 +205,11 @@ Dependabot.
   le révoquer chez le fournisseur, puis le retirer du code. Le supprimer du
   dernier commit ne suffit pas, il reste dans l'historique. Un faux positif
   s'exclut dans un fichier `.gitleaksignore` avec l'empreinte donnée par
-  gitleaks.
+  gitleaks, une ligne par trouvaille, jamais un fichier entier. Exemple du
+  2026-12-04 : la clé publique de Disqus que le projet Maigret écrit dans son
+  `data.json` est arrivée dans `maigret/sites.json` (commit `79c957a`).
+  `maigret/build_sites.py` retire maintenant les sites dont l'adresse contient
+  une clé, et seule l'empreinte de ce commit est dans `.gitleaksignore`.
 - **Alerte CodeQL.** Lire l'alerte dans Security, Code scanning : elle montre
   le chemin de la donnée dans le code. Corriger dans une branche `fix/…`. Un
   faux positif se ferme dans l'alerte avec la raison (« False positive » ou
