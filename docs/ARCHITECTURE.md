@@ -28,7 +28,31 @@ public et légal et donne un plan d'action (T1).
 | Données personnelles jamais dans l'URL | La recherche se fait uniquement en `POST`. |
 | Clés API côté serveur uniquement | Le code serveur se trouve dans `src/server/` et est protégé par `import "server-only"`. Le code partagé avec le navigateur est dans `src/shared/` et n'utilise aucune clé. |
 | Le serveur n'ouvre pas n'importe quelle adresse | La source `profile-page` reçoit une adresse du navigateur : elle n'ouvre que les domaines de la liste WhatsMyName, sans port, identifiants ni adresse IP, seulement s'ils se résolvent vers des adresses publiques (`public-ip.ts`), et suit trois redirections au plus, chacune revérifiée (SSRF, T10). |
-| Effacement côté poste | Bouton « Effacer et terminer » du menu : chargement complet de l'accueil, qui vide aussi les pages que Next.js garde cachées ; une page rendue par le cache du navigateur est rechargée (T19). Les champs de saisie portent `autoComplete="off"`. Reset automatique après une période d'inactivité : pas encore codé (#32). |
+| Effacement côté poste | Bouton « Effacer et terminer » du menu : chargement complet de l'accueil, qui vide aussi les pages que Next.js garde cachées ; une page rendue par le cache du navigateur est rechargée (T19). Les champs de saisie portent `autoComplete="off"`. Après 3 minutes sans activité, un avertissement de 30 secondes, puis le même effacement (voir ci-dessous). |
+
+### Inactivité -> suppression des données avec confirmation
+
+Un visiteur peut partir sans cliquer sur « Effacer et terminer ». Le menu
+contient donc un minuteur (`src/app/idle-guard.tsx`), le même sur tout le
+site, labos compris.
+
+| Situation | Ce qui se passe |
+| --- | --- |
+| 3 minutes sans clic, touche, molette ni mouvement | Une boîte de dialogue demande « Tu es encore là ? » et compte 30 secondes |
+| Clic, touche, Échap ou « Je suis encore là » pendant l'avertissement | Le minuteur repart de zéro ; un simple mouvement de souris ne suffit pas |
+| Pas de réponse en 30 secondes | `eraseAll()` : chargement complet de l'accueil |
+| Réveil après une mise en veille plus longue que 3 min 30 | Effacement immédiat, même si le visiteur touche la souris en premier |
+| Accueil ou `/osint` sans saisie, sans recherche et sans labo visité | Le minuteur ne fait rien : il n'y a rien à effacer |
+| Labo visité, puis retour à l'accueil | Le minuteur continue : Next.js garde la page du labo cachée avec son état |
+
+Le minuteur compare deux heures (`Date.now()`) au lieu de compter des
+secondes : un navigateur ralentit ou arrête les minuteurs pendant une mise en
+veille. La logique est dans `src/app/_search/idle.ts`, testée.
+
+Le bouton « Effacer et terminer » demande une confirmation dans un élément
+`<dialog>` (`src/app/erase-dialog.tsx`), et non avec `window.confirm` : un
+navigateur peut bloquer les confirmations, et le bouton n'effacerait plus
+rien. Le focus est sur « Annuler » ; Échap ferme sans effacer.
 
 ## 3. Vue d'ensemble
 
@@ -36,7 +60,7 @@ public et légal et donne un plan d'action (T1).
  ┌──────────── Navigateur (PC école, mode kiosque) ─────────────┐
  │  Formulaire + consentement → écran de résultats             │
  │  • POST uniquement, autocomplete="off", pas de localStorage  │
- │  • reset automatique après inactivité (prévu, #32)           │
+ │  • effacement après 3 min 30 sans activité (avertissement)   │
  └───────────────────────────┬──────────────────────────────────┘
                              │ POST /api/search
  ┌───────────────────────────▼──────────────────────────────────┐
@@ -65,6 +89,8 @@ src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
 │   ├── page.tsx                  ← accueil : OSINT et LABOS (T19)
 │   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
+│   ├── erase-dialog.tsx          ← confirmation d'effacement dans un <dialog> (T20)
+│   ├── idle-guard.tsx            ← minuteur d'inactivité et avertissement (T20)
 │   ├── osint/                    ← formulaire, consentement et écran de la fiche : la piste, les gestes (T20)
 │   ├── _search/                  ← recherche du visiteur, sans adresse : état dans la mise en page, deux tours, lecture du flux (T20)
 │   ├── labos/                    ← page des labos, liste labos.ts, un dossier par labo (T19)

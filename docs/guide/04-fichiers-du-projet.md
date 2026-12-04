@@ -48,15 +48,22 @@ src/
 │   ├── layout.tsx
 │   ├── page.tsx
 │   ├── site-header.tsx
+│   ├── erase-dialog.tsx
+│   ├── idle-guard.tsx
 │   ├── osint/
 │   │   ├── page.tsx
-│   │   └── search-form.tsx
+│   │   ├── search-form.tsx
+│   │   ├── trail-view.tsx
+│   │   ├── masked-value.tsx
+│   │   └── next-steps.tsx
 │   ├── _search/
 │   │   ├── search-provider.tsx
 │   │   ├── run-search.ts
 │   │   ├── rounds.ts
 │   │   ├── form.ts
 │   │   ├── cards.ts
+│   │   ├── cards-to-confirm.tsx
+│   │   ├── idle.ts
 │   │   └── ndjson.ts
 │   ├── labos/
 │   │   ├── page.tsx
@@ -136,7 +143,9 @@ src/
 - `page.tsx` est la page d'accueil, affichée à l'adresse `/` : deux entrées,
   OSINT et LABOS.
 - `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
-  « Effacer et terminer ».
+  « Effacer et terminer » (`erase-dialog.tsx`, qui demande une confirmation)
+  et le minuteur d'inactivité (`idle-guard.tsx`, logique dans
+  `_search/idle.ts`).
 - `osint/` affiche le formulaire et le consentement (`search-form.tsx`), puis
   la fiche du visiteur : la piste (`trail-view.tsx`), les valeurs masquées avec
   leur bouton « voir » (`masked-value.tsx`) et les gestes à faire
