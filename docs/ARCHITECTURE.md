@@ -65,7 +65,7 @@ src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
 │   ├── page.tsx                  ← accueil : OSINT et LABOS (T19)
 │   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
-│   ├── osint/                    ← formulaire et consentement ; l'écran de la fiche reste à coder (T20)
+│   ├── osint/                    ← formulaire, consentement et écran de la fiche : la piste, les gestes (T20)
 │   ├── _search/                  ← recherche du visiteur, sans adresse : état dans la mise en page, deux tours, lecture du flux (T20)
 │   ├── labos/                    ← page des labos, liste labos.ts, un dossier par labo (T19)
 │   ├── api/search/route.ts       ← valide l'input, appelle le service, répond
@@ -103,8 +103,7 @@ src/
 │   │   ├── evidence.ts           ← indices, rattachement, pseudo courant
 │   │   ├── name-match.ts         ← compare un nom affiché au nom confirmé (T10)
 │   │   ├── follow-up.ts          ← schéma du deuxième tour (comptes et villes confirmés, déjà cherché)
-│   │   ├── source.ts             ← port des sources de l'enquête (Source)
-│   │   └── masking.ts            ← masquage des valeurs
+│   │   └── source.ts             ← port des sources de l'enquête (Source)
 │   │
 │   ├── investigation.ts          ← moteur d'enquête : file, rebonds, événements (T4)
 │   ├── dev/                      ← inspection des sources pour la console (D18)
@@ -113,7 +112,9 @@ src/
 ├── shared/                       ← code sans clé ni réseau, partagé par le navigateur et le serveur (sans `server-only`, T12)
 │   ├── services.ts               ← services qui reçoivent les données, un par source (T20)
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
-│   └── summary.ts                ← summarize : taux de remplissage, plan d'action (T12)
+│   ├── masking.ts                ← maskValue : masquage des valeurs, fait dans le navigateur (T20)
+│   ├── trail.ts                  ← buildTrail : la piste, groupée par identifiant puis par source (T20)
+│   └── summary.ts                ← summarize : taux de remplissage, plan d'action, gestes de « Maintenant » (T12, T20)
 │
 ├── components/                   ← UI (shadcn/ui + composants maison)
 └── tests/

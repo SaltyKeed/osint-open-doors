@@ -76,7 +76,6 @@ src/
 │   ├── domain/
 │   │   ├── types.ts
 │   │   ├── search-query.ts
-│   │   ├── masking.ts
 │   │   ├── identifier.ts
 │   │   ├── pseudo.ts
 │   │   ├── confidence.ts
@@ -119,6 +118,8 @@ src/
 ├── shared/
 │   ├── services.ts
 │   ├── fiche-fields.ts
+│   ├── masking.ts
+│   ├── trail.ts
 │   └── summary.ts
 └── tests/
     ├── fixtures/xposedornot/
@@ -136,8 +137,10 @@ src/
   OSINT et LABOS.
 - `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
   « Effacer et terminer ».
-- `osint/` affiche le formulaire et le consentement (`search-form.tsx`). La
-  fiche elle-même reste à coder.
+- `osint/` affiche le formulaire et le consentement (`search-form.tsx`), puis
+  la fiche du visiteur : la piste (`trail-view.tsx`), les valeurs masquées avec
+  leur bouton « voir » (`masked-value.tsx`) et les gestes à faire
+  (`next-steps.tsx`).
 - `_search/` contient la recherche du visiteur. Le `_` dit à Next.js que ce
   dossier n'est pas une adresse. `search-provider.tsx` garde l'état dans la mise
   en page, `form.ts` vérifie la saisie, `run-search.ts` envoie la requête et lit
