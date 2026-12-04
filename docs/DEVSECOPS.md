@@ -205,7 +205,11 @@ Dependabot.
   le révoquer chez le fournisseur, puis le retirer du code. Le supprimer du
   dernier commit ne suffit pas, il reste dans l'historique. Un faux positif
   s'exclut dans un fichier `.gitleaksignore` avec l'empreinte donnée par
-  gitleaks.
+  gitleaks, une ligne par trouvaille, jamais un fichier entier. Exemple du
+  2026-12-04 : la clé publique de Disqus que le projet Maigret écrit dans son
+  `data.json` est arrivée dans `maigret/sites.json` (commit `79c957a`).
+  `maigret/build_sites.py` retire maintenant les sites dont l'adresse contient
+  une clé, et seule l'empreinte de ce commit est dans `.gitleaksignore`.
 - **Alerte CodeQL.** Lire l'alerte dans Security, Code scanning : elle montre
   le chemin de la donnée dans le code. Corriger dans une branche `fix/…`. Un
   faux positif se ferme dans l'alerte avec la raison (« False positive » ou

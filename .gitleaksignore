@@ -1,0 +1,4 @@
+# One finding only, approved by Tiago on 2026-12-04: the public Disqus API key that the Maigret project writes in
+# its data.json, copied in maigret/sites.json by commit 79c957a. Sites whose address holds a key are now left out
+# by maigret/build_sites.py, so the key is gone from the current file (T15, DEVSECOPS.md).
+79c957a4904ad2aa24eba2d76e90fe594948409d:maigret/sites.json:generic-api-key:2579

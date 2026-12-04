@@ -6,6 +6,7 @@ pinned version). Changing the Maigret version means running it again and reviewi
 
 import json
 import os
+import re
 import sys
 
 EXCLUDED_TAGS = {"porn", "dating", "gambling"}
@@ -32,8 +33,15 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "calibration.
 FALSE_POSITIVES: set[str] = set(_CALIBRATION["false_positives"]) | set(_CALIBRATION["unreliable"])
 
 
+# A key in an address (Maigret writes a few public ones in its data.json, for example for Disqus): the site is
+# left out, so that no key at all is in this repository (gitleaks, T15).
+KEY_IN_ADDRESS = re.compile(r"[?&](api_?key|access_token|token|key)=", re.IGNORECASE)
+
+
 def keep_site(name: str, site: dict, checked_social: set[str] = CHECKED_SOCIAL, false_positives: set[str] = FALSE_POSITIVES) -> bool:
     if name in false_positives or site.get("disabled"):
+        return False
+    if any(KEY_IN_ADDRESS.search(site.get(field) or "") for field in ("url", "urlProbe")):
         return False
     if EXCLUDED_TAGS & set(site.get("tags", [])):
         return False

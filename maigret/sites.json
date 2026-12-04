@@ -2566,30 +2566,6 @@
    "usernameClaimed": "dustin",
    "usernameUnclaimed": "noonewouldeverusethis7"
   },
-  "Disqus": {
-   "tags": [
-    "discussion",
-    "networking",
-    "social"
-   ],
-   "errors": {
-    "Invalid API key": "New API key needed"
-   },
-   "regexCheck": "^[^/]+$",
-   "urlProbe": "https://disqus.com/api/3.0/users/details?user=username%3A{username}&attach=userFlaggedUser&api_key=E8Uh5l5fHZ6gD8U3KycjAIAk46f68Zw7C6eW8WSjZvCLXebZ7p0r1yrYDrLilk2F",
-   "checkType": "status_code",
-   "presenseStrs": [
-    "https://disqus.com/api/users/"
-   ],
-   "absenceStrs": [
-    "User matching query does not exist"
-   ],
-   "alexaRank": 485,
-   "urlMain": "https://disqus.com/",
-   "url": "https://disqus.com/{username}",
-   "usernameClaimed": "blue",
-   "usernameUnclaimed": "noonewouldeverusethis7"
-  },
   "Dissenter": {
    "tags": [
     "us"
@@ -23561,6 +23537,17 @@
     "ru",
     "travel"
    ]
+  },
+  "vid.northbound.online": {
+   "tags": [
+    "streaming",
+    "video"
+   ],
+   "urlMain": "https://vid.northbound.online",
+   "usernameClaimed": "lyn1337",
+   "usernameUnclaimed": "noonewouldeverusethis7",
+   "url": "https://vid.northbound.online/a/{username}",
+   "checkType": "status_code"
   },
   "videhelp-comp.my1.ru": {
    "engine": "uCoz",

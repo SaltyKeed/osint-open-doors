@@ -1427,7 +1427,10 @@ Deux essais avec des pseudos inventés ont retiré en plus les sites qui
 « trouvaient » un compte (faux positifs) et ceux qui répondaient « inconnu »
 les deux fois. Le résultat est dans `maigret/calibration.json`, la liste dans
 `maigret/sites.json`, produite par `maigret/build_sites.py`. Sur la liste
-finale, aucun faux positif pour les deux pseudos inventés.
+finale, aucun faux positif pour les deux pseudos inventés. Les sites dont
+l'adresse contient une clé (Maigret en écrit quelques-unes, publiques, dans son
+`data.json`, comme celle de Disqus) sont retirés : aucune clé n'est dans le
+dépôt (gitleaks).
 
 Les sites déjà vérifiés par WhatsMyName restent dans la liste (choix de
 Tiago : Maigret semble plus efficace ; la mesure du panel le dira, #87). Un

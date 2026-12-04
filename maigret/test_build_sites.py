@@ -29,6 +29,12 @@ class KeepSiteTest(unittest.TestCase):
         self.assertTrue(keep_site("Instagram", {**PLAIN, "protection": ["tls_fingerprint"]}, checked_social={"Instagram"}))
         self.assertTrue(keep_site("Twitter", {**PLAIN, "activation": {"method": "twitter"}}, checked_social={"Twitter"}))
 
+    def test_drops_a_site_whose_address_holds_a_key(self):
+        # A key written by Maigret in its data.json is not ours, but it must not be in this repository (gitleaks).
+        for field, value in (("urlProbe", "https://api.exemple.ch/u?user={username}&api_key=abc123"), ("url", "https://exemple.ch/{username}?access_token=x")):
+            self.assertFalse(keep_site("Exemple", {**PLAIN, field: value}), field)
+        self.assertTrue(keep_site("Exemple", {**PLAIN, "urlProbe": "https://api.exemple.ch/u?user={username}"}))
+
     def test_drops_a_site_that_found_an_invented_pseudo(self):
         self.assertFalse(keep_site("Exemple", PLAIN, false_positives={"Exemple"}))
 
