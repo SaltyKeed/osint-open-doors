@@ -3,7 +3,10 @@
 services:
   site:
     build: .
-    env_file: .env.local
+    # Optional: without .env.local (CI, first launch) the sources that need a key are skipped (T3).
+    env_file:
+      - path: .env.local
+        required: false
     environment:
       MAIGRET_URL: http://maigret:8000
     ports:
