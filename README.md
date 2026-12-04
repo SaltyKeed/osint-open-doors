@@ -38,7 +38,8 @@ clé. Avec `npm run dev`, Maigret est sauté.
 
 ## Lancement avec Docker (portes ouvertes)
 
-Prérequis : Docker Desktop, et un fichier `.env.local` (il peut être vide).
+Prérequis : Docker Desktop. Le fichier `.env.local` est optionnel : sans lui,
+les sources qui demandent une clé sont sautées.
 
 ```powershell
 docker compose up --build

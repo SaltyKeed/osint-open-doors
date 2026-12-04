@@ -485,7 +485,8 @@ maigret/
 | Port publié | `127.0.0.1:3000` seulement | aucun |
 | Logs | Identifiants techniques seulement (section 2) | aucun (`logging: driver: none`) |
 
-- `compose.yaml` transmet les clés au site avec `env_file: .env.local` et fixe
+- `compose.yaml` transmet les clés au site avec `env_file: .env.local`
+  (optionnel : sans lui, les sources à clé sont sautées) et fixe
   `MAIGRET_URL=http://maigret:8000` (pas un secret). Un `.dockerignore` exclut
   `.env*`, pour que les clés n'entrent jamais dans une image. Les clés ne sont
   jamais passées en paramètre d'une commande.

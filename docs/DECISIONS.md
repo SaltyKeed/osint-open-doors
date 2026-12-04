@@ -214,8 +214,12 @@ exception.
 
 Date : 2026-11-10
 
-Statut : ouverte, pas encore tranchée. La CI de vérification (secrets,
-documentation, lint, tests et build) est en place depuis D13.
+Statut : en partie tranchée le 2026-12-04. La CI de vérification (secrets,
+documentation, lint, tests et build) est en place depuis D13. Depuis T15, le
+workflow `docker.yml` construit les images du site et de Maigret à chaque
+pull request, sans les publier. La publication sur GitHub Container Registry
+sera décidée après le test depuis le réseau de l'école (#67) : elle n'est
+utile que si le PC du stand ne peut pas construire les images.
 
 Nous prévoyons d'utiliser GitHub Actions pour la CI/CD et de stocker l'image
 Docker sur GitHub (GitHub Container Registry, `ghcr.io`). Une fois tranchée,
@@ -1677,7 +1681,7 @@ avec le mode kiosque (#33).
 | Modes | Un seul mode, port générique `Source` (T1, remplace D10) | Deux modes |
 | CI | GitHub Actions : gitleaks, lint, typage, tests, build, markdownlint, lychee (D13) | |
 | DevSecOps | Dependabot, dependency-review-action, CodeQL (D17) | Renovate, Semgrep |
-| CD et image | Ouverte (D11) | |
+| CD et image | Images du compose construites par la CI, publication sur ghcr.io décidée après le test sur le réseau de l'école (D11) | Publication à chaque fusion |
 | Test des providers | Page `/dev` en développement uniquement (D18) | Commandes PowerShell |
 | Protection de `main` | Ruleset, relecture des pull requests d'Enzo par Tiago (D14) | |
 | Fuites publiques | Par des services qui les indexent (D12) ; gratuits d'abord (T1) | |

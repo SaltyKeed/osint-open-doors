@@ -16,6 +16,7 @@ branche de travail
       v
 GitHub Actions          ci.yml    -> gitleaks-scan          (obligatoire)
                         app.yml   -> app-checks             (obligatoire)
+                        docker.yml -> docker-checks         (images du compose)
                         docs.yml  -> markdownlint, link check (si docs/ change)
                         codeql.yml -> codeql, puis CodeQL    (obligatoire)
                         dependency-review.yml -> dependency-review (pull request)
@@ -32,8 +33,11 @@ Dependabot (chaque lundi) -> ouvre des pull requests de mise à jour,
 ```
 
 Il n'y a pas encore de déploiement (CD) : l'application est lancée sur le PC de
-l'école. La publication d'une image Docker est une question ouverte
-([D11](DECISIONS.md#d11-cicd-et-stockage-de-limage)).
+l'école avec `docker compose up --build`. La CI construit les deux images du
+compose à chaque pull request, sans les publier. La publication sur GitHub
+Container Registry sera décidée après le test depuis le réseau de l'école
+(#67) : elle n'est utile que si le PC du stand ne peut pas construire les
+images lui-même ([D11](DECISIONS.md#d11-cicd-et-stockage-de-limage)).
 
 ## 2. Workflows
 
@@ -41,6 +45,7 @@ l'école. La publication d'une image Docker est une question ouverte
 | --- | --- | --- | --- | --- |
 | `.github/workflows/ci.yml` | `gitleaks-scan` | Secrets dans tout l'historique Git | Chaque pull request, chaque push sur `main` | Oui |
 | `.github/workflows/app.yml` | `app-checks` | `npm ci`, lint, typage, tests Vitest, build Next.js | Idem | Oui |
+| `.github/workflows/docker.yml` | `docker-checks` | Tests Python du service Maigret (`unittest`), puis `docker compose build` : les images du site et de Maigret se construisent | Chaque pull request, chaque push sur `main` | Non, à rendre obligatoire après un premier échec volontaire |
 | `.github/workflows/docs.yml` | `markdownlint` | Structure des fichiers Markdown de `docs/` | Pull request ou push sur `main` qui modifie `docs/` | Non |
 | `.github/workflows/docs.yml` | `link check` | Liens et ancres des fichiers de `docs/` (lychee) | Idem | Non |
 | `.github/workflows/codeql.yml` | `codeql` | Analyse statique du code TypeScript et JavaScript | Chaque pull request, chaque push sur `main`, chaque lundi | Non : le job reste vert même s'il trouve une faille |
@@ -124,6 +129,10 @@ Ces règles s'appliquent à tout nouveau workflow ou à toute modification.
   `package-lock.json`.
 - **Même version de Node.js partout** : 24 dans `setup-node`, sur les postes
   et dans l'image Docker (D16).
+- **Les images sont construites, jamais publiées par la CI.** `docker-checks`
+  n'a que `contents: read` et ne se connecte à aucun registre. Le fichier
+  `.env.local` n'existe pas dans la CI : le compose le déclare optionnel, et
+  `.dockerignore` l'exclut de toute façon des images.
 - **Un check doit avoir échoué une fois.** Avant de rendre un check
   obligatoire, on vérifie qu'il passe au rouge sur une erreur volontaire.
 - **Aucun secret dans un workflow.** Une clé API future sera un secret GitHub
