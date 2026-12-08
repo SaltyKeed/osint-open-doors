@@ -172,9 +172,7 @@ src/
 │   │   ├── searchch/             ← annuaire : XML Atom lu par expressions régulières (parse.ts), clé obligatoire (T13)
 │   │   ├── whatsmyname/          ← pseudo sur 569 sites : copie figée de la liste, vérification par site
 │   │   ├── maigret/              ← client du service Maigret du compose : pseudo (/search), compte coché (/profile), domaines de sa liste (T15)
-│   │   ├── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName seulement (T10, T15)
-│   │   ├── snusbase/             ← même structure (prévu)
-│   │   └── dehashed/             ← même structure (prévu)
+│   │   └── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName seulement (T10, T15)
 │   │
 │   ├── domain/                   ← logique métier pure, sans HTTP, 100 % testable
 │   │   ├── types.ts              ← SearchQuery, PersonName, DataCategory
@@ -453,7 +451,7 @@ correspondante.
 | Tests | Vitest | [D6](DECISIONS.md#d6-tests) |
 | Runtime | Node.js 24 LTS | [D16](DECISIONS.md#d16-version-de-nodejs) |
 | Exécution | Docker compose, en local | [D7](DECISIONS.md#d7-exécution-et-déploiement) |
-| Provider | XposedOrNot (email) ; Snusbase et Dehashed prévus (nom, téléphone) | [D8](DECISIONS.md#d8-sources-de-données-providers) |
+| Provider | XposedOrNot (email) ; sources gratuites seulement, services payants écartés | [D8](DECISIONS.md#d8-sources-de-données-providers), [T14](DECISIONS.md#t14-outils-de-lenseignant-et-ping-pong-des-données) |
 | Sources | Un seul port `Source`, une seule liste ; une source sans clé est sautée | [T1](DECISIONS.md#t1-outil-denquête-à-partir-des-propositions-denzo), [T3](DECISIONS.md#t3-xposedornot-sur-le-port-source) |
 
 ## 6. Exécution
@@ -535,7 +533,9 @@ L'enseignant responsable autorise l'utilisation de toutes les informations
 publiques, y compris les bases de données volées rendues publiques. Elles sont
 interrogées par des services qui les indexent, jamais téléchargées sur le
 poste ([DECISIONS.md, D12](DECISIONS.md#d12-cadre-validé-par-lenseignant)).
-Les services payants suivent le budget de [BUDGET.md](BUDGET.md).
+Depuis [T14](DECISIONS.md#t14-outils-de-lenseignant-et-ping-pong-des-données),
+l'outil utilise seulement des sources ouvertes et gratuites : le contenu des
+fuites et les services payants sont écartés ([BUDGET.md](BUDGET.md)).
 
 ## 8. Intégration continue et réglages GitHub
 

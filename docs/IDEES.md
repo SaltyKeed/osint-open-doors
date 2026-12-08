@@ -49,7 +49,7 @@ permettent, une fois assemblées, d'en apprendre beaucoup sur une personne.
 | Annuaires et registres | search.ch, Zefix, Feuille officielle suisse du commerce | Gratuit |
 | Presse, sport, associations | Recherche ciblée (presse locale, résultats sportifs) | Via Tavily |
 | Publications | ORCID, Wikidata | Gratuit |
-| Fuites | XposedOrNot, services payants après acceptation du budget (T1) | Gratuit, puis payant |
+| Fuites | XposedOrNot, Hudson Rock ; services payants écartés (T14) | Gratuit |
 
 Ajout possible au formulaire : un champ « pseudo » optionnel, car le pseudo est
 souvent la donnée qui mène au plus grand nombre de profils.
@@ -149,4 +149,4 @@ lisible par toute personne qui a accès à Docker sur le poste
 - Qui a accès à Docker sur le PC du stand (compte de l'élève, compte
   administrateur).
 - Si les clés gratuites actuelles (Tavily, search.ch) justifient le
-  changement, ou seulement une clé payante future.
+  changement. Aucune clé payante n'est prévue (T14).

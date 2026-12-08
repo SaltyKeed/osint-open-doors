@@ -1714,7 +1714,7 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | CD et image | Images du compose construites par la CI, publication sur ghcr.io décidée après le test sur le réseau de l'école (D11) | Publication à chaque fusion |
 | Test des providers | Page `/dev` en développement uniquement (D18) | Commandes PowerShell |
 | Protection de `main` | Ruleset, relecture des pull requests d'Enzo par Tiago (D14) | |
-| Fuites publiques | Par des services qui les indexent (D12) ; gratuits d'abord (T1) | |
+| Fuites publiques | Par des services gratuits qui les indexent (D12), liste des fuites seulement ; contenu des fuites et services payants écartés (T14, remplace « gratuits d'abord » de T1) | |
 | Plan d'action | Règles écrites à l'avance (T1) | IA à tester plus tard |
 | Confiance des informations | Calculée par le moteur ; ce qu'un « probable » trouve relance seulement s'il est « confirmé » (T2) | |
 | Pseudo rare | 6 caractères et une lettre, puis nombre de sites mesuré par le moteur (T2) | Liste de mots, modèle de Markov |

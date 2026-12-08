@@ -83,7 +83,8 @@ Documents de référence :
   workflows et réglages GitHub.
 - [DECISIONS.md](docs/DECISIONS.md) : options comparées et raison de chaque
   choix.
-- [BUDGET.md](docs/BUDGET.md) : services payants envisagés et leur coût.
+- [BUDGET.md](docs/BUDGET.md) : budget de zéro depuis T14, services payants
+  écartés.
 - [IDEES.md](docs/IDEES.md) : idées d'amélioration pas encore décidées.
 - [MESURES.md](docs/MESURES.md) : efficacité de l'outil mesurée sur un panel
   de volontaires, en nombres seulement (T11).
