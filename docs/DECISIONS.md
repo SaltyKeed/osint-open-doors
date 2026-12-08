@@ -694,7 +694,8 @@ ordinaire ne saute que l'appel en cours.
 Date : 2026-11-18
 
 Mise à jour par T11 (2026-11-25) : pseudo et nom complété acceptés, dorks,
-au plus 8 recherches par enquête, puis 10 (2026-11-27, environ 100 visiteurs attendus). Codé le 2026-11-27 : la source garde
+au plus 8 recherches par enquête, puis 10 (2026-11-27, environ 100 visiteurs attendus), puis 12
+(2026-12-08). Codé le 2026-11-27 : la source garde
 `EMAIL` et `TEL` pour `investigate` et gagne une méthode `dork` (T6, T11).
 
 Les grands réseaux (LinkedIn, Instagram, TikTok) n'ont plus d'API publique :
@@ -713,11 +714,17 @@ Règles :
 - La source accepte `EMAIL` et `TEL` seulement. Une page trouvée par un
   pseudo n'a aucun champ à comparer : le moteur la classerait « possible » et
   la compterait sans l'afficher, pour un crédit dépensé.
-- Au plus 8 recherches au premier tour et 2 au deuxième
-  (`maxCallsPerInvestigation` vaut 8, compté par le moteur), partagées entre
-  l'email, le téléphone et les dorks : 10 par enquête au plus. Avec 6, un
+- Au plus 10 recherches au premier tour et 2 au deuxième
+  (`maxCallsPerInvestigation` vaut 10, compté par le moteur), partagées entre
+  l'email, le téléphone et les dorks : 12 par enquête au plus. Avec 6, un
   pseudo qui faisait trouver d'autres emails privait les derniers dorks
-  (presse, PDF) de recherches lors du premier essai réel. Les identifiants
+  (presse, PDF) de recherches lors du premier essai réel. Avec 8 (2026-12-08,
+  essai sur le PC de l'école avec Maigret), le dork PDF, le dernier, sautait
+  dès que la ville et l'employeur étaient trouvés : l'email et le téléphone
+  prennent 2 recherches, et chaque valeur trouvée ajoute un dork avant les
+  autres. Le quota gratuit de 1000 crédits par mois suffit alors pour environ
+  80 enquêtes complètes ; l'offre étudiante de Tavily est à demander si plus
+  de visiteurs sont attendus. Les identifiants
   saisis passent en premier, car la file les traite d'abord ; les dorks
   reçoivent le reste, une fois la file vide.
 - Une page n'est gardée que si son titre ou son extrait contient vraiment
@@ -1720,7 +1727,7 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | Pseudo rare | 6 caractères et une lettre, puis nombre de sites mesuré par le moteur (T2) | Liste de mots, modèle de Markov |
 | Détails d'un événement | Un type fermé par sorte d'événement, ajouté avec sa source : `BreachDetails` pour H1 (T3) | Détail générique |
 | Moteur d'enquête | Générateur d'événements envoyés en direct (NDJSON), 8 s par appel, quota = source sautée, pseudo non rare au-delà d'une part des sites testés (T4) | Une seule réponse à la fin |
-| Recherche web | Tavily : email et téléphone, puis dorks ; 8 recherches au premier tour, 2 au deuxième (T5, T11) | Brave Search API |
+| Recherche web | Tavily : email et téléphone, puis dorks ; 10 recherches au premier tour, 2 au deuxième (T5, T11) | Brave Search API |
 | Recherche par le nom | Seulement complétée par une information confirmée, page affichée si elle contient les deux (T6, T11) | Nom seul |
 | Pseudo sur une liste de sites | WhatsMyName figé dans le dépôt, 569 sites, comptes « à confirmer » par le visiteur (T9, remplace « probable » de T7) | Une source par plateforme |
 | Saisie | Formulaire, un champ par type, pseudo ajouté, validation par le serveur (T8) | Barre unique |

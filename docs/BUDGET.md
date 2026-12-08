@@ -15,7 +15,7 @@ Une source payante ne peut revenir que par une nouvelle décision dans
 | --- | --- | --- |
 | XposedOrNot | Fuites par email | Renvoie seulement le nom des fuites, 100 requêtes par jour par IP |
 | search.ch | Annuaire par téléphone ou nom | Quota mensuel à confirmer, 4 requêtes par enquête |
-| Tavily | Recherche web et presse | 1000 crédits par mois, 10 recherches par enquête au plus |
+| Tavily | Recherche web et presse | 1000 crédits par mois, 12 recherches par enquête au plus (environ 80 enquêtes) |
 
 Les autres sources (Gravatar, GitHub, Hudson Rock, WhatsMyName, Maigret) sont
 gratuites. Le détail est dans `SOURCES.md`.

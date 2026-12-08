@@ -49,7 +49,7 @@ describe("tavily source", () => {
   });
 
   it("allows at most 6 searches per investigation (quota of the open day)", () => {
-    expect(tavily("tvly-exemple").maxCallsPerInvestigation).toBe(8);
+    expect(tavily("tvly-exemple").maxCallsPerInvestigation).toBe(10);
   });
 
   it("throws 'tavily: invalid response' on an unexpected shape", async () => {

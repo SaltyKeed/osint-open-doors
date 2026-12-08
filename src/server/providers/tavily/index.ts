@@ -6,8 +6,8 @@ import { buildDorks, keepsPage, ROMANDIE, type Dork } from "./dorks";
 import { phoneFormats, toRecords } from "./mapper";
 import { tavilyResponseSchema } from "./schema";
 
-/** Free plan: 1000 searches a month for about 100 visitors: 8 in the first round, 2 in the second (T11). */
-const MAX_SEARCHES = 8;
+/** 10 in the first round, 2 in the second (T5): with 8, the last dork (PDF) was dropped once values were found. */
+const MAX_SEARCHES = 10;
 
 /**
  * Web search (field I1). Only EMAIL and TEL: a page found from a pseudo has no field to compare,
