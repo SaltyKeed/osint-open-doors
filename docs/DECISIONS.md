@@ -1742,6 +1742,7 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | Maigret | Conteneur Python dans le compose, joignable seulement par le site, 1876 sites, réseaux sociaux gardés s'ils sont lus sans connexion (T15) | Liste de Maigret dans le vérificateur WhatsMyName |
 | Écran de la fiche | La piste : une branche par information saisie, avec le geste à faire (T20) | Fiche par catégories |
 | Critère de réussite | 5 testeurs terminent le parcours sans aide et citent une découverte et un geste (T20, remplace le seuil de T11) | 25 % des champs remplis |
+| Solidité d'un mot de passe (labo) | zxcvbn-ts calculé dans le navigateur, Pwned Passwords par préfixe de 5 caractères (T22) | Site externe qui reçoit le mot de passe |
 
 ## T21. Mode kiosque avec Edge et onglets ouverts
 
@@ -1771,3 +1772,56 @@ boucler.
 À vérifier sur le PC de l'école : qu'un lien `target="_blank"` s'ouvre bien
 en mode kiosque `fullscreen`. Sinon, le type `public-browsing` d'Edge
 (onglets visibles, bouton de fin de session) est l'option suivante.
+
+## T22. Labo des mots de passe : moteur de solidité
+
+Date : 2026-12-08
+
+Le premier labo (#102) montre au visiteur combien de temps tiendrait un mot de
+passe inventé, puis une phrase de passe qu'il écrit lui-même. Le détail est
+dans `superpowers/specs/2026-12-08-labo-mot-de-passe-design.md`.
+
+### Mesurer la solidité
+
+| Approche | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Moteur zxcvbn-ts dans le navigateur, interface à nous (retenu)** | Reconnaît les prénoms, les dates, les claviers et les remplacements comme `a` vers `@`, et explique pourquoi en français ; le mot de passe ne quitte pas le poste. C'est le moteur des testeurs de Dropbox et de Bitwarden. | Quatre dépendances (moteur, dictionnaires commun, français et anglais), chargées seulement sur la page du labo. |
+| Site ou API externe qui mesure la solidité | Rien à installer. | Il reçoit le mot de passe en clair : contraire aux règles des labos. |
+| Calcul maison (longueur et types de caractères) | Aucune dépendance. | `P@ssw0rd2008!` paraît solide : l'inverse du message du labo. |
+
+Les textes du moteur sont réécrits au tutoiement, comme le reste de l'écran.
+Les conseils d'ajouter des majuscules sont remplacés par « ajoute plutôt des
+mots » : ils contredisaient l'idée du labo. Un délai de 5 secondes arrête la
+vérification si le service ne répond pas.
+
+Le temps affiché est celui d'un seul scénario, le même que le testeur de
+Bitwarden (`offline_slow_hashing_1e4_per_second` dans son code) : la base volée
+d'un site moderne, 10 000 essais par seconde (`offlineSlowHashingXPerSecond`).
+Plusieurs chiffres brouilleraient le message. Le dictionnaire anglais est
+chargé aussi, comme dans le moteur d'origine de Dropbox : les pirates essaient
+les mots anglais déguisés.
+
+Le premier scénario choisi, une base mal protégée à 10 milliards d'essais par
+seconde, donnait 1 seconde pour `$l0WN!igg@` lors d'un essai. Le moteur compte
+seulement 10 possibilités par caractère pour une partie qu'il ne reconnaît pas :
+c'est un minimum voulu par ses auteurs. Le moteur est gardé tel quel, sans
+correction, avec le scénario de Bitwarden : `$l0WN!igg@` donne 12 jours.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Moteur d'origine, scénario de Bitwarden (retenu)** | Même méthode qu'un testeur connu ; aucune modification du moteur. | La partie au hasard reste sous-estimée (12 jours au lieu de plusieurs siècles pour `$l0WN!igg@`). |
+| Corriger le résultat après le calcul | Aucune modification du moteur. | Fausse d'autres résultats : `Marie2008!` passe de 3 heures à 5 mois. |
+| Modifier la constante du moteur (`patch-package`) | Partie au hasard comptée juste. | Une correction à maintenir à chaque mise à jour du moteur, et un outil de plus. |
+
+### Pwned Passwords
+
+Le labo vérifie le mot de passe dans Pwned Passwords, sur un clic du visiteur.
+Seuls les 5 premiers caractères de l'empreinte SHA-1 partent, avec l'en-tête
+`Add-Padding: true`. L'empreinte est calculée par le navigateur
+(`crypto.subtle`), qui n'accepte de le faire qu'en `https` ou sur `localhost`
+et `127.0.0.1` : le kiosque ouvre le site sur `http://127.0.0.1:3000` (T21).
+
+Le service n'est pas ajouté à `src/shared/services.ts`. Cette liste est celle
+des services de la fiche, affichée avant son consentement, et un test l'aligne
+sur les sources de l'enquête. Le labo annonce lui-même ce qui part, à côté du
+bouton. Le service est décrit dans `SOURCES.md`, section 11.
