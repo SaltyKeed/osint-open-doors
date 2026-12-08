@@ -39,8 +39,10 @@ d'enquête, une source ou l'affichage. `docs/SOURCES.md` est le catalogue des
 sources : une source absente du catalogue n'est pas appelée par l'outil. Une
 source a aussi son entrée dans `src/shared/services.ts` (consentement).
 
-`docs/BUDGET.md` liste les services payants et leur coût. Aucun service payant
-n'est souscrit ni intégré avant l'acceptation du budget par l'enseignant.
+Depuis `docs/DECISIONS.md`, T14, l'outil utilise seulement des sources
+ouvertes, gratuites et légales : aucun service payant n'est souscrit ni
+intégré, et le contenu des fuites (fiches, mots de passe) est écarté.
+`docs/BUDGET.md` le rappelle (budget de zéro).
 
 `docs/IDEES.md` garde les idées d'amélioration pas encore décidées. Une idée
 retenue devient une décision dans `docs/DECISIONS.md` et est retirée de ce

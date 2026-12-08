@@ -20,8 +20,11 @@ Statuts :
 - Prototype : un adaptateur existe dans la branche `sandbox-v1` et a déjà
   répondu ; il est à reprendre.
 - Nouveau : jamais codé ; l'adresse vient de la documentation officielle.
-- Retenu : source payante ou nouvelle choisie le 2026-11-16 (section 10).
-- Écarté : ne sera pas utilisé (raison donnée).
+- Retenu : source nouvelle choisie le 2026-11-16 (section 10).
+- Écarté : ne sera pas utilisé (raison donnée). Depuis T14 (2026-12-01),
+  toutes les sources payantes sont écartées : l'outil repose seulement sur
+  des sources ouvertes, gratuites et légales, et le contenu des fuites
+  (fiches, mots de passe) n'est plus cherché.
 
 Les prix ont été relevés le 2026-11-16. Ceux marqués « source tierce » ne
 viennent pas de la page officielle et sont à vérifier avant l'achat.
@@ -35,23 +38,29 @@ de D12 : on interroge des services qui indexent les fuites, y compris celles
 qui circulent sur le dark web et sur Telegram ; on ne télécharge jamais de
 fuite et on ne va pas sur les forums criminels.
 
+Depuis T14, seules les sources gratuites de cette section restent prévues.
+Les services payants (fiches de fuites, Have I Been Pwned Core, LeakRadar)
+sont gardés dans les tableaux pour l'historique, avec le statut « Écarté
+(T14) ». Les mesures des sections 1.2 et 1.3 datent d'avant T14.
+
 ### 1.1 Sources retenues
 
 | Service | Appel | Entrées | Renvoie | Remplit | Accès et prix | Statut |
 | --- | --- | --- | --- | --- | --- | --- |
-| LeakCheck Pro | `GET https://leakcheck.io/api/v2/query/{valeur}?type=…`, en-tête `X-API-Key` | `email`, `username`, `phone`, `keyword`, `domain`, `hash` | Par fiche : `source` (nom, date), `email`, `username`, `first_name`, `last_name`, `dob`, `address`, `zip`, `phone`, `password`, liste `fields` | A1 A2 B1 B2 B3 H1 H2 H3 | Monthly : 9.99 USD par mois, 200 recherches par jour | Retenu |
-| Leak-Lookup (API privée) | `POST https://leak-lookup.com/api/search`, paramètres `key`, `type`, `query` | `email_address`, `username`, `ipaddress`, `phone`, `domain`, `password`, `fullname` | Par fuite, les fiches en paires colonne et valeur : email, téléphone, IP, nom, pays, mot de passe, hash ; adresse sur demande | A1 B1 B2 B3 H1 H2 H3 H4 | Sur devis, accordé au cas par cas ; 5 requêtes par minute | Retenu, devis à demander |
-| Snusbase | `POST https://api.snusbase.com/data/search`, en-tête `Auth` ; aussi `tools/combo-lookup` et `tools/hash-lookup` | `email`, `username`, `lastip`, `password`, `hash`, `name`, `_domain`, avec jokers `%` et `?` | Fiches groupées par base, avec les champs de la table (nom, adresse, téléphone, date de naissance, IP, mot de passe en clair ou hash) | A1 A2 A3 B1 B2 B3 H1 H2 H3 H4 | API incluse pour les membres payants, 2048 recherches par 12 heures ; prix non publié (dès 6.49 USD par semaine selon une source tierce) | Retenu |
-| HackCheck Diamond | API REST (adresse à relever dans la documentation après souscription) | Email, pseudo, nom complet, hash, IP, téléphone, mot de passe, domaine | Fiches de fuites | A1 B1 B2 B3 H1 H2 H3 H4 | 39.49 USD par mois, 10 requêtes par seconde ; 15 % de réduction avec une adresse scolaire | Retenu (choix d'Enzo, D24) |
-| Have I Been Pwned Core 1 | `GET https://haveibeenpwned.com/api/v3/breachedaccount/{email}?truncateResponse=false`, en-tête `hibp-api-key` | Email | Fuites où l'email apparaît, avec titre, date, description, types de données, logo ; y compris les compilations d'infostealers et les données saisies par la police | H1 | 4.39 USD par mois, 10 requêtes par minute | Retenu |
-| LeakRadar Enterprise | API REST | Email, pseudo, domaine | Journaux d'infostealers (identifiant, mot de passe, adresse du site), combolists (dont celles diffusées sur Telegram) et dark web | H3 H5 F2 | 58.33 EUR par mois (699.99 par an), 100 000 révélations par jour | Retenu (D24) |
+| LeakCheck Pro | `GET https://leakcheck.io/api/v2/query/{valeur}?type=…`, en-tête `X-API-Key` | `email`, `username`, `phone`, `keyword`, `domain`, `hash` | Par fiche : `source` (nom, date), `email`, `username`, `first_name`, `last_name`, `dob`, `address`, `zip`, `phone`, `password`, liste `fields` | A1 A2 B1 B2 B3 H1 H2 H3 | Monthly : 9.99 USD par mois, 200 recherches par jour | Écarté (T14) : payant, contenu des fuites |
+| Leak-Lookup (API privée) | `POST https://leak-lookup.com/api/search`, paramètres `key`, `type`, `query` | `email_address`, `username`, `ipaddress`, `phone`, `domain`, `password`, `fullname` | Par fuite, les fiches en paires colonne et valeur : email, téléphone, IP, nom, pays, mot de passe, hash ; adresse sur demande | A1 B1 B2 B3 H1 H2 H3 H4 | Sur devis, accordé au cas par cas ; 5 requêtes par minute | Écarté (T14) : payant, contenu des fuites |
+| Snusbase | `POST https://api.snusbase.com/data/search`, en-tête `Auth` ; aussi `tools/combo-lookup` et `tools/hash-lookup` | `email`, `username`, `lastip`, `password`, `hash`, `name`, `_domain`, avec jokers `%` et `?` | Fiches groupées par base, avec les champs de la table (nom, adresse, téléphone, date de naissance, IP, mot de passe en clair ou hash) | A1 A2 A3 B1 B2 B3 H1 H2 H3 H4 | API incluse pour les membres payants, 2048 recherches par 12 heures ; prix non publié (dès 6.49 USD par semaine selon une source tierce) | Écarté (T14) : payant, contenu des fuites |
+| HackCheck Diamond | API REST (adresse à relever dans la documentation après souscription) | Email, pseudo, nom complet, hash, IP, téléphone, mot de passe, domaine | Fiches de fuites | A1 B1 B2 B3 H1 H2 H3 H4 | 39.49 USD par mois, 10 requêtes par seconde ; 15 % de réduction avec une adresse scolaire | Écarté (T14) : payant, contenu des fuites |
+| Have I Been Pwned Core 1 | `GET https://haveibeenpwned.com/api/v3/breachedaccount/{email}?truncateResponse=false`, en-tête `hibp-api-key` | Email | Fuites où l'email apparaît, avec titre, date, description, types de données, logo ; y compris les compilations d'infostealers et les données saisies par la police | H1 | 4.39 USD par mois, 10 requêtes par minute | Écarté (T14) : payant ; le catalogue gratuit reste prévu |
+| LeakRadar Enterprise | API REST | Email, pseudo, domaine | Journaux d'infostealers (identifiant, mot de passe, adresse du site), combolists (dont celles diffusées sur Telegram) et dark web | H3 H5 F2 | 58.33 EUR par mois (699.99 par an), 100 000 révélations par jour | Écarté (T14) : payant, mots de passe |
 | XposedOrNot | `GET https://api.xposedornot.com/v1/breach-analytics?email=…` | Email | Fuites où l'email apparaît, avec date, types de données et gravité | H1 | Gratuit, 100 requêtes par jour par IP (D15) | En place |
 | Hudson Rock | `GET https://cavalier.hudsonrock.com/api/json/v2/osint-tools/search-by-email?email=…` et `search-by-username?username=…` | Email, pseudo | Ordinateur infecté : date, système, nombre d'identifiants volés. Le nom de l'ordinateur, l'adresse IP, les chemins, les identifiants et mots de passe (même masqués) ne sont pas gardés | H5 | Gratuit, sans clé (outils OSINT gratuits) | En place |
 | Catalogue HIBP | `GET https://haveibeenpwned.com/api/v3/breaches` | aucune | Titre, date, description, types de données et logo de 1052 fuites | H1 (présentation d'une fuite trouvée par un autre service) | Gratuit | Prototype |
 | ransomware.live | `GET https://api.ransomware.live/v2/searchvictims/{organisation}` | Domaine de l'email ou employeur | Organisation revendiquée par un rançongiciel | H1 (fuite de l'employeur) | Gratuit | Prototype |
 
-Les services à fiches renvoient des mots de passe en clair. L'adaptateur les
-garde seulement pour le champ H3, affiché derrière le bouton « œil » (T1).
+Les services à fiches renvoient des mots de passe en clair. T1 prévoyait de
+les garder pour le champ H3, derrière le bouton « œil ». Depuis T14, ces
+services sont écartés : les champs H2 et H3 ne sont plus remplis.
 
 ### 1.2 Couverture mesurée
 
@@ -96,21 +105,21 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 
 | Service | Recherche par | Renvoie | Apport unique | Prix | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| LeakCheck Pro | Email, pseudo, téléphone, mot-clé, domaine | Fiche structurée | Le plus à jour sur 2026 | 9.99 USD par mois | Retenu |
-| Leak-Lookup | Email, pseudo, IP, téléphone, domaine, mot de passe, nom complet | Fiche complète | Plus grande couverture des fuites anciennes | Sur devis | Retenu |
-| Snusbase | Email, pseudo, nom, IP, mot de passe, hash, domaine, jokers | Fiche complète | Environ 900 bases absentes de Leak-Lookup, jokers | Non publié | Retenu |
-| HackCheck | Email, pseudo, nom, IP, téléphone, hash, domaine | Fiche | Liste non publiée : peut contenir des fuites récentes manquantes | 39.49 USD par mois | Retenu (choix d'Enzo, D24) |
-| Have I Been Pwned Core 1 | Email | Liste des fuites | Fuites récentes et données de la police absentes des services à fiches | 4.39 USD par mois | Retenu |
-| LeakRadar Enterprise | Email, pseudo, domaine | Infostealers, combolists, dark web | Seule source mesurable pour les combolists Telegram de 2024 à 2026 | 58.33 EUR par mois | Retenu (D24) |
+| LeakCheck Pro | Email, pseudo, téléphone, mot-clé, domaine | Fiche structurée | Le plus à jour sur 2026 | 9.99 USD par mois | Écarté (T14) |
+| Leak-Lookup | Email, pseudo, IP, téléphone, domaine, mot de passe, nom complet | Fiche complète | Plus grande couverture des fuites anciennes | Sur devis | Écarté (T14) |
+| Snusbase | Email, pseudo, nom, IP, mot de passe, hash, domaine, jokers | Fiche complète | Environ 900 bases absentes de Leak-Lookup, jokers | Non publié | Écarté (T14) |
+| HackCheck | Email, pseudo, nom, IP, téléphone, hash, domaine | Fiche | Liste non publiée : peut contenir des fuites récentes manquantes | 39.49 USD par mois | Écarté (T14) |
+| Have I Been Pwned Core 1 | Email | Liste des fuites | Fuites récentes et données de la police absentes des services à fiches | 4.39 USD par mois | Écarté (T14) |
+| LeakRadar Enterprise | Email, pseudo, domaine | Infostealers, combolists, dark web | Seule source mesurable pour les combolists Telegram de 2024 à 2026 | 58.33 EUR par mois | Écarté (T14) |
 | LeakRadar Starter | Comme Enterprise | Infostealers seulement | Couvert par l'offre Enterprise | 25 EUR par mois | Remplacé par Enterprise |
 | Hudson Rock | Email, pseudo | Résumé de l'infection | Date de l'infection, gratuit | Gratuit | Retenu |
-| DeHashed | Email, pseudo, nom, téléphone, adresse, IP, VIN | Fiche, évite les mots de passe en clair | Liste non publiée ; recherche par adresse et VIN, inutile ici | Environ 180 USD par mois | Écarté (prix, non mesurable) |
+| DeHashed | Email, pseudo, nom, téléphone, adresse, IP, VIN | Fiche, évite les mots de passe en clair | Liste non publiée ; recherche par adresse et VIN, inutile ici | Environ 180 USD par mois | Écarté (prix, non mesurable ; T14) |
 | OathNet | Email, pseudo, IP, identifiants de jeux | Fiches et infostealers | Liste et prix non publiés | Non publié | Écarté (non mesurable) |
 | BreachDirectory | Email, pseudo, téléphone, IP | Mots de passe masqués | Moins de contenu que les services retenus | 20 à 50 EUR par mois | Doublon |
 | ProxyNova COMB | Email, pseudo | Paires email et mot de passe | Compilation COMB, déjà incluse dans Snusbase | Gratuit | Doublon |
 | Revealer Pro | Email, pseudo | Fuites, infostealers (50 par jour), comptes | Son « énumération de comptes » est une technique exclue (`CADRAGE.md`, section 6.4) | 79.99 USD par mois | Doublon |
 | Leak-Lookup public | Comme l'API privée | Noms des fuites seulement | 10 recherches par jour, insuffisant pour 200 visiteurs | Gratuit | Doublon de l'API privée |
-| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1) : gratuit et déjà en place, utile tant que le budget n'est pas accepté |
+| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place, seule source de fuites par email |
 | LeakCheck public, IPQS | Email | Liste des fuites | Couvert par HIBP Core et les services à fiches | Gratuit | Doublon |
 | Catalogue XposedOrNot | aucune | Description de 801 fuites | Moins complet que le catalogue HIBP (1052) | Gratuit | Doublon |
 
@@ -259,7 +268,7 @@ information.
 | Source | Appel | Renvoie | Remplit | Statut |
 | --- | --- | --- | --- | --- |
 | Profils trouvés (GitHub, Bluesky, Mastodon, Chess.com…) | Listes publiques d'abonnés, d'abonnements et d'amis, par l'API de chaque plateforme | Proches identifiables | J1 | Nouveau |
-| Fiches de fuites | Champs qui désignent un tiers (contact d'urgence, parent) | Proches | J1 | Nouveau |
+| Fiches de fuites | Champs qui désignent un tiers (contact d'urgence, parent) | Proches | J1 | Écarté (T14) |
 | Moteur de recherche | Pages qui citent la personne avec d'autres noms (équipe, liste de membres) | Proches | J1 | Nouveau |
 
 Pour un proche, l'adaptateur garde seulement le nom, le prénom, l'âge et
@@ -269,18 +278,18 @@ jamais renvoyés dans la boucle d'enquête.
 ## 10. Choix faits
 
 Choix d'Enzo du 2026-11-16 (D20 à D24 de `sandbox`), repris en T1 avec
-XposedOrNot en plus.
+XposedOrNot en plus. Depuis T14, les choix payants sont écartés.
 
 | Choix | Décision | Raison |
 | --- | --- | --- |
-| Fiches de fuites | LeakCheck Pro, Leak-Lookup (API privée), Snusbase, HackCheck Diamond (D23, D24) | Couverture mesurée complémentaire (section 1.2) ; HackCheck pris sans mesure possible, par choix d'Enzo. |
-| Présence dans les fuites récentes | Have I Been Pwned Core 1 (D23) | Plus de la moitié des fuites de 2023 à 2026 ne sont dans aucun service à fiches. |
-| Infostealers et combolists | Hudson Rock (gratuit) et LeakRadar Enterprise (D24) | Seule source mesurable pour les combolists Telegram de 2024 à 2026. |
+| Fiches de fuites | Écarté (T14). Choix d'avant : LeakCheck Pro, Leak-Lookup (API privée), Snusbase, HackCheck Diamond (D23, D24) | Services payants qui renvoient le contenu des fuites ; l'enseignant demande des sources ouvertes et gratuites. |
+| Présence dans les fuites récentes | Écarté (T14). Choix d'avant : Have I Been Pwned Core 1 (D23) | Clé payante. |
+| Infostealers et combolists | Hudson Rock (gratuit) ; LeakRadar Enterprise (D24) écarté (T14) | Hudson Rock est gratuit ; LeakRadar est payant et renvoie des mots de passe. |
 | Présentation des fuites | Catalogue HIBP | Description et logo de chaque fuite trouvée. |
-| Liste des fuites par email, gratuite | XposedOrNot (T1) | Gratuit et déjà en place ; seule source de fuites par email tant que le budget n'est pas accepté. |
+| Liste des fuites par email, gratuite | XposedOrNot (T1) | Gratuit et déjà en place ; seule source de fuites par email (T14). |
 | Moteur de recherche | Tavily et Brave | Deux index différents : Brave trouve des pages que Tavily rate. |
 | Géolocalisation d'IP | ip-api.com | Donne la ville approximative, gratuit pour un projet scolaire. |
 | Intelligence X, Google Custom Search | Écartés | Hors budget ; API fermée le 2027-01-01. Autres sources écartées : section 1.4. |
 
-Les services payants ne sont souscrits qu'après l'acceptation du budget par
-l'enseignant (`BUDGET.md`).
+Aucun service payant n'est souscrit : le budget est de zéro depuis T14
+(`BUDGET.md`).

@@ -146,8 +146,12 @@ source et sa confiance.
 | Code | Champ |
 | --- | --- |
 | H1 | Fuites : nom, date, types de données exposées |
-| H2 | Contenu de la fiche de la personne dans chaque fuite |
-| H3 | Mots de passe exposés (masqués, visibles avec le bouton « œil », T1) |
+| H2 | Contenu de la fiche de la personne dans chaque fuite (écarté, T14) |
+| H3 | Mots de passe exposés (écarté, T14) |
+
+Les champs H2 et H3 viennent du contenu des fuites, que seuls des services
+payants donnent. Depuis T14, l'outil utilise seulement des sources ouvertes
+et gratuites : ces deux champs ne sont plus cherchés.
 | H4 | Adresses IP connues et localisation approximative |
 | H5 | Ordinateurs infectés par un logiciel espion |
 
@@ -204,28 +208,30 @@ Statuts :
 - À refaire : l'adaptateur de `sandbox-v1` est à réécrire.
 - Nouveau : jamais codé ; l'adresse vient de la documentation officielle
   (`SOURCES.md`).
-- Retenu : source payante choisie par Enzo (`SOURCES.md`, section 10),
-  souscrite seulement après l'acceptation du budget.
+- Retenu : source choisie par Enzo (`SOURCES.md`, section 10), pas encore
+  codée.
+- Écarté (T14) : source payante, plus prévue. L'outil repose seulement sur
+  des sources ouvertes et gratuites.
 
 | Entrée | Source | Remplit | Nouveaux identifiants | Accès | Statut |
 | --- | --- | --- | --- | --- | --- |
-| `EMAIL` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 A2 A3 B2 B3 H1 H2 H3 H4 | `TEL` `PSEUDO` `NOM` `IP` `EMAIL` | Payant | Retenu |
+| `EMAIL` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 A2 A3 B2 B3 H1 H2 H3 H4 | `TEL` `PSEUDO` `NOM` `IP` `EMAIL` | Payant | Écarté (T14) |
 | `EMAIL` | XposedOrNot | H1 | aucun | Gratuit, quota | En place |
-| `EMAIL` | Have I Been Pwned Core 1, catalogue HIBP | H1 | aucun | Abonnement et gratuit | Retenu |
-| `EMAIL` | Infostealers et combolists : Hudson Rock (en place, H5 seulement), LeakRadar Enterprise | H3 H5 | `DOMAINE` `PROFIL` | Gratuit et payant | En place (Hudson Rock) et retenu |
+| `EMAIL` | Have I Been Pwned Core 1, catalogue HIBP | H1 | aucun | Abonnement et gratuit | Core 1 écarté (T14) ; catalogue retenu |
+| `EMAIL` | Infostealers et combolists : Hudson Rock (en place, H5 seulement), LeakRadar Enterprise | H3 H5 | `DOMAINE` `PROFIL` | Gratuit et payant | En place (Hudson Rock) ; LeakRadar écarté (T14) |
 | `EMAIL` | Gravatar (en place), Libravatar | A1 A5 C1 E1 F1 F2 | `PSEUDO` `PROFIL` | Gratuit | En place (Gravatar) |
 | `EMAIL` | GitHub (commits, puis comptes) | A1 A5 B1 C1 E1 E3 F1 F2 F3 | `PSEUDO` `EMAIL` `DOMAINE` | Gratuit | En place |
 | `EMAIL` | Serveurs de clés PGP | A1 B1 | `EMAIL` | Gratuit | Prototype |
 | `EMAIL` | Moteur de recherche (valeur exacte) : Tavily | I1 | aucun | Clé gratuite | En place (T5) |
 | `EMAIL` | Domaine de l'email (hors webmail) | E1 | `ORGA` `DOMAINE` | Gratuit | Nouveau |
-| `TEL` | Fiches de fuites : LeakCheck Pro, Leak-Lookup, HackCheck | A1 A2 B1 B3 C1 E1 H1 H2 H3 | `EMAIL` `NOM` `PSEUDO` | Payant | Retenu |
+| `TEL` | Fiches de fuites : LeakCheck Pro, Leak-Lookup, HackCheck | A1 A2 B1 B3 C1 E1 H1 H2 H3 | `EMAIL` `NOM` `PSEUDO` | Payant | Écarté (T14) |
 | `TEL` | Annuaire search.ch | A1 B3 C1 (J1 si le titulaire n'est pas le visiteur) | aucun | Clé gratuite, quota | En place (T13) |
 | `TEL` | Analyse locale du numéro | pays, type de ligne, opérateur d'origine | aucun | Local | Prototype |
 | `TEL` | Moteur de recherche (plusieurs formats) : Tavily | I1 | aucun | Clé gratuite | En place (T5) |
 | `PSEUDO` | Base de sites (WhatsMyName figé dans le dépôt, 569 sites ; Maigret dans son conteneur, 2000 sites) | A1 A5 C1 F2 | aucun | Gratuit | En place (WhatsMyName T7, T9, T10 ; Maigret T15) |
-| `PSEUDO` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 B1 B2 B3 H1 H2 H3 | `EMAIL` `TEL` | Payant | Retenu |
-| `NOM` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | A2 B1 B2 B3 H1 H2 | `EMAIL` `TEL` (seulement si la fiche est « confirmé ») | Payant | Retenu |
-| `IP` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | H2 | `EMAIL` | Payant | Retenu |
+| `PSEUDO` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 B1 B2 B3 H1 H2 H3 | `EMAIL` `TEL` | Payant | Écarté (T14) |
+| `NOM` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | A2 B1 B2 B3 H1 H2 | `EMAIL` `TEL` (seulement si la fiche est « confirmé ») | Payant | Écarté (T14) |
+| `IP` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | H2 | `EMAIL` | Payant | Écarté (T14) |
 | `PSEUDO` | Moteur de recherche | I1 | `PROFIL` | Clé gratuite | Pas pour l'instant : aucun champ à comparer (T5) |
 | `PSEUDO` | Infostealers : Hudson Rock | H5 | aucun | Gratuit | En place |
 | `PSEUDO` | GitHub (compte du même nom) | A1 A5 B1 C1 E1 F1 F2 F3 | `PSEUDO` `EMAIL` `DOMAINE` | Gratuit | En place |
@@ -243,7 +249,8 @@ Statuts :
 | `IP` | ip-api.com | H4 C1 (approximatif) | aucun | Gratuit | Retenu |
 | `ORGA` | Moteur de recherche « nom + organisation » | D1 | aucun | Clé gratuite | En place (T6) : une `ORGA` confirmée sert au dork 3 |
 
-Lecture d'un exemple : un email saisi est donné au service de fiches de fuites.
+Lecture d'un exemple, écrit avant T14 (les fiches de fuites sont depuis
+écartées) : un email saisi est donné au service de fiches de fuites.
 La fiche Pandabuy contient un téléphone et un pseudo. Le téléphone est un
 nouvel identifiant `TEL` confirmé (même fiche que l'email) : il repart dans la
 matrice (annuaire, autres fuites). Le pseudo repart dans la base de sites, qui
@@ -425,8 +432,9 @@ Règles :
   par catégorie.
 - Chaque valeur masquée, avec un bouton « œil », sa source, son niveau de
   confiance et son chemin.
-- Pour chaque fuite : nom, date, description, et la fiche de la personne, champ
-  par champ, masquée avec un bouton « œil ».
+- Pour chaque fuite : nom, date et description. La fiche de la personne dans
+  la fuite (H2) et ses mots de passe (H3) ne sont pas montrés : le contenu
+  des fuites est écarté (T14).
 - Le chemin des rebonds, en direct pendant l'enquête.
 - La liste des services qui ont reçu les données du visiteur.
 - Un plan d'action par constat, construit par des règles écrites à l'avance,
@@ -450,7 +458,7 @@ plus tard. La console `/dev` sert seulement aux tests.
 | Fiche trouvée par nom détaillée seulement si elle contient un autre identifiant saisi | Remplacé par les niveaux de confiance (section 7, T1) |
 | Pas d'exposition de tiers | Changé : entourage limité au nom, prénom, âge et adresse (J1, T1) |
 | Valeurs masquées | Changé : masquées par défaut, visibles avec le bouton « œil » (T1) |
-| Jamais de mot de passe ni de hash affiché | Changé : affiché derrière le bouton « œil » (T1) |
+| Jamais de mot de passe ni de hash affiché | Changé en T1 (affiché derrière le bouton « œil »), puis gardé : le contenu des fuites est écarté (T14) |
 
 Ces invariants s'appliquent au moteur d'enquête. Tant qu'il n'est pas codé,
 `ARCHITECTURE.md`, section 2, décrit ceux du code actuel.
@@ -487,12 +495,13 @@ confirmer par écrit.
 | Case à cocher comme seule preuve | N'empêche pas un visiteur de taper l'email d'un autre et de voir sa fiche de fuite. Alternative : code envoyé à l'email. T1 ajoute la présence d'un élève. |
 | Budget de plus de 150 CHF | À détailler dans `BUDGET.md`. |
 
+Le 2026-12-01, l'enseignant a écarté le contenu des fuites (H2, H3) et les
+services payants (T14). Le budget est de zéro (`BUDGET.md`).
+
 ### À régler pendant le développement
 
 | Point | Comment |
 | --- | --- |
-| Prix de Snusbase | Relevé à la création du compte, reporté dans `BUDGET.md`. |
-| Devis de Leak-Lookup | Demande de devis pour l'API privée, en présentant le projet scolaire ; si refus, LeakCheck et Snusbase restent les services à fiches. |
 | Forme exacte des réponses des sources | Relevée avec la console `/dev` (D18) au moment de coder l'adaptateur. |
 | Critère de pseudo rare | Longueur et lettre dans le domaine ; part des sites testés mesurée par le moteur, 10 % au départ (T4) ; liste de prénoms seulement si les essais montrent des homonymes (T2). |
 | Durée réelle d'une enquête | Mesurée sur les premiers essais, pour organiser le stand. |
@@ -524,12 +533,12 @@ Les portes ouvertes ont lieu en janvier 2027. Chaque étape a son issue et sa
 pull request vers `main`.
 
 1. Obtenir la confirmation écrite de l'enseignant.
-2. Préparer le budget dans `BUDGET.md` et le faire accepter par l'enseignant.
-3. Écrire le modèle de données (identifiant, constat, chemin, confiance,
+2. Écrire le modèle de données (identifiant, constat, chemin, confiance,
    champs de la fiche) et ses tests.
-4. Construire le moteur d'enquête avec les sources gratuites, en commençant
+3. Construire le moteur d'enquête avec les sources gratuites, en commençant
    par XposedOrNot, GitHub, Gravatar et Hudson Rock ; tester l'accès aux
    sources depuis le réseau de l'école.
-5. Ajouter les sources payantes après l'acceptation du budget.
-6. Décider et construire l'interface.
-7. Essais sur volontaires et corrections.
+4. Décider et construire l'interface.
+5. Essais sur volontaires et corrections.
+
+Le budget et les sources payantes, prévus au départ, sont écartés depuis T14.
