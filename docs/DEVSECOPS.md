@@ -226,6 +226,72 @@ Dependabot.
 | Trivy, hadolint | Conteneur | Failles de l'image Docker, erreurs du `Dockerfile`. | Avec Docker ([IDEES.md, I2](IDEES.md#i2-améliorations-de-la-ci)) |
 | OWASP ZAP | DAST | Teste l'application qui tourne : en-têtes HTTP, réponses. | Avec l'interface (I2) |
 
+### Piste : Déploiement des clés aux PC du stand
+
+Pas encore décidé ni prévu avant les portes ouvertes. Cette piste est gardée
+pour le rapport du projet, comme amélioration possible du déploiement
+([IDEES.md, I3](IDEES.md#i3-clés-passées-au-conteneur-sans-variable-denvironnement)).
+
+#### Constat
+
+Les clés d'API (Tavily, search.ch, GitHub) sont dans `.env.local`, qui doit
+être copié à la main sur chaque PC qui lance l'application. Un PC sans ce
+fichier fait une enquête sans les sources à clé, sans le signaler autrement
+que par leur absence (essai du 2026-12-08 sur le PC de l'école). Personne ne
+sait quels PC ont les clés, une clé changée doit être recopiée partout, et
+`compose.yaml` les passe comme variables d'environnement, visibles avec
+`docker inspect` par toute personne qui a accès à Docker sur le poste.
+
+#### Pratique en entreprise
+
+Les clés ne sont jamais copiées ni saisies à la main. Trois éléments
+travaillent ensemble :
+
+1. Un coffre central (Vault, Azure Key Vault, Bitwarden Secrets Manager…) :
+   seule source des clés, accès tracé, une clé changée à un seul endroit.
+2. Une identité par machine (identité gérée du cloud, compte de machine Active
+   Directory, jeton de machine), en lecture seule et révocable.
+3. Une livraison automatique (pipeline de déploiement ou script de
+   démarrage), qui écrit les clés en secrets de compose, lisibles seulement
+   par le service.
+
+Il reste toujours un premier secret, celui qui ouvre le coffre (« secret
+zéro ») : en entreprise, la plateforme (cloud, Active Directory) le fournit.
+Sans plateforme, il est déposé une fois sur chaque machine.
+
+#### Options
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| Fichier chiffré dans le dépôt, avec SOPS et une clé age par PC (piste privilégiée) | Le dépôt reste la seule source ; chaque changement de clé est un commit ; aucun service externe à faire ouvrir sur le réseau de l'école ; gratuit | Une clé age à poser une fois sur chaque PC ; retirer un PC demande de chiffrer à nouveau et de changer les clés d'API |
+| Bitwarden Secrets Manager, un compte machine par PC | Coffre central, accès tracé, révocation immédiate ; 3 comptes machine gratuits | Un jeton par PC à protéger ; le réseau de l'école doit laisser passer Bitwarden |
+| Runner GitHub Actions sur chaque PC, avec les secrets du dépôt | Vrai pipeline de déploiement | Déconseillé par GitHub sur un dépôt public : une pull request venue d'un fork peut exécuter du code sur le PC |
+| Dépôt des clés par le service informatique (Intune, GPO) | Standard sur un parc de PC Windows | Dépend de l'école |
+| Secrets de compose en fichier (`file:`) | Clés absentes de `docker inspect` | Un fichier de clés reste à copier sur chaque PC |
+| Clés dans l'image Docker | Rien à copier | Exclu : toute personne qui a l'image a les clés |
+
+#### Piste privilégiée : SOPS et age
+
+- Le dépôt contient `secrets.enc.env`. SOPS chiffre seulement les valeurs :
+  les noms restent lisibles (`TAVILY_API_KEY=ENC[AES256_GCM,…]`) et une pull
+  request montre quelle clé a changé.
+- Chaque PC a sa propre clé age, tirée au hasard. Le fichier `.sops.yaml` liste
+  les clés publiques des PC autorisés ; SOPS chiffre pour chacune.
+- `scripts/kiosk.ps1` déchiffre le fichier en mémoire (`sops -d`) et passe les
+  clés à compose comme secrets de source `environment` : elles sont montées
+  dans `/run/secrets/`, jamais écrites en clair sur le disque, et absentes de
+  `docker inspect`.
+- `src/server/env.ts` lit `/run/secrets/` quand le dossier existe, sinon
+  `process.env` : `npm run dev` avec `.env.local` reste possible.
+
+Points d'attention, parce que le dépôt est public :
+
+- Le fichier chiffré reste visible pour toujours dans l'historique. Il est
+  chiffré pour des clés age, jamais avec un mot de passe, qui pourrait être
+  deviné hors ligne.
+- Une clé age qui fuit ouvre aussi les anciennes versions du fichier : il faut
+  alors changer les clés d'API elles-mêmes, pas seulement la clé age.
+
 ## 8. Références
 
 ### GitHub
@@ -255,6 +321,11 @@ Dependabot.
 
 ### Pratiques
 
+- [Docker : secrets de compose](https://docs.docker.com/compose/how-tos/use-secrets/)
+  et [source `environment`](https://docs.docker.com/reference/compose-file/secrets/).
+- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html).
+- [SOPS](https://getsops.io/) et [age](https://github.com/FiloSottile/age).
+- [Bitwarden Secrets Manager, offres](https://bitwarden.com/help/secrets-manager-plans/).
 - [OWASP DevSecOps Guideline](https://owasp.org/www-project-devsecops-guideline/) :
   familles de contrôles dans un pipeline.
 - [Conventional Commits](https://www.conventionalcommits.org/fr/v1.0.0/) :

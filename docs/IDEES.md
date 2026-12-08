@@ -144,6 +144,11 @@ lisible par toute personne qui a accès à Docker sur le poste
 | Secrets de Docker compose : chaque clé est un fichier monté dans `/run/secrets/`, lu par `src/server/env.ts` | La clé n'apparaît plus dans `docker inspect` ; mécanisme standard de compose | `env.ts` lit des fichiers en plus de `process.env` ; les fichiers des clés restent sur le poste |
 | Garder les variables d'environnement (situation actuelle) | Rien à changer | `docker inspect` montre les clés à qui a accès à Docker |
 
+Mise à jour du 2026-12-08 : `.env.local` doit aussi être copié à la main sur
+chaque PC. Les options pour livrer les clés sans copie (fichier chiffré avec
+SOPS et age, coffre, pipeline) sont comparées dans
+[DEVSECOPS.md, section 7](DEVSECOPS.md#piste--déploiement-des-clés-aux-pc-du-stand).
+
 ### Points à trancher
 
 - Qui a accès à Docker sur le PC du stand (compte de l'élève, compte
