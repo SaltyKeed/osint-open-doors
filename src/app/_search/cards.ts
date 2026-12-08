@@ -1,5 +1,6 @@
 import type { Confidence } from "@/server/domain/confidence";
 import type { Finding } from "@/server/domain/finding";
+import { comparedAccountAddress } from "@/shared/account-address";
 
 // Type import only: this file runs in the browser (nothing from src/server/ at runtime).
 
@@ -12,12 +13,13 @@ export interface Card {
 /**
  * Identifies a finding on the screen. Two homonyms can share a name and a city, so the findings of a
  * directory card are told apart by the card key (the engine does the same). An account (F2) is told apart
- * by its address only, so that the same account found twice is one line.
+ * by its address only, compared as the engine does, so that the same account found twice is one line.
  */
 export function findingId(finding: Finding): string {
+  const isAccount = finding.field === "F2";
   const id = `${finding.field}
-${finding.value}`;
-  return finding.card && finding.field !== "F2" ? `${finding.card}|${id}` : id;
+${isAccount ? comparedAccountAddress(finding.value) : finding.value}`;
+  return finding.card && !isAccount ? `${finding.card}|${id}` : id;
 }
 
 /** From the surest to the least sure, as in the domain (not imported: that file is server-only). */

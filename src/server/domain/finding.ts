@@ -1,5 +1,6 @@
 import "server-only";
 import { CONFIDENCE_LEVELS, type Confidence } from "./confidence";
+import { comparedAccountAddress } from "@/shared/account-address";
 import type { FieldCode } from "@/shared/fiche-fields";
 import type { Identifier } from "./identifier";
 import { normalizeEmail, normalizeSwissPhone } from "./search-query";
@@ -26,19 +27,11 @@ export interface Finding {
   card?: string;
 }
 
-/** A loop, not /\/+$/: that regex backtracks on a long run of slashes (ReDoS, CodeQL js/polynomial-redos). */
-function withoutTrailingSlashes(value: string): string {
-  let end = value.length;
-  while (end > 0 && value[end - 1] === "/") end--;
-  return value.slice(0, end);
-}
-
 /** The form used to decide whether two values are the same. */
 function comparedValue(field: FieldCode, value: string): string {
   if (field === "B1") return normalizeEmail(value);
   if (field === "B2") return normalizeSwissPhone(value) ?? value.trim();
-  // The same account reaches us written differently by WhatsMyName and Maigret (T15).
-  if (field === "F2") return withoutTrailingSlashes(value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, ""));
+  if (field === "F2") return comparedAccountAddress(value);
   return value.trim().toLowerCase();
 }
 
