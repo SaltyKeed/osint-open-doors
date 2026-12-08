@@ -50,6 +50,19 @@ le site et Maigret. Maigret n'est joignable que par le site, sur le réseau
 interne de Docker ; aucun de ses ports n'est publié. `docker compose down`
 arrête tout. Détail : [ARCHITECTURE.md, section 6](docs/ARCHITECTURE.md#6-exécution).
 
+Sur le PC des portes ouvertes, le script `scripts/kiosk.ps1` lance le
+compose, attend que le site réponde, puis ouvre Edge en mode kiosque et en
+navigation InPrivate (T21) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\kiosk.ps1
+```
+
+Entre deux visiteurs, l'élève du stand ferme Edge avec Alt+F4 : les onglets
+ouverts par le visiteur disparaissent et un nouvel Edge s'ouvre aussitôt, avec
+un profil vide. Ctrl+C dans la fenêtre PowerShell arrête la boucle, puis
+`docker compose down` arrête les conteneurs.
+
 Hors Docker, `npm run build` puis `npm start` marche encore ; Next.js
 avertit alors que la configuration `standalone` est faite pour
 `node .next/standalone/server.js`, utilisé par l'image Docker.
