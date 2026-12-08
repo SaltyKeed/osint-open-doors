@@ -112,7 +112,7 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 | Have I Been Pwned Core 1 | Email | Liste des fuites | Fuites récentes et données de la police absentes des services à fiches | 4.39 USD par mois | Écarté (T14) |
 | LeakRadar Enterprise | Email, pseudo, domaine | Infostealers, combolists, dark web | Seule source mesurable pour les combolists Telegram de 2024 à 2026 | 58.33 EUR par mois | Écarté (T14) |
 | LeakRadar Starter | Comme Enterprise | Infostealers seulement | Couvert par l'offre Enterprise | 25 EUR par mois | Remplacé par Enterprise |
-| Hudson Rock | Email, pseudo | Résumé de l'infection | Date de l'infection, gratuit | Gratuit | Retenu |
+| Hudson Rock | Email, pseudo | Résumé de l'infection | Date de l'infection, gratuit | Gratuit | En place |
 | DeHashed | Email, pseudo, nom, téléphone, adresse, IP, VIN | Fiche, évite les mots de passe en clair | Liste non publiée ; recherche par adresse et VIN, inutile ici | Environ 180 USD par mois | Écarté (prix, non mesurable ; T14) |
 | OathNet | Email, pseudo, IP, identifiants de jeux | Fiches et infostealers | Liste et prix non publiés | Non publié | Écarté (non mesurable) |
 | BreachDirectory | Email, pseudo, téléphone, IP | Mots de passe masqués | Moins de contenu que les services retenus | 20 à 50 EUR par mois | Doublon |
@@ -120,7 +120,8 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 | Revealer Pro | Email, pseudo | Fuites, infostealers (50 par jour), comptes | Son « énumération de comptes » est une technique exclue (`CADRAGE.md`, section 6.4) | 79.99 USD par mois | Doublon |
 | Leak-Lookup public | Comme l'API privée | Noms des fuites seulement | 10 recherches par jour, insuffisant pour 200 visiteurs | Gratuit | Doublon de l'API privée |
 | XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place, seule source de fuites par email |
-| LeakCheck public, IPQS | Email | Liste des fuites | Couvert par HIBP Core et les services à fiches | Gratuit | Doublon |
+| LeakCheck public | Email, pseudo | Nom et date des fuites | Deuxième liste de fuites gratuite à côté de XposedOrNot, et recherche par pseudo | Gratuit, 1 requête par seconde | Nouveau (lot 6, #68, en réserve) |
+| IPQS | Email | Liste des fuites | Couvert par XposedOrNot et LeakCheck public | Gratuit | Doublon |
 | Catalogue XposedOrNot | aucune | Description de 801 fuites | Moins complet que le catalogue HIBP (1052) | Gratuit | Doublon |
 
 ### 1.4 Écartés pour une autre raison
@@ -197,7 +198,7 @@ recherche : titre et extrait de la page publique.
 | Source | Appel | Accès | Statut |
 | --- | --- | --- | --- |
 | Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone, puis les dorks ci-dessous ; 8 recherches au premier tour, 2 au deuxième (T5, T11), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
-| Brave Search API | `GET https://api.search.brave.com/res/v1/web/search?q=…`, en-tête `X-Subscription-Token` | 5 USD par 1000 requêtes, 5 USD offerts par mois, carte bancaire exigée | Non utilisé (T5) |
+| Brave Search API | `GET https://api.search.brave.com/res/v1/web/search?q=…`, en-tête `X-Subscription-Token` | 5 USD par 1000 requêtes, 5 USD offerts par mois, carte bancaire exigée | Écarté (T5, T14) : payant |
 | Google Custom Search | API JSON | Fermée aux nouveaux clients, arrêt le 2027-01-01 (le mois de la démo) | Écarté |
 
 ### Requêtes envoyées
@@ -255,7 +256,7 @@ information.
 | crt.sh | `GET https://crt.sh/?q={domaine}&output=json` | Domaine | Sous-domaines, certificats | F3 | `DOMAINE` | Gratuit | Nouveau |
 | Wayback Machine | `GET https://web.archive.org/cdx/search/cdx?url=…&output=json` | Profil, domaine | Pages archivées, y compris supprimées | I2 | `PROFIL` | Gratuit | Prototype |
 | Common Crawl | `GET https://index.commoncrawl.org/{index}-index?url=…&output=json` | Profil, domaine | Pages absentes de la Wayback Machine | I2 | `PROFIL` | Gratuit | Nouveau |
-| ip-api.com | `GET http://ip-api.com/json/{ip}` (HTTPS réservé à l'offre payante) | IP trouvée dans une fuite | Pays, ville approximative, fournisseur | H4 C1 | aucun | Gratuit pour un usage non commercial, 45 requêtes par minute ; conditions à relire | Retenu |
+| ip-api.com | `GET http://ip-api.com/json/{ip}` (HTTPS réservé à l'offre payante) | IP trouvée dans une fuite | Pays, ville approximative, fournisseur | H4 C1 | aucun | Gratuit pour un usage non commercial, 45 requêtes par minute ; conditions à relire | Écarté (T14) : les adresses IP venaient des fiches de fuites |
 
 ## 8. Téléphone (analyse locale)
 
@@ -287,8 +288,8 @@ XposedOrNot en plus. Depuis T14, les choix payants sont écartés.
 | Infostealers et combolists | Hudson Rock (gratuit) ; LeakRadar Enterprise (D24) écarté (T14) | Hudson Rock est gratuit ; LeakRadar est payant et renvoie des mots de passe. |
 | Présentation des fuites | Catalogue HIBP | Description et logo de chaque fuite trouvée. |
 | Liste des fuites par email, gratuite | XposedOrNot (T1) | Gratuit et déjà en place ; seule source de fuites par email (T14). |
-| Moteur de recherche | Tavily et Brave | Deux index différents : Brave trouve des pages que Tavily rate. |
-| Géolocalisation d'IP | ip-api.com | Donne la ville approximative, gratuit pour un projet scolaire. |
+| Moteur de recherche | Tavily (T5) ; Brave écarté (T14) | Tavily a une offre gratuite sans carte bancaire ; Brave exige une carte bancaire. |
+| Géolocalisation d'IP | Écarté (T14). Choix d'avant : ip-api.com | Les adresses IP venaient des fiches de fuites, écartées. |
 | Intelligence X, Google Custom Search | Écartés | Hors budget ; API fermée le 2027-01-01. Autres sources écartées : section 1.4. |
 
 Aucun service payant n'est souscrit : le budget est de zéro depuis T14

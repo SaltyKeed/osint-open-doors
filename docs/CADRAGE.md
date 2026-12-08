@@ -148,12 +148,13 @@ source et sa confiance.
 | H1 | Fuites : nom, date, types de données exposées |
 | H2 | Contenu de la fiche de la personne dans chaque fuite (écarté, T14) |
 | H3 | Mots de passe exposés (écarté, T14) |
+| H4 | Adresses IP connues et localisation approximative (écarté, T14) |
+| H5 | Ordinateurs infectés par un logiciel espion |
 
 Les champs H2 et H3 viennent du contenu des fuites, que seuls des services
-payants donnent. Depuis T14, l'outil utilise seulement des sources ouvertes
-et gratuites : ces deux champs ne sont plus cherchés.
-| H4 | Adresses IP connues et localisation approximative |
-| H5 | Ordinateurs infectés par un logiciel espion |
+payants donnent. H4 vient des adresses IP trouvées dans ces fiches. Depuis T14,
+l'outil utilise seulement des sources ouvertes et gratuites : ces trois champs
+ne sont plus cherchés.
 
 ### I. Traces sur le web
 
@@ -246,7 +247,7 @@ Statuts :
 | `NOM` | ORCID, OpenAlex | E3 | `ORGA` | Gratuit | Partiel |
 | `NOM` | Annuaire search.ch | A1 B3 C1 | aucun | Clé gratuite, quota | En place (T13) : au plus 3 cartes « à confirmer », sinon le nombre |
 | `DOMAINE` | RDAP, crt.sh, Wayback Machine | F3 I2 | `EMAIL` `NOM` | Gratuit | Partiel |
-| `IP` | ip-api.com | H4 C1 (approximatif) | aucun | Gratuit | Retenu |
+| `IP` | ip-api.com | H4 C1 (approximatif) | aucun | Gratuit | Écarté (T14) : les adresses IP venaient des fiches de fuites |
 | `ORGA` | Moteur de recherche « nom + organisation » | D1 | aucun | Clé gratuite | En place (T6) : une `ORGA` confirmée sert au dork 3 |
 
 Lecture d'un exemple, écrit avant T14 (les fiches de fuites sont depuis

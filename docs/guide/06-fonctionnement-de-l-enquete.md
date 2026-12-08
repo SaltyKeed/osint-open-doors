@@ -79,7 +79,7 @@ et dans les tests (`src/shared/fiche-fields.ts`).
 | E. Vie professionnelle | E1 employeurs, E2 registre du commerce |
 | F. Présence en ligne | F1 pseudos, F2 comptes |
 | G. Activités | G1 sports et clubs, G3 presse |
-| H. Exposition et sécurité | H1 fuites, H3 mots de passe exposés, H5 ordinateur infecté |
+| H. Exposition et sécurité | H1 fuites, H5 ordinateur infecté |
 | I. Traces sur le web | I1 pages qui citent un identifiant |
 | J. Entourage | J1 proches : nom, prénom, âge et adresse seulement |
 
@@ -342,7 +342,7 @@ l'avance dans le code, sans IA (T1). Le plan est classé en trois niveaux :
 
 | Niveau | Constats |
 | --- | --- |
-| Urgent | Mot de passe exposé (H3), ordinateur infecté (H5) |
+| Urgent | Ordinateur infecté (H5) |
 | Important | Fuites (H1), téléphone public (B2), adresse publique (B3) |
 | À revoir | Comptes (F2), pages qui citent la personne (I1), photos de profil (A5) |
 
