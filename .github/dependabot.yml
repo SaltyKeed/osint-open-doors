@@ -52,6 +52,11 @@ updates:
   # Maigret only, updated by hand, because a new version changes its sites (maigret/sites.json is built again).
   - package-ecosystem: "docker"
     directories: ["/", "/maigret"]
+    # Patch updates only (python 3.12.16 -> 3.12.17). A new Node.js or Python version is changed by hand, after a
+    # real search in the compose: the CI does not check that Maigret runs on it (#116, #117).
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     schedule:
       interval: "weekly"
       day: "monday"
