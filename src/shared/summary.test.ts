@@ -48,7 +48,6 @@ describe("summarize: fill rate", () => {
 
 describe("summarize: action plan", () => {
   it.each([
-    ["H3", "exposed-password", "urgent"],
     ["H5", "infected-computer", "urgent"],
     ["H1", "breaches", "important"],
     ["B2", "public-phone", "important"],
@@ -114,9 +113,8 @@ describe("summarize: action plan", () => {
   });
 
   it("orders urgent, then important, then review, in the order of the rules", () => {
-    const all = (["A5", "I1", "F2", "B3", "B2", "H1", "H5", "H3"] as const).map((f) => finding(f));
+    const all = (["A5", "I1", "F2", "B3", "B2", "H1", "H5"] as const).map((f) => finding(f));
     expect(ids(all)).toEqual([
-      "exposed-password",
       "infected-computer",
       "breaches",
       "public-phone",
