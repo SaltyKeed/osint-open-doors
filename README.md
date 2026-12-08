@@ -16,7 +16,7 @@ email), Hudson Rock (ordinateur infecté par un logiciel espion), GitHub
 citent l'email ou le téléphone, avec une clé), search.ch (adresse et ville
 d'un numéro de téléphone, personnes d'un nom, avec une clé), WhatsMyName
 (comptes qui portent un pseudo, sur 569 sites), Maigret (comptes qui portent
-un pseudo, sur 2000 sites, avec nom, photo et ville ; seulement avec Docker)
+un pseudo, sur 1876 sites, avec nom, photo et ville ; seulement avec Docker)
 et la page de profil (nom, photo et liens d'un compte que le visiteur a
 confirmé).
 
