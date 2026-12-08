@@ -1,5 +1,5 @@
 # Maigret service (T15): reachable only by the site, on the internal network of compose.
-FROM python:3.12.16-slim
+FROM python:3.15.2-slim
 
 WORKDIR /app
 COPY requirements.txt .
