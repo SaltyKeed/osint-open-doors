@@ -1622,7 +1622,15 @@ Deux essais avec des pseudos inventés ont retiré en plus les sites qui
 « trouvaient » un compte (faux positifs) et ceux qui répondaient « inconnu »
 les deux fois. Le résultat est dans `maigret/calibration.json`, la liste dans
 `maigret/sites.json`, produite par `maigret/build_sites.py`. Sur la liste
-finale, aucun faux positif pour les deux pseudos inventés. Les sites dont
+finale, aucun faux positif pour les deux pseudos inventés.
+
+Le 2026-12-08, le test avec Docker compose a montré des « comptes » qui ne sont
+pas des pages de profil (#114) : une API qui renvoie du JSON (Hudson Rock,
+Minecraft, Bandlab…) ou une page de recherche du site (forums phpBB
+`search.php?author=`, OP.GG, Stack Overflow). Ces 124 sites sont retirés
+après le classement des 2000 : la place laissée n'est pas prise par un site
+hors de la calibration. Il en reste 1876. Hudson Rock reste interrogé comme
+source à part. Les sites dont
 l'adresse contient une clé (Maigret en écrit quelques-unes, publiques, dans son
 `data.json`, comme celle de Disqus) sont retirés. Restent dans les en-têtes de
 quelques sites des jetons publics écrits par Maigret, les mêmes pour tous ses
@@ -1721,6 +1729,6 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | Effacement | Chargement complet de l'accueil, page rendue par le cache du navigateur rechargée (T19) | Vider l'état de chaque page |
 | Outils de l'enseignant | Sources ouvertes, gratuites et légales seulement ; Maigret, domaine personnel, liens d'image inversée, catalogue HIBP, chacun décidé à son étape (T14 à T18) | Contenu des fuites par des services payants (écarté par l'enseignant) |
 | Rebond des comptes trouvés par pseudo | Aucun identifiant pour l'instant, à revoir avec Maigret (T14) | Adresse renvoyée comme `PROFIL` |
-| Maigret | Conteneur Python dans le compose, joignable seulement par le site, 2000 sites, réseaux sociaux gardés s'ils sont lus sans connexion (T15) | Liste de Maigret dans le vérificateur WhatsMyName |
+| Maigret | Conteneur Python dans le compose, joignable seulement par le site, 1876 sites, réseaux sociaux gardés s'ils sont lus sans connexion (T15) | Liste de Maigret dans le vérificateur WhatsMyName |
 | Écran de la fiche | La piste : une branche par information saisie, avec le geste à faire (T20) | Fiche par catégories |
 | Critère de réussite | 5 testeurs terminent le parcours sans aide et citent une découverte et un geste (T20, remplace le seuil de T11) | 25 % des champs remplis |

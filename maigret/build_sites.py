@@ -12,6 +12,9 @@ import json
 import os
 import re
 import sys
+from urllib.parse import urlsplit
+
+from rules import profile_template
 
 EXCLUDED_TAGS = {"porn", "dating", "gambling"}
 
@@ -58,11 +61,24 @@ def keep_site(name: str, site: dict, checked_social: set[str] = CHECKED_SOCIAL, 
     return not site.get("protection") and not site.get("activation")
 
 
+# An account address that is an API answering JSON, or a search page of the site: shown as an "account" on the
+# trail, it means nothing to a visitor (#114). Checked on the path and the query, not the host ("research.ch").
+NOT_A_PROFILE = re.compile(r"(^|[/_])api([/._]|$)|json|search|[?&]q=", re.IGNORECASE)
+
+
+def is_profile_page(template: str) -> bool:
+    parts = urlsplit(template)
+    return not (parts.hostname or "").startswith("api.") and not NOT_A_PROFILE.search(f"{parts.path}?{parts.query}")
+
+
 def build(data: dict, top: int = TOP_SITES) -> dict:
-    kept = [name for name, site in data["sites"].items() if keep_site(name, site)]
+    sites, engines = data["sites"], data.get("engines", {})
+    kept = [name for name, site in sites.items() if keep_site(name, site)]
     # A site without a rank comes last.
-    best = sorted(kept, key=lambda name: data["sites"][name].get("alexaRank") or float("inf"))[:top]
-    return {**data, "sites": {name: data["sites"][name] for name in sorted(best)}}
+    best = sorted(kept, key=lambda name: sites[name].get("alexaRank") or float("inf"))[:top]
+    # After the ranking: the place left is not taken by a site out of the calibrated top (T15).
+    best = [name for name in best if is_profile_page(profile_template(sites[name], engines))]
+    return {**data, "sites": {name: sites[name] for name in sorted(best)}}
 
 
 if __name__ == "__main__":

@@ -19,5 +19,5 @@ export const SERVICES: Readonly<Record<string, Service>> = {
   "profile-page": { name: "Sites des comptes trouvés", short: "Page de profil", receives: ["adresse du compte"] },
   tavily: { name: "Tavily", short: "Recherche web", receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"] },
   searchch: { name: "search.ch", short: "search.ch", receives: ["téléphone", "nom"] },
-  maigret: { name: "Maigret, 2000 sites", short: "Maigret", receives: ["pseudo", "adresse d'un compte que tu as coché"] },
+  maigret: { name: "Maigret, 1876 sites", short: "Maigret", receives: ["pseudo", "adresse d'un compte que tu as coché"] },
 };
