@@ -1,7 +1,11 @@
 """Builds sites.json, the frozen list of sites Maigret checks (T15).
 
-Run by hand, never at start-up, inside the Maigret image (the input is the data.json installed with the
-pinned version). Changing the Maigret version means running it again and reviewing the diff.
+Run by hand, never at start-up, with the data.json installed in the Maigret image (pinned version). The image
+holds neither this script nor calibration.json: the folder is mounted, from the root of the repository:
+
+    docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.py
+
+Changing the Maigret version means running it again and reviewing the diff.
 """
 
 import json
@@ -34,7 +38,8 @@ FALSE_POSITIVES: set[str] = set(_CALIBRATION["false_positives"]) | set(_CALIBRAT
 
 
 # A key in an address (Maigret writes a few public ones in its data.json, for example for Disqus): the site is
-# left out, so that no key at all is in this repository (gitleaks, T15).
+# left out (gitleaks, T15). The public tokens Maigret writes in the headers of a few sites (the X web app) stay:
+# they are the same for every Maigret user, and without them these sites do not answer.
 KEY_IN_ADDRESS = re.compile(r"[?&](api_?key|access_token|token|key)=", re.IGNORECASE)
 
 

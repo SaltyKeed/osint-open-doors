@@ -9,6 +9,4 @@ node_modules
 .superpowers
 coverage
 docs
-maigret/__pycache__
-maigret/test_*.py
 *.md

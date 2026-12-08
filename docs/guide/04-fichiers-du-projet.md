@@ -133,6 +133,7 @@ src/
 ├── shared/
 │   ├── services.ts
 │   ├── fiche-fields.ts
+│   ├── account-address.ts
 │   ├── masking.ts
 │   ├── trail.ts
 │   └── summary.ts

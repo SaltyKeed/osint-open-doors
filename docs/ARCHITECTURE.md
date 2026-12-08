@@ -124,7 +124,7 @@ sequenceDiagram
     G->>W: vérification sur 2000 sites
     G-->>S: comptes trouvés (liste blanche)
     S-->>M: fiches (liste blanche, zod)
-    M-->>R: événements, dès que chaque source répond
+    M-->>R: événements, dans l'ordre des sources, au fil des réponses
     R-->>N: flux NDJSON, valeurs masquées à l'écran
 ```
 
@@ -172,7 +172,7 @@ src/
 │   │   ├── searchch/             ← annuaire : XML Atom lu par expressions régulières (parse.ts), clé obligatoire (T13)
 │   │   ├── whatsmyname/          ← pseudo sur 569 sites : copie figée de la liste, vérification par site
 │   │   ├── maigret/              ← client du service Maigret du compose : pseudo (/search), compte coché (/profile), domaines de sa liste (T15)
-│   │   ├── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName et de Maigret seulement (T10)
+│   │   ├── profile-page/         ← page d'un compte confirmé : balises og, domaines de WhatsMyName seulement (T10, T15)
 │   │   ├── snusbase/             ← même structure (prévu)
 │   │   └── dehashed/             ← même structure (prévu)
 │   │
@@ -195,6 +195,7 @@ src/
 ├── shared/                       ← code sans clé ni réseau, partagé par le navigateur et le serveur (sans `server-only`, T12)
 │   ├── services.ts               ← services qui reçoivent les données, un par source (T20)
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
+│   ├── account-address.ts        ← comparedAccountAddress : un même compte écrit de deux façons, comparé pareil par le moteur et l'écran (T15)
 │   ├── masking.ts                ← maskValue : masquage des valeurs, fait dans le navigateur (T20)
 │   ├── trail.ts                  ← buildTrail : la piste, groupée par identifiant puis par source (T20)
 │   └── summary.ts                ← summarize : taux de remplissage, plan d'action, gestes de « Maintenant » (T12, T20)
@@ -474,6 +475,13 @@ maigret/
 ├── build_sites.py   ← produit sites.json (lancé à la main)
 ├── calibration.json ← résultat des essais avec des pseudos inventés
 └── sites.json       ← liste figée des 2000 sites, lue par Maigret et par le site
+```
+
+Pour reconstruire la liste après un changement de version de Maigret, le
+dossier est monté dans le conteneur (le script n'est pas dans l'image) :
+
+```text
+docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.py
 ```
 
 | Réglage | Site | Maigret |
