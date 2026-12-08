@@ -54,16 +54,6 @@ interface Rule {
 // The order of this list is the order of the plan inside each urgency level.
 const RULES: readonly Rule[] = [
   {
-    id: "exposed-password",
-    urgency: "urgent",
-    field: "H3",
-    build: () => ({
-      title: "Change tes mots de passe exposés",
-      detail:
-        "Un de tes mots de passe est connu après une fuite. Change-le tout de suite, et change-le partout où tu l'as réutilisé.",
-    }),
-  },
-  {
     id: "infected-computer",
     urgency: "urgent",
     field: "H5",
