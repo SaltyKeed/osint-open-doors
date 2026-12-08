@@ -6,7 +6,6 @@ import type { Source, SourceField, SourceInspection, SourceRecord } from "@/serv
 import { identifiersOfBio } from "../bio";
 import { displayName, readOgTags, readTextPrefix, type OgTags } from "../og-tags";
 import { isPublicIp } from "../public-ip";
-import { isMaigretHost } from "../maigret";
 import { isWmnHost } from "../whatsmyname";
 import { USER_AGENT } from "../whatsmyname/check";
 
@@ -20,7 +19,8 @@ const MAX_BODY_BYTES = 512 * 1024;
 
 /**
  * An address (given by the browser, or by a Location header) is opened only if it is a plain http(s) address
- * on a host of the WhatsMyName or Maigret list, which is not an IP address and resolves only to public addresses. Without
+ * on a host of the WhatsMyName list, which is not an IP address and resolves only to public addresses. An
+ * account of the Maigret list is read by the maigret source only, never twice (T15). Without
  * these checks the server could be made to open a machine of the school network (SSRF, T10).
  *
  * shortcut: the host is resolved here and again by fetch, so a DNS rebinding between the two is still possible.
@@ -30,7 +30,7 @@ async function openableAddress(value: string): Promise<string | null> {
   try {
     const url = new URL(value);
     const plain = (url.protocol === "https:" || url.protocol === "http:") && url.port === "" && url.username === "" && url.password === "";
-    if (!plain || isIP(url.hostname.replace(/^\[|\]$/g, "")) !== 0 || !(isWmnHost(url.hostname) || isMaigretHost(url.hostname))) return null;
+    if (!plain || isIP(url.hostname.replace(/^\[|\]$/g, "")) !== 0 || !isWmnHost(url.hostname)) return null;
     const resolved = await lookup(url.hostname, { all: true });
     return resolved.length > 0 && resolved.every((r) => isPublicIp(r.address)) ? url.href : null;
   } catch {

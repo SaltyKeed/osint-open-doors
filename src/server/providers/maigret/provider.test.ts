@@ -42,6 +42,9 @@ describe("maigret source", () => {
     const text = JSON.stringify(await source.investigate(pseudo, signal()));
     expect(text).not.toContain("follower");
     expect(text).not.toContain("lea@exemple.ch");
+    // Nor in what /dev inspects: the bio is dropped by the schema.
+    stubFetch(200, search);
+    expect(JSON.stringify((await source.inspect(pseudo, signal())).parsed)).not.toContain("lea@exemple.ch");
   });
 
   it("reads a ticked account: name, photo, city, and what its bio cites as mentioned", async () => {
@@ -65,6 +68,11 @@ describe("maigret source", () => {
     expect(await source.investigate(account, signal())).toEqual([]);
   });
 
+  it("finds nothing, without failing, when /search answers 404", async () => {
+    stubFetch(404);
+    expect(await source.investigate(pseudo, signal())).toEqual([]);
+  });
+
   it("does not call the service for an account outside its list", async () => {
     const fetchMock = stubFetch(200, profile);
     expect(await source.investigate({ type: "PROFIL", value: "https://exemple.invalid/lea" }, signal())).toEqual([]);
@@ -84,6 +92,8 @@ describe("maigret source", () => {
 
   it("knows the hosts of its list", () => {
     expect(isMaigretHost("github.com")).toBe(true);
+    // A forum run by an engine (XenForo): no "url" of its own, its host comes from urlMain.
+    expect(isMaigretHost("0-3.ru")).toBe(true);
     expect(isMaigretHost("exemple.invalid")).toBe(false);
     expect(source.sitesChecked).toBe(MAIGRET_SITE_COUNT);
     expect(MAIGRET_SITE_COUNT).toBe(2000);

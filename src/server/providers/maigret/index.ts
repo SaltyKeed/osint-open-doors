@@ -6,7 +6,7 @@ import { identifiersOfBio } from "../bio";
 import sitesData from "../../../../maigret/sites.json";
 import { profileSchema, searchSchema, type MaigretProfile } from "./schema";
 
-const SITES = Object.values((sitesData as { sites: Record<string, { url?: string }> }).sites);
+const SITES = Object.values((sitesData as { sites: Record<string, { url?: string; urlMain?: string }> }).sites);
 export const MAIGRET_SITE_COUNT = SITES.length;
 
 // Stands for the pseudo in an address template, as in maigret/rules.py.
@@ -16,7 +16,8 @@ const SUFFIXES = new Set<string>();
 for (const site of SITES) {
   let host = "";
   try {
-    host = new URL((site.url ?? "").replace("{username}", SLOT)).hostname.toLowerCase();
+    // Every engine template starts with {urlMain}: a forum run by an engine has the host of its urlMain.
+    host = new URL((site.url ?? site.urlMain ?? "").replace("{username}", SLOT)).hostname.toLowerCase();
   } catch {
     continue;
   }
@@ -57,6 +58,7 @@ function detailFields(found: MaigretProfile): SourceField[] {
 
 async function search(input: Identifier, baseUrl: string, signal: AbortSignal): Promise<SourceInspection> {
   const raw = await fetchJson("maigret", `${baseUrl}/search`, signal, {}, { pseudo: input.value });
+  if (raw === null) return EMPTY;
   const parsed = searchSchema.safeParse(raw);
   // A fixed message: zod would quote the answer, which holds the accounts of the visitor.
   if (!parsed.success) throw new Error("maigret: invalid response");
@@ -65,7 +67,6 @@ async function search(input: Identifier, baseUrl: string, signal: AbortSignal): 
     const name = details.find((f) => f.field === "A1")?.value;
     const photo = details.find((f) => f.field === "A5")?.value;
     const profile = { ...(name && { name }), ...(photo && { photo }) };
-    // The bio of an account found by pseudo is not kept: it may be a stranger's (as WhatsMyName, T7, T10).
     return {
       about: "subject",
       fields: [{ field: "F2", value: account.url, ...(Object.keys(profile).length > 0 && { profile }) }, ...details],

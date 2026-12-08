@@ -30,7 +30,8 @@ PAGE_TIMEOUT_SECONDS = 10
 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
     DB = MaigretDatabase().load_from_path(SITES_PATH)
 with open(SITES_PATH, encoding="utf-8") as file:
-    SITES = json.load(file)["sites"]
+    _DATA = json.load(file)
+SITES, ENGINES = _DATA["sites"], _DATA["engines"]
 HOSTS, SUFFIXES = site_hosts(SITES)
 LOGGER = logging.getLogger("maigret-service")
 
@@ -82,7 +83,7 @@ async def profile(request: web.Request) -> web.Response:
     if url is None:
         return web.Response(status=400)
     # An address of a listed host that fits no template (another form of the address): nothing to read.
-    match = match_site(url, SITES)
+    match = match_site(url, SITES, ENGINES)
     if match is None:
         return web.Response(status=404)
     name, pseudo = match
