@@ -14,7 +14,8 @@ public et légal et donne un plan d'action (T1).
 - Un seul visiteur utilise le poste à la fois. Il confirme avec une case à
   cocher que les données saisies sont les siennes.
 - L'application est exécutée localement avec Docker. Le navigateur est lancé en
-  mode kiosque et en navigation privée (`--kiosk --incognito http://localhost:3000`).
+  mode kiosque et en navigation privée : Edge, lancé par `scripts/kiosk.ps1`
+  (T21).
 
 ## 2. Invariants (non négociables)
 
@@ -517,8 +518,11 @@ docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.p
 - Si aucun site ne répond vraiment (réseau bloqué, #67), le service renvoie
   `502` et la piste dit « indisponible ». Un pseudo refusé par la règle d'un
   site, sans requête, ne compte pas comme une réponse.
-- Le navigateur du poste est lancé avec
-  `--kiosk --incognito http://127.0.0.1:3000` (#33).
+- Le navigateur du poste est lancé par `scripts/kiosk.ps1` (T21) :
+  `docker compose up -d --build`, attente du site, puis Edge avec `--kiosk
+  http://127.0.0.1:3000 --edge-kiosk-type=fullscreen --inprivate` et un
+  dossier de profil neuf, supprimé à la fermeture. Le script relance Edge dès
+  qu'il est fermé (Alt+F4 entre deux visiteurs).
 
 ## 7. Cadre légal
 

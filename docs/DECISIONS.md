@@ -1565,9 +1565,8 @@ et la répétition générale vont du 2027-01-06 au 2027-01-14.
 
 ### Onglets ouverts
 
-Un lien ouvert dans un nouvel onglet n'est pas fermé par l'effacement. L'élève
-présent au stand ferme ces onglets entre deux visiteurs, à la main. À revoir
-avec le mode kiosque (#33).
+Un lien ouvert dans un nouvel onglet n'est pas fermé par l'effacement. Réglé
+par T21 : entre deux visiteurs, l'élève du stand ferme le navigateur.
 
 ## T15. Maigret dans un conteneur
 
@@ -1736,3 +1735,32 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | Maigret | Conteneur Python dans le compose, joignable seulement par le site, 1876 sites, réseaux sociaux gardés s'ils sont lus sans connexion (T15) | Liste de Maigret dans le vérificateur WhatsMyName |
 | Écran de la fiche | La piste : une branche par information saisie, avec le geste à faire (T20) | Fiche par catégories |
 | Critère de réussite | 5 testeurs terminent le parcours sans aide et citent une découverte et un geste (T20, remplace le seuil de T11) | 25 % des champs remplis |
+
+## T21. Mode kiosque avec Edge et onglets ouverts
+
+Date : 2026-12-08
+
+Le PC de l'école a Edge. Les liens vers les comptes trouvés s'ouvrent dans un
+nouvel onglet (`target="_blank"`) : le visiteur vérifie un compte « à
+confirmer » sans perdre sa fiche, qui n'existe qu'en mémoire. En mode
+kiosque, la barre d'onglets n'est pas visible, et « Effacer et terminer » ne
+ferme pas les onglets ouverts (T20, « Onglets ouverts »).
+
+| Option | Avantage | Limite |
+| --- | --- | --- |
+| Fermer le navigateur entre deux visiteurs, un script le relance (retenu) | Tous les onglets et toutes les traces de navigation disparaissent ; rien à changer dans le code | L'élève du stand doit penser à Alt+F4 |
+| Liens non cliquables | Le visiteur ne quitte jamais le site | Il ne peut plus ouvrir un compte « à confirmer » pour le vérifier |
+| Liens dans le même onglet | Pas d'onglet caché | Le visiteur perd sa fiche s'il ne sait pas revenir en arrière |
+
+`scripts/kiosk.ps1` lance `docker compose up -d --build`, attend que
+`http://127.0.0.1:3000` réponde, puis ouvre Edge en boucle avec `--kiosk`,
+`--edge-kiosk-type=fullscreen` et `--inprivate`. Chaque session a son propre
+dossier de profil, supprimé à la fermeture : Edge démarre un processus à lui
+(le script attend bien sa fermeture), et rien du visiteur précédent
+(historique, cache, cookies) ne reste sur le disque (#36). Si Edge se ferme
+moins de 3 secondes après son lancement, le script s'arrête au lieu de
+boucler.
+
+À vérifier sur le PC de l'école : qu'un lien `target="_blank"` s'ouvre bien
+en mode kiosque `fullscreen`. Sinon, le type `public-browsing` d'Edge
+(onglets visibles, bouton de fin de session) est l'option suivante.
