@@ -147,7 +147,7 @@ lisible par toute personne qui a accès à Docker sur le poste
 Mise à jour du 2026-12-08 : `.env.local` doit aussi être copié à la main sur
 chaque PC. Les options pour livrer les clés sans copie (fichier chiffré avec
 SOPS et age, coffre, pipeline) sont comparées dans
-[DEVSECOPS.md, section 7](DEVSECOPS.md#piste--livraison-des-clés-aux-pc-du-stand).
+[DEVSECOPS.md, section 7](DEVSECOPS.md#piste--déploiement-des-clés-aux-pc-du-stand).
 
 ### Points à trancher
 

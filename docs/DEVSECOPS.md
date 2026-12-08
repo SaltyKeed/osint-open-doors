@@ -226,7 +226,7 @@ Dependabot.
 | Trivy, hadolint | Conteneur | Failles de l'image Docker, erreurs du `Dockerfile`. | Avec Docker ([IDEES.md, I2](IDEES.md#i2-améliorations-de-la-ci)) |
 | OWASP ZAP | DAST | Teste l'application qui tourne : en-têtes HTTP, réponses. | Avec l'interface (I2) |
 
-### Piste : livraison des clés aux PC du stand
+### Piste : Déploiement des clés aux PC du stand
 
 Pas encore décidé ni prévu avant les portes ouvertes. Cette piste est gardée
 pour le rapport du projet, comme amélioration possible du déploiement
