@@ -59,6 +59,9 @@ le site et vide la mémoire. Un labo n'a rien à faire pour cela.
 6. Mettre à jour la documentation concernée, puis ouvrir une pull request vers
    `main`.
 
+Le labo `mot-de-passe` sert d'exemple complet : écran dans `password-lab.tsx`,
+logique dans `strength.ts` et `pwned.ts`, chacun avec son test.
+
 Le test `labos.test.ts` échoue si une entrée n'a pas de page, si une page n'est
 pas dans la liste, si deux labos ont la même adresse ou si une adresse contient
 un caractère interdit.

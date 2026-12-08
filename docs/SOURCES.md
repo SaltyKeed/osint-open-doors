@@ -294,3 +294,13 @@ XposedOrNot en plus. Depuis T14, les choix payants sont écartés.
 
 Aucun service payant n'est souscrit : le budget est de zéro depuis T14
 (`BUDGET.md`).
+
+## 11. Labos
+
+Ces services sont appelés par un labo seulement, jamais par l'enquête. Ils ne
+reçoivent aucune donnée de la fiche et ne sont pas dans `src/shared/services.ts`
+(T22) : le labo annonce lui-même ce qui part.
+
+| Service | Appel | Entrée | Renvoie | Labo | Accès | Statut |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pwned Passwords | `GET https://api.pwnedpasswords.com/range/{5 caractères}`, en-tête `Add-Padding: true`, depuis le navigateur | Les 5 premiers caractères de l'empreinte SHA-1 d'un mot de passe inventé | Les suffixes d'empreinte qui commencent ainsi et leur nombre d'apparitions dans des fuites ; la comparaison se fait dans le navigateur | `mot-de-passe` | Gratuit, sans clé | En place |

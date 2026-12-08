@@ -449,6 +449,7 @@ correspondante.
 | UI | Tailwind CSS, shadcn/ui | [D3](DECISIONS.md#d3-ui-et-style) |
 | Animations | Framer Motion | [D4](DECISIONS.md#d4-animations) |
 | Validation | zod | [D5](DECISIONS.md#d5-validation-des-données) |
+| Solidité des mots de passe (labo) | zxcvbn-ts, dictionnaires français et anglais | [T22](DECISIONS.md#t22-labo-des-mots-de-passe--moteur-de-solidité) |
 | Tests | Vitest | [D6](DECISIONS.md#d6-tests) |
 | Runtime | Node.js 24 LTS | [D16](DECISIONS.md#d16-version-de-nodejs) |
 | Exécution | Docker compose, en local | [D7](DECISIONS.md#d7-exécution-et-déploiement) |
