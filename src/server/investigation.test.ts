@@ -654,17 +654,29 @@ describe("dorks", () => {
 });
 
 describe("investigate: events as each source answers", () => {
-  it("sends the events of a fast source before a slow one answers", async () => {
+  it("sends the events of a fast source before a slower one listed after it answers", async () => {
     let answerSlow: (records: SourceRecord[]) => void = () => undefined;
-    const slow = fake("slow", ["EMAIL"], () => new Promise<SourceRecord[]>((resolve) => (answerSlow = resolve)));
     const fast = fake("fast", ["EMAIL"], () => []);
-    const events = investigate([email], [slow, fast], { signal: new AbortController().signal });
+    const slow = fake("slow", ["EMAIL"], () => new Promise<SourceRecord[]>((resolve) => (answerSlow = resolve)));
+    const events = investigate([email], [fast, slow], { signal: new AbortController().signal });
     const first = await events.next();
     expect(first.value).toEqual({ type: "source-done", source: "fast", identifier: email, records: 0 });
     answerSlow([]);
     const rest: InvestigationEvent[] = [];
     for await (const event of events) rest.push(event);
     expect(rest.map((e) => e.type)).toEqual(["source-done", "done"]);
+  });
+
+  it("handles the answers in the order of the sources, whatever the order they arrive in", async () => {
+    // The trail depends on what was handled before (confirmed values, card cap): the same search gives the same trail.
+    const slow = fake("slow", ["EMAIL"], async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return [record({ fields: [{ field: "H1", value: "SlowShop" }] })];
+    });
+    const fast = fake("fast", ["EMAIL"], () => [record({ fields: [{ field: "H1", value: "FastShop" }] })]);
+    const events = await run([email], [slow, fast]);
+    expect(events.filter((e) => e.type === "source-done").map((e) => e.source)).toEqual(["slow", "fast"]);
+    expect(ofType(events, "finding").map((e) => e.finding.value)).toEqual(["SlowShop", "FastShop"]);
   });
 
   it("starts the next identifier only when every source of the current one answered", async () => {
@@ -674,7 +686,7 @@ describe("investigate: events as each source answers", () => {
       record({ fields: [{ field: "B2", value: "079 123 45 67" }], identifiers: [tel] }),
     ]);
     const onTel = fake("on-tel", ["TEL"], () => []);
-    const events = investigate([email], [slow, fast, onTel], { signal: new AbortController().signal });
+    const events = investigate([email], [fast, slow, onTel], { signal: new AbortController().signal });
     await events.next();
     expect(onTel.investigate).not.toHaveBeenCalled();
     answerSlow([]);

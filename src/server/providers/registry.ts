@@ -14,7 +14,8 @@ import { xposedOrNot } from "./xposedornot";
 const env = loadEnv();
 
 // A source that needs an API key is added here only when its key is set: without a key it is skipped (T3).
-// GitHub works without its token, with a smaller quota.
+// GitHub works without its token, with a smaller quota. The answers are handled in this order (investigation.ts):
+// the slowest source, Maigret, stays last so that it holds back no other.
 export const SOURCES: readonly Source[] = [
   xposedOrNot,
   gravatar,
