@@ -1602,7 +1602,11 @@ liste Maigret n'est lu que par cette source : `profile-page` garde les seuls
 domaines de WhatsMyName, pour qu'un compte coché ne soit pas lu deux fois.
 Si aucun site n'a
 répondu, la réponse est une erreur : la piste dit « indisponible ». Au bout de
-38 secondes, le service renvoie les comptes déjà trouvés.
+38 secondes, le service renvoie les comptes déjà trouvés. `/profile` répond
+« rien à lire » (404) aussi pour un compte trouvé dont la page ne donne ni
+nom, ni photo, ni lieu, ni bio : c'est le cas des forums uCoz et XenForo et de
+Mastodon, qui ne donnent que des dates et des compteurs (#115, essai du
+2026-12-08).
 
 ### Liste de sites
 

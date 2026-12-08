@@ -108,6 +108,8 @@ async def profile(request: web.Request) -> web.Response:
     if status.status != MaigretCheckStatus.CLAIMED:
         return web.Response(status=404)
     found = to_profile(getattr(status, "ids_data", None) or {})
+    # Found but nothing of the whitelist on the page (uCoz, XenForo, Mastodon give dates and counters only, #115):
+    # nothing to read, as for an account not found.
     return web.json_response(found) if found else web.Response(status=404)
 
 
