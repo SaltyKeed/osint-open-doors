@@ -17,8 +17,11 @@ describe("checkStrength", () => {
   });
 
   it("rates the mix tested at the stand like Bitwarden: days, not a second", () => {
-    // Same engine and scenario as the Bitwarden tester (offline slow hashing, 10 000 guesses per second): 12 days.
-    expect(checkStrength("$l0WN!igg@").display).toBe("12 jours");
+    // Same engine and scenario as the Bitwarden tester (offline slow hashing, 10 000 guesses per second): 12 days
+    // with zxcvbn-ts 4.3.0. A range, so that an update of the dictionaries does not break the test.
+    const { seconds } = checkStrength("$l0WN!igg@");
+    expect(seconds).toBeGreaterThan(86_400);
+    expect(seconds).toBeLessThan(ONE_YEAR_SECONDS);
   });
 
   it("sees English words in disguise", () => {

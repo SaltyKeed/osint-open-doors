@@ -53,7 +53,7 @@ nombre de fois où elle a été vue dans des fuites, ou « jamais vue ».
 | Vérification des fuites | Sur clic, jamais pendant la frappe : le visiteur voit quand quelque chose part, un appel par clic | Proposé, validé |
 | Temps affiché | Un seul scénario, celui du testeur de Bitwarden : base volée d'un site moderne, 10 000 essais par seconde (`offlineSlowHashingXPerSecond`) | Enzo, 2026-12-08, après l'essai de `$l0WN!igg@` (T22) |
 | Champ | Masqué, avec un bouton œil, `autoComplete="off"` | Proposé, validé |
-| Calcul de l'empreinte | `crypto.subtle` dans le navigateur : la borne ouvre le site sur `localhost` (contexte sécurisé) | Proposé, validé |
+| Calcul de l'empreinte | `crypto.subtle` dans le navigateur : la borne ouvre le site sur `127.0.0.1` (contexte sécurisé, kiosque de T21) | Proposé, validé |
 
 ## Approches comparées
 

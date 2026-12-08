@@ -37,7 +37,8 @@ projet.
 rebond et les niveaux de confiance. Le lire avant tout travail sur le moteur
 d'enquête, une source ou l'affichage. `docs/SOURCES.md` est le catalogue des
 sources : une source absente du catalogue n'est pas appelée par l'outil. Une
-source a aussi son entrée dans `src/shared/services.ts` (consentement).
+source de l'enquête a aussi son entrée dans `src/shared/services.ts`
+(consentement) ; un service appelé par un labo n'y est pas (T22).
 
 Depuis `docs/DECISIONS.md`, T14, l'outil utilise seulement des sources
 ouvertes, gratuites et légales : aucun service payant n'est souscrit ni

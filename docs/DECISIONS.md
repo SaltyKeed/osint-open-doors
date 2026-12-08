@@ -1818,8 +1818,8 @@ correction, avec le scénario de Bitwarden : `$l0WN!igg@` donne 12 jours.
 Le labo vérifie le mot de passe dans Pwned Passwords, sur un clic du visiteur.
 Seuls les 5 premiers caractères de l'empreinte SHA-1 partent, avec l'en-tête
 `Add-Padding: true`. L'empreinte est calculée par le navigateur
-(`crypto.subtle`), qui n'accepte de le faire qu'en `https` ou sur `localhost` :
-la borne ouvre donc le site sur `localhost`.
+(`crypto.subtle`), qui n'accepte de le faire qu'en `https` ou sur `localhost`
+et `127.0.0.1` : le kiosque ouvre le site sur `http://127.0.0.1:3000` (T21).
 
 Le service n'est pas ajouté à `src/shared/services.ts`. Cette liste est celle
 des services de la fiche, affichée avant son consentement, et un test l'aligne
