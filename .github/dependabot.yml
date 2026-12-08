@@ -47,3 +47,18 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Base images of the site and of the Maigret service (T15). No "pip" entry: maigret/requirements.txt holds
+  # Maigret only, updated by hand, because a new version changes its sites (maigret/sites.json is built again).
+  - package-ecosystem: "docker"
+    directories: ["/", "/maigret"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Europe/Zurich"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore"
+      include: "scope"

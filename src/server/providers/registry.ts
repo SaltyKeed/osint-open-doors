@@ -4,6 +4,7 @@ import { loadEnv } from "@/server/env";
 import { github } from "./github";
 import { gravatar } from "./gravatar";
 import { hudsonRock } from "./hudsonrock";
+import { maigret } from "./maigret";
 import { profilePage } from "./profile-page";
 import { searchCh } from "./searchch";
 import { tavily } from "./tavily";
@@ -13,7 +14,8 @@ import { xposedOrNot } from "./xposedornot";
 const env = loadEnv();
 
 // A source that needs an API key is added here only when its key is set: without a key it is skipped (T3).
-// GitHub works without its token, with a smaller quota.
+// GitHub works without its token, with a smaller quota. The answers are handled in this order (investigation.ts):
+// the slowest source, Maigret, stays last so that it holds back no other.
 export const SOURCES: readonly Source[] = [
   xposedOrNot,
   gravatar,
@@ -23,4 +25,5 @@ export const SOURCES: readonly Source[] = [
   profilePage,
   ...(env.TAVILY_API_KEY ? [tavily(env.TAVILY_API_KEY)] : []),
   ...(env.SEARCH_CH_API_KEY ? [searchCh(env.SEARCH_CH_API_KEY)] : []),
+  ...(env.MAIGRET_URL ? [maigret(env.MAIGRET_URL)] : []),
 ];

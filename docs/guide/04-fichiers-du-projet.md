@@ -10,6 +10,7 @@ ne sont pas versionnés. L'organisation du code est décrite dans
 | --- | --- | --- |
 | `.env.example` | Liste des variables d'environnement attendues, sans secret ; modèle pour `.env` | Oui |
 | `.claude/` | Réglages de Claude Code pour le projet et sous-agents | Oui |
+| `.dockerignore` | Fichiers jamais copiés dans une image Docker (`.env*`, `node_modules`, `.git`) | Oui |
 | `.git/` | Historique Git du dépôt, géré par Git | Non |
 | `.gitattributes` | Fins de ligne : tous les fichiers texte sont enregistrés en LF | Oui |
 | `.github/workflows/` | Workflows de la CI (GitHub Actions) | Oui |
@@ -17,9 +18,12 @@ ne sont pas versionnés. L'organisation du code est décrite dans
 | `.next/` | Résultat de `npm run dev` et `npm run build`, recréé à chaque fois | Non |
 | `AGENTS.md` | Règles écrites par Next.js pour les assistants de code | Oui |
 | `CLAUDE.md` | Règles du projet pour Claude Code | Oui |
+| `Dockerfile` | Image Docker du site | Oui |
+| `compose.yaml` | Lance le site et Maigret avec Docker compose ; seul le port du site est publié | Oui |
 | `README.md` | Présentation du projet et démarrage rapide | Oui |
 | `docs/` | Documentation du projet | Oui |
 | `eslint.config.mjs` | Configuration d'ESLint | Oui |
+| `maigret/` | Service Maigret en Python : serveur, règles, liste figée des sites, image Docker (T15) | Oui |
 | `next-env.d.ts` | Types de Next.js, généré automatiquement | Non |
 | `next.config.ts` | Configuration de Next.js | Oui |
 | `node_modules/` | Dépendances installées par `npm ci` | Non |
@@ -96,6 +100,7 @@ src/
 │       ├── http.ts
 │       ├── og-tags.ts
 │       ├── public-ip.ts
+│       ├── bio.ts
 │       ├── xposedornot/
 │       │   ├── index.ts
 │       │   ├── client.ts
@@ -115,6 +120,9 @@ src/
 │       │   ├── client.ts
 │       │   ├── parse.ts
 │       │   └── mapper.ts
+│       ├── maigret/
+│       │   ├── index.ts
+│       │   └── schema.ts
 │       ├── profile-page/
 │       │   └── index.ts
 │       └── whatsmyname/
@@ -125,6 +133,7 @@ src/
 ├── shared/
 │   ├── services.ts
 │   ├── fiche-fields.ts
+│   ├── account-address.ts
 │   ├── masking.ts
 │   ├── trail.ts
 │   └── summary.ts
@@ -188,8 +197,15 @@ src/
   de sites de WhatsMyName (projet archivé, licence CC BY-SA 4.0). `check.ts`
   vérifie un site et lit les balises `og:` de la page d'un compte trouvé ; `index.ts` les vérifie tous, 30 à la fois et liste leurs domaines (`WMN_HOSTS`).
 - `server/providers/profile-page/index.ts` lit la page d'un compte confirmé. Il
-  n'ouvre que les domaines de WhatsMyName qui se résolvent vers des adresses
-  publiques, et ne suit que trois redirections, chacune revérifiée.
+  n'ouvre que les domaines de WhatsMyName et de Maigret qui se résolvent vers
+  des adresses publiques, et ne suit que trois redirections, chacune
+  revérifiée.
+- `server/providers/maigret/index.ts` appelle le service Maigret du compose :
+  `/search` pour un pseudo, `/profile` pour un compte coché. Il lit
+  `maigret/sites.json` pour connaître les domaines de la liste
+  (`isMaigretHost`). Sans `MAIGRET_URL`, la source est sautée.
+- `server/providers/bio.ts` trouve les emails et les adresses cités dans une
+  bio (`identifiersOfBio`).
 - `server/providers/public-ip.ts` dit si une adresse IP est publique (`isPublicIp`).
 - `server/providers/og-tags.ts` lit les balises `og:title`, `og:image` et
   `og:description` d'une page HTML, extrait le nom affiché d'un titre et lit

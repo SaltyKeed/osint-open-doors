@@ -1,5 +1,6 @@
 import "server-only";
 import { CONFIDENCE_LEVELS, type Confidence } from "./confidence";
+import { comparedAccountAddress } from "@/shared/account-address";
 import type { FieldCode } from "@/shared/fiche-fields";
 import type { Identifier } from "./identifier";
 import { normalizeEmail, normalizeSwissPhone } from "./search-query";
@@ -30,6 +31,7 @@ export interface Finding {
 function comparedValue(field: FieldCode, value: string): string {
   if (field === "B1") return normalizeEmail(value);
   if (field === "B2") return normalizeSwissPhone(value) ?? value.trim();
+  if (field === "F2") return comparedAccountAddress(value);
   return value.trim().toLowerCase();
 }
 

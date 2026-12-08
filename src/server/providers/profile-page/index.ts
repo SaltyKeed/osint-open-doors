@@ -1,8 +1,9 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { identifierKey, normalizeIdentifier, type Identifier } from "@/server/domain/identifier";
+import type { Identifier } from "@/server/domain/identifier";
 import type { Source, SourceField, SourceInspection, SourceRecord } from "@/server/domain/source";
+import { identifiersOfBio } from "../bio";
 import { displayName, readOgTags, readTextPrefix, type OgTags } from "../og-tags";
 import { isPublicIp } from "../public-ip";
 import { isWmnHost } from "../whatsmyname";
@@ -18,7 +19,8 @@ const MAX_BODY_BYTES = 512 * 1024;
 
 /**
  * An address (given by the browser, or by a Location header) is opened only if it is a plain http(s) address
- * on a host of the WhatsMyName list, which is not an IP address and resolves only to public addresses. Without
+ * on a host of the WhatsMyName list, which is not an IP address and resolves only to public addresses. An
+ * account of the Maigret list is read by the maigret source only, never twice (T15). Without
  * these checks the server could be made to open a machine of the school network (SSRF, T10).
  *
  * shortcut: the host is resolved here and again by fetch, so a DNS rebinding between the two is still possible.
@@ -34,22 +36,6 @@ async function openableAddress(value: string): Promise<string | null> {
   } catch {
     return null;
   }
-}
-
-/** Addresses and emails of a bio, without the punctuation that ends a sentence. */
-function identifiersOfBio(bio: string, ownAddresses: readonly Identifier[]): Identifier[] {
-  const own = new Set(ownAddresses.map(identifierKey));
-  const found: Identifier[] = [];
-  for (const [address] of bio.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
-    const value = address.replace(/[.,;:)]+$/, "");
-    const identifier = normalizeIdentifier("PROFIL", value);
-    if (identifier && !own.has(identifierKey(identifier))) found.push({ type: "PROFIL", value });
-  }
-  for (const [email] of bio.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
-    const value = email.replace(/[.,;:)]+$/, "");
-    if (normalizeIdentifier("EMAIL", value)) found.push({ type: "EMAIL", value });
-  }
-  return found;
 }
 
 function toRecords(og: OgTags, own: readonly Identifier[]): SourceRecord[] {

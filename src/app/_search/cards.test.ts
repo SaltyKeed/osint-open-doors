@@ -33,6 +33,11 @@ describe("findingId for an account", () => {
   it("ignores the card key: an account found twice is one line", () => {
     expect(findingId(account[0]!)).toBe(findingId({ ...account[0]!, card: undefined, confidence: "probable" }));
   });
+
+  it("is the same for one account written in two ways, as the engine compares them (T15)", () => {
+    const one = { ...account[0]!, value: "https://www.Site.ch/Lea/" };
+    expect(findingId(one)).toBe(findingId({ ...one, value: "http://site.ch/lea" }));
+  });
 });
 
 describe("mergeFinding", () => {

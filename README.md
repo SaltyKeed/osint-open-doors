@@ -15,8 +15,10 @@ email), Hudson Rock (ordinateur infecté par un logiciel espion), GitHub
 (compte et projets liés à un email ou un pseudo), Tavily (pages web qui
 citent l'email ou le téléphone, avec une clé), search.ch (adresse et ville
 d'un numéro de téléphone, personnes d'un nom, avec une clé), WhatsMyName
-(comptes qui portent un pseudo, sur 569 sites) et la page de profil (nom,
-photo et liens d'un compte que le visiteur a confirmé).
+(comptes qui portent un pseudo, sur 569 sites), Maigret (comptes qui portent
+un pseudo, sur 2000 sites, avec nom, photo et ville ; seulement avec Docker)
+et la page de profil (nom, photo et liens d'un compte que le visiteur a
+confirmé).
 
 ## Démarrage rapide
 
@@ -32,7 +34,25 @@ Ouvrir ensuite `http://localhost:3000` dans le navigateur.
 
 Les clés d'API sont optionnelles. Pour en ajouter, copier `.env.example` en
 `.env.local` (jamais versionné) et le compléter ; le fichier explique chaque
-clé.
+clé. Avec `npm run dev`, Maigret est sauté.
+
+## Lancement avec Docker (portes ouvertes)
+
+Prérequis : Docker Desktop. Le fichier `.env.local` est optionnel : sans lui,
+les sources qui demandent une clé sont sautées.
+
+```powershell
+docker compose up --build
+```
+
+Ouvrir ensuite `http://127.0.0.1:3000`. Le compose lance deux conteneurs :
+le site et Maigret. Maigret n'est joignable que par le site, sur le réseau
+interne de Docker ; aucun de ses ports n'est publié. `docker compose down`
+arrête tout. Détail : [ARCHITECTURE.md, section 6](docs/ARCHITECTURE.md#6-exécution).
+
+Hors Docker, `npm run build` puis `npm start` marche encore ; Next.js
+avertit alors que la configuration `standalone` est faite pour
+`node .next/standalone/server.js`, utilisé par l'image Docker.
 
 ## Documentation
 

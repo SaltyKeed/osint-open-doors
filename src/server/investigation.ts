@@ -103,31 +103,48 @@ export async function* investigate(
         (calls.get(s.id) ?? 0) < (s.maxCallsPerInvestigation ?? Infinity),
     );
     for (const s of active) calls.set(s.id, (calls.get(s.id) ?? 0) + 1);
-    const settled = await Promise.allSettled(
-      active.map((s) =>
-        s.investigate(item.identifier, AbortSignal.any([signal, AbortSignal.timeout(s.callTimeoutMs ?? callTimeoutMs)])),
-      ),
+    // The answers are handled in the order of the sources, each one as soon as every source listed before it
+    // answered: the trail then does not depend on network timing (confirmed values, card cap, T15). The slowest
+    // source (Maigret) is last in the registry, so it holds back no other. The next identifier of the queue starts
+    // only when every source of this one answered.
+    const pending = new Map(
+      active.map((s, i) => [
+        i,
+        Promise.resolve()
+          .then(() => s.investigate(item.identifier, AbortSignal.any([signal, AbortSignal.timeout(s.callTimeoutMs ?? callTimeoutMs)])))
+          .then(
+            (value): { i: number; outcome: PromiseSettledResult<SourceRecord[]> } => ({ i, outcome: { status: "fulfilled", value } }),
+            (reason: unknown): { i: number; outcome: PromiseSettledResult<SourceRecord[]> } => ({ i, outcome: { status: "rejected", reason } }),
+          ),
+      ]),
     );
-    // The visitor left during the calls: nothing more to send.
-    if (signal.aborted) return;
-
-    for (const [i, outcome] of settled.entries()) {
-      const source = active[i]!;
-      if (outcome.status === "rejected") {
-        const reason = outcome.reason instanceof SourceQuotaError ? "quota" : "error";
-        if (reason === "quota") quotaReached.add(source.id);
-        // Source id and reason only: an error message could contain the visitor's input.
-        console.error(`[investigation] source failed: ${source.id} (${reason})`);
-        yield { type: "source-failed", source: source.id, identifier: item.identifier, reason };
-        continue;
+    const outcomes: PromiseSettledResult<SourceRecord[]>[] = [];
+    let next = 0;
+    while (pending.size > 0) {
+      const { i, outcome: arrived } = await Promise.race(pending.values());
+      pending.delete(i);
+      // The visitor left during the calls: nothing more to send.
+      if (signal.aborted) return;
+      outcomes[i] = arrived;
+      for (; outcomes[next]; next++) {
+        const source = active[next]!;
+        const outcome = outcomes[next]!;
+        if (outcome.status === "rejected") {
+          const reason = outcome.reason instanceof SourceQuotaError ? "quota" : "error";
+          if (reason === "quota") quotaReached.add(source.id);
+          // Source id and reason only: an error message could contain the visitor's input.
+          console.error(`[investigation] source failed: ${source.id} (${reason})`);
+          yield { type: "source-failed", source: source.id, identifier: item.identifier, reason };
+          continue;
+        }
+        const records = outcome.value;
+        const commonPseudo = item.identifier.type === "PSEUDO" && isCommonPseudo(records.length, source.sitesChecked);
+        if (commonPseudo) commonPseudos.add(identifierKey(item.identifier));
+        for (const record of records) {
+          yield* handleRecord(record, source, item, commonPseudo);
+        }
+        yield { type: "source-done", source: source.id, identifier: item.identifier, records: records.length };
       }
-      const records = outcome.value;
-      const commonPseudo = item.identifier.type === "PSEUDO" && isCommonPseudo(records.length, source.sitesChecked);
-      if (commonPseudo) commonPseudos.add(identifierKey(item.identifier));
-      for (const record of records) {
-        yield* handleRecord(record, source, item, commonPseudo);
-      }
-      yield { type: "source-done", source: source.id, identifier: item.identifier, records: records.length };
     }
   }
   if (signal.aborted) return;

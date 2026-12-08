@@ -124,3 +124,29 @@ interface.
   Trivy peut par exemple bloquer uniquement les vulnérabilités critiques et
   élevées.
 - Le déclenchement de ZAP : à chaque pull request ou une fois par semaine.
+
+## I3. Clés passées au conteneur sans variable d'environnement
+
+Date : 2026-12-04
+
+### Constat
+
+Les clés d'API ne sont pas dans les images : `compose.yaml` les passe au
+conteneur du site au démarrage, comme variables d'environnement lues dans
+`.env.local` (`ARCHITECTURE.md`, section 6). Une variable d'environnement est
+lisible par toute personne qui a accès à Docker sur le poste
+(`docker inspect`, `docker compose config`).
+
+### Pistes
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| Secrets de Docker compose : chaque clé est un fichier monté dans `/run/secrets/`, lu par `src/server/env.ts` | La clé n'apparaît plus dans `docker inspect` ; mécanisme standard de compose | `env.ts` lit des fichiers en plus de `process.env` ; les fichiers des clés restent sur le poste |
+| Garder les variables d'environnement (situation actuelle) | Rien à changer | `docker inspect` montre les clés à qui a accès à Docker |
+
+### Points à trancher
+
+- Qui a accès à Docker sur le PC du stand (compte de l'élève, compte
+  administrateur).
+- Si les clés gratuites actuelles (Tavily, search.ch) justifient le
+  changement, ou seulement une clé payante future.
