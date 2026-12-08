@@ -93,7 +93,7 @@ flowchart LR
     end
     site -->|"POST /search, POST /profile"| maigret
     site -->|"réseau egress"| apis(("API et sites des sources"))
-    maigret -->|"réseau egress"| sites(("2000 sites vérifiés"))
+    maigret -->|"réseau egress"| sites(("1876 sites vérifiés"))
 ```
 
 Maigret n'est joignable que par le site, sur le réseau `backend`, à l'adresse
@@ -121,7 +121,7 @@ sequenceDiagram
     M->>S: un identifiant à la fois
     S->>W: requêtes HTTP (clés côté serveur)
     S->>G: pseudo (POST /search) ou compte coché (POST /profile)
-    G->>W: vérification sur 2000 sites
+    G->>W: vérification sur 1876 sites
     G-->>S: comptes trouvés (liste blanche)
     S-->>M: fiches (liste blanche, zod)
     M-->>R: événements, dans l'ordre des sources, au fil des réponses
@@ -474,7 +474,7 @@ maigret/
 ├── rules.py         ← règles pures : pseudo, adresses acceptées, liste blanche
 ├── build_sites.py   ← produit sites.json (lancé à la main)
 ├── calibration.json ← résultat des essais avec des pseudos inventés
-└── sites.json       ← liste figée des 2000 sites, lue par Maigret et par le site
+└── sites.json       ← liste figée des 1876 sites, lue par Maigret et par le site
 ```
 
 Pour reconstruire la liste après un changement de version de Maigret, le
@@ -513,7 +513,7 @@ docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.p
 - Le service Maigret refuse toute adresse hors de sa liste. `/profile`
   n'ouvre jamais l'adresse reçue : il en tire le site et le pseudo, puis
   Maigret vérifie ce seul site avec sa propre adresse (SSRF, T10). Seuls les
-  sites dont la liste donne un modèle d'adresse (environ la moitié des 2000)
+  sites dont la liste donne un modèle d'adresse (environ la moitié des 1876)
   peuvent être lus ainsi ; pour les autres, le compte coché garde seulement
   la page de profil.
 - Si aucun site ne répond vraiment (réseau bloqué, #67), le service renvoie

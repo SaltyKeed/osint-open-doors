@@ -1,6 +1,6 @@
 import unittest
 
-from build_sites import build, keep_site
+from build_sites import build, is_profile_page, keep_site
 
 # All sites below are invented test data.
 
@@ -39,6 +39,25 @@ class KeepSiteTest(unittest.TestCase):
         self.assertFalse(keep_site("Exemple", PLAIN, false_positives={"Exemple"}))
 
 
+class ProfilePageTest(unittest.TestCase):
+    def test_keeps_a_profile_address(self):
+        for template in ("https://exemple.ch/u/{username}", "https://{username}.blogs.ch", "https://forum.research.ch/u/{username}"):
+            self.assertTrue(is_profile_page(template), template)
+
+    def test_drops_an_api_or_a_search_address(self):
+        # Shown as an "account" on the visitor's trail, they mean nothing to a visitor (#114).
+        for template in (
+            "https://api.exemple.ch/users/{username}",
+            "https://www.exemple.ch/api/v1.3/users/{username}",
+            "https://www.exemple.ch/interact_api/load?name={username}",
+            "https://exemple.ch/i/sys/user_json?un={username}",
+            "https://exemple.ch/forum/search.php?author={username}",
+            "https://exemple.ch/lol/summoners/search?q={username}&region=euw",
+            "https://exemple.ch/scholar?hl=en&q={username}",
+        ):
+            self.assertFalse(is_profile_page(template), template)
+
+
 class BuildTest(unittest.TestCase):
     def test_keeps_the_other_keys_and_sorts_the_sites(self):
         data = {"engines": {"e": {}}, "tags": ["forum"], "sites": {"B": PLAIN, "A": PLAIN, "C": {**PLAIN, "disabled": True}}}
@@ -51,6 +70,18 @@ class BuildTest(unittest.TestCase):
         ranked = {"Rare": {**PLAIN, "alexaRank": 9000}, "Top": {**PLAIN, "alexaRank": 3}, "NoRank": PLAIN, "Mid": {**PLAIN, "alexaRank": 50}}
         built = build({"sites": ranked}, top=2)
         self.assertEqual(list(built["sites"]), ["Mid", "Top"])
+
+    def test_drops_the_sites_whose_address_is_not_a_profile_after_ranking(self):
+        # After the ranking: no site out of the calibrated top takes the place left (T15).
+        ranked = {
+            "Api": {"url": "https://api.exemple.ch/u/{username}", "alexaRank": 1},
+            "Forum": {"engine": "phpBB/Search", "urlMain": "https://forum.exemple.ch", "alexaRank": 2},
+            "Top": {**PLAIN, "alexaRank": 3},
+            "Next": {**PLAIN, "alexaRank": 4},
+        }
+        engines = {"phpBB/Search": {"site": {"url": "{urlMain}{urlSubpath}/search.php?author={username}"}}}
+        built = build({"sites": ranked, "engines": engines}, top=3)
+        self.assertEqual(list(built["sites"]), ["Top"])
 
 
 if __name__ == "__main__":

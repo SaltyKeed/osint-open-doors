@@ -96,7 +96,7 @@ describe("maigret source", () => {
     expect(isMaigretHost("0-3.ru")).toBe(true);
     expect(isMaigretHost("exemple.invalid")).toBe(false);
     expect(source.sitesChecked).toBe(MAIGRET_SITE_COUNT);
-    expect(MAIGRET_SITE_COUNT).toBe(2000);
+    expect(MAIGRET_SITE_COUNT).toBe(1876);
   });
 });
 

@@ -222,7 +222,7 @@ Statuts :
 | `TEL` | Annuaire search.ch | A1 B3 C1 (J1 si le titulaire n'est pas le visiteur) | aucun | Clé gratuite, quota | En place (T13) |
 | `TEL` | Analyse locale du numéro | pays, type de ligne, opérateur d'origine | aucun | Local | Prototype |
 | `TEL` | Moteur de recherche (plusieurs formats) : Tavily | I1 | aucun | Clé gratuite | En place (T5) |
-| `PSEUDO` | Base de sites (WhatsMyName figé dans le dépôt, 569 sites ; Maigret dans son conteneur, 2000 sites) | A1 A5 C1 F2 | aucun | Gratuit | En place (WhatsMyName T7, T9, T10 ; Maigret T15) |
+| `PSEUDO` | Base de sites (WhatsMyName figé dans le dépôt, 569 sites ; Maigret dans son conteneur, 1876 sites) | A1 A5 C1 F2 | aucun | Gratuit | En place (WhatsMyName T7, T9, T10 ; Maigret T15) |
 | `PSEUDO` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 B1 B2 B3 H1 H2 H3 | `EMAIL` `TEL` | Payant | Retenu |
 | `NOM` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | A2 B1 B2 B3 H1 H2 | `EMAIL` `TEL` (seulement si la fiche est « confirmé ») | Payant | Retenu |
 | `IP` | Fiches de fuites : Leak-Lookup, Snusbase, HackCheck | H2 | `EMAIL` | Payant | Retenu |
