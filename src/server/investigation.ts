@@ -7,7 +7,7 @@ import { isRarePseudo } from "@/server/domain/pseudo";
 import { SourceQuotaError, type DorkContext, type DorkResult, type Source, type SourceRecord } from "@/server/domain/source";
 
 /** Most web searches of one source in an investigation (spec of the dorks), for the timeout of the dork step. */
-const MAX_DORK_SEARCHES = 8;
+const MAX_DORK_SEARCHES = 10;
 
 /** What the engine tells the screen while it works (T4). */
 export type InvestigationEvent =

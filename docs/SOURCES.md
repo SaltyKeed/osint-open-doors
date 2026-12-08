@@ -197,7 +197,7 @@ recherche : titre et extrait de la page publique.
 
 | Source | Appel | Accès | Statut |
 | --- | --- | --- | --- |
-| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone, puis les dorks ci-dessous ; 8 recherches au premier tour, 2 au deuxième (T5, T11), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
+| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone, puis les dorks ci-dessous ; 10 recherches au premier tour, 2 au deuxième (T5, T11), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
 | Brave Search API | `GET https://api.search.brave.com/res/v1/web/search?q=…`, en-tête `X-Subscription-Token` | 5 USD par 1000 requêtes, 5 USD offerts par mois, carte bancaire exigée | Écarté (T5, T14) : payant |
 | Google Custom Search | API JSON | Fermée aux nouveaux clients, arrêt le 2027-01-01 (le mois de la démo) | Écarté |
 
