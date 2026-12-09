@@ -76,7 +76,10 @@ sont dans le dossier de la source.
 ## À mettre à jour en même temps
 
 - Une nouvelle source : son entrée dans `src/shared/services.ts`, qui dit au
-  visiteur ce qu'elle reçoit. Un test échoue si elle manque.
+  visiteur ce qu'elle reçoit (`receives`), les champs qu'elle reçoit (`takes`)
+  et son siège pour le globe de l'accueil (`place`, avec sa source dans
+  `SOURCES.md`, section 12). Un test échoue si elle manque ou si `takes`
+  oublie un type d'identifiant qu'elle accepte.
 - Le test du mapper (`mapper.test.ts`), en premier. Il compare le résultat
   avec `toStrictEqual` : il échoue tant que le mapper ne produit pas
   exactement le nouvel objet, ni plus ni moins.

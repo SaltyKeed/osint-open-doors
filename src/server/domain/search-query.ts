@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Identifier } from "./identifier";
 import type { SearchQuery } from "./types";
+import { normalizeSwissPhone } from "@/shared/phone";
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -17,14 +18,8 @@ export function normalizePseudo(value: string): string | null {
   return PSEUDO.test(pseudo) ? pseudo : null;
 }
 
-/** Returns the number as +41XXXXXXXXX, or null if it is not a Swiss number. */
-export function normalizeSwissPhone(value: string): string | null {
-  const compact = value
-    .replace(/[\s.\-()]/g, "")
-    .replace(/^0041/, "+41")
-    .replace(/^0(\d{9})$/, "+41$1");
-  return /^\+41\d{9}$/.test(compact) ? compact : null;
-}
+// The rule lives in src/shared: the welcome screen masks the number with it, in the browser.
+export { normalizeSwissPhone };
 
 /** The visitor's input as identifiers, already normalized by the request schema. */
 export function queryIdentifiers(query: SearchQuery): Identifier[] {

@@ -5,14 +5,14 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  FILTER_FIELDS,
-  START_FIELDS,
+  isTouched,
   type FieldId,
   type FieldValues,
   type Readiness,
   type Touched,
 } from "@/lib/validation";
 import { cn } from "@/lib/utils";
+import { ServicesInfo } from "./ServicesInfo";
 import { SmartField } from "./SmartField";
 
 type Props = {
@@ -38,14 +38,13 @@ export function IntakeForm({ values, touched, consent, readiness, launching, onC
     onSubmit();
   }
 
-  const field = (id: FieldId, filled: boolean) => (
+  const field = (id: FieldId) => (
     <SmartField
       key={id}
       id={id}
-      value={values[id]}
-      touched={!!touched[id]}
+      values={values}
+      touched={isTouched(id, touched)}
       locked={launching}
-      filled={filled}
       onChange={onChange}
       onBlur={onBlur}
     />
@@ -72,18 +71,17 @@ export function IntakeForm({ values, touched, consent, readiness, launching, onC
         <legend className="text-[17px] font-semibold">Points de départ</legend>
         <p className="mt-0.5 text-[16px] text-muted">L’enquête part de ces infos.</p>
         {/* row-gap 12: a message on two lines no longer touches the next label (known gap 2 of the handoff). */}
-        <div className="mt-3.5 grid grid-cols-2 gap-x-[18px] gap-y-3">{START_FIELDS.map((id) => field(id, true))}</div>
+        <div className="mt-3.5 grid grid-cols-2 gap-x-[18px] gap-y-3">
+          {field("email")}
+          {field("tel")}
+          {/* The pseudo alone on its row: the first and last name, which go together, share the next one. */}
+          <div className="col-span-2 grid grid-cols-2 gap-x-[18px]">{field("pseudo")}</div>
+          {field("prenom")}
+          {field("nom")}
+        </div>
       </fieldset>
 
-      <fieldset className="mt-3.5 min-w-0 border-t border-line-soft pt-[18px]">
-        <legend className="float-left flex w-full items-baseline gap-2.5 text-[17px] font-semibold">
-          Pour éviter les homonymes <span className="text-[16px] font-normal text-muted">facultatif</span>
-        </legend>
-        <p className="clear-both pt-0.5 text-[16px] text-muted">Sert seulement à trier les résultats.</p>
-        <div className="mt-3.5 grid grid-cols-2 gap-x-[18px] gap-y-3">{FILTER_FIELDS.map((id) => field(id, false))}</div>
-      </fieldset>
-
-      <div className="mt-3.5 flex items-start gap-3.5">
+      <div className="mt-6 flex items-start gap-3.5 border-t border-line-soft pt-5">
         <Checkbox
           id="intake-consent"
           checked={consent}
@@ -92,9 +90,11 @@ export function IntakeForm({ values, touched, consent, readiness, launching, onC
           aria-required="true"
           className="mt-px"
         />
-        <label htmlFor="intake-consent" className="cursor-pointer text-[17px] leading-[1.45] text-[#d3d8e0]">
-          Je certifie que ces informations sont les miennes et j’accepte qu’on les recherche.
+        <label htmlFor="intake-consent" className="cursor-pointer text-[17px] leading-[1.45] text-text-soft">
+          Je certifie que ces informations sont les miennes et j’accepte qu’elles soient envoyées aux services de
+          recherche.
         </label>
+        <ServicesInfo disabled={launching} />
       </div>
 
       <div className="mt-auto flex items-center gap-5">

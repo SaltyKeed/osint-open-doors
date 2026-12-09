@@ -36,6 +36,7 @@
   /* Texte */
   --color-text: #f3f5f8;
   --color-text-2: #b4bac5;      /* accroche */
+  --color-text-soft: #d3d8e0;   /* consentement, légende du globe */
   --color-label: #c3c9d2;       /* libellés de champ */
   --color-muted: #858c99;       /* aides, textes secondaires */
   --color-placeholder: #5f6672;

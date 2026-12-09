@@ -4,21 +4,21 @@ import type { SearchInput } from "@/app/_search/rounds";
 import type { Finding } from "@/server/domain/finding";
 import type { FieldCode } from "@/shared/fiche-fields";
 import { maskValue } from "@/shared/masking";
+import { normalizeSwissPhone } from "@/shared/phone";
 import type { FieldId, FieldValues } from "./validation";
 
 /**
  * The screen's values as the body of /api/search, and as the draft of the /osint page (same values there).
- * The engine needs the first and last name together: a name of one word is left out. Locality and birth
- * date only sort namesakes on the screen; the engine does not take them, they are not sent.
+ * The engine needs the first and last name together: one without the other is left out (the form already
+ * refuses it, this is a second guard).
  */
 export function toSearch(values: FieldValues): { input: SearchInput; draft: Draft } {
   const email = values.email.trim();
   const phone = values.tel.trim();
   const pseudo = values.pseudo.trim();
-  const [first = "", ...rest] = values.nom.trim().split(/\s+/);
-  const hasName = first !== "" && rest.length > 0;
-  const firstName = hasName ? first : "";
-  const lastName = hasName ? rest.join(" ") : "";
+  const hasName = values.prenom.trim() !== "" && values.nom.trim() !== "";
+  const firstName = hasName ? values.prenom.trim() : "";
+  const lastName = hasName ? values.nom.trim() : "";
 
   const input: SearchInput = { consent: true };
   if (email) input.email = email;
@@ -54,19 +54,12 @@ export function sheetCounts(findings: readonly Finding[]): Record<SheetBlock, nu
 }
 
 // The field whose mask fits each lead, the same as for the identifiers of the trail on /osint.
-const LEAD_MASK: Partial<Record<FieldId, FieldCode>> = { email: "B1", tel: "B2", pseudo: "F1", nom: "A1" };
-
-/** 079 123 45 67, +41 79..., 0041 79... -> +41791234567, the form the phone mask reads. Other numbers: null. */
-function swissPhone(value: string): string | null {
-  const digits = value.replace(/[\s.()\-]/g, "");
-  const national = /^(?:\+41|0041|0)(\d{9})$/.exec(digits);
-  return national ? `+41${national[1]}` : null;
-}
+const LEAD_MASK: Record<FieldId, FieldCode> = { email: "B1", tel: "B2", pseudo: "F1", prenom: "A1", nom: "A1" };
 
 /** A lead of the life sheet as it is shown: masked, like every value on screen (CLAUDE.md, invariants). */
 export function maskLead(id: FieldId, value: string): string {
-  const field = LEAD_MASK[id] ?? "J1";
+  const field = LEAD_MASK[id];
   const trimmed = value.trim();
-  if (id === "tel") return maskValue(field, swissPhone(trimmed) ?? "");
+  if (id === "tel") return maskValue(field, normalizeSwissPhone(trimmed) ?? "");
   return maskValue(field, trimmed);
 }

@@ -1833,8 +1833,9 @@ Date : 2026-12-09
 Un handoff de design décrit l'écran d'accueil de la partie OSINT, fait pour
 l'écran du stand (1920 x 1080). Il contient des maquettes, des jetons de style
 (couleurs, rayons, ombres) et le code du globe. Il reste hors du dépôt : le
-code suit ses valeurs, et ses fichiers `src/lib/` sont copiés sans changer leur
-logique.
+code suit ses valeurs, et ses fichiers `src/lib/` sont copiés. Les champs de
+`validation.ts` et les arcs du globe ont ensuite été changés à la revue (voir
+plus bas).
 
 L'accueil (`/`) a trois étapes dans le même panneau : la saisie, l'enquête en
 direct, puis la fiche de vie. Le bouton lance la vraie recherche, celle de
@@ -1863,6 +1864,16 @@ pages de lecture, en largeur limitée, qui s'adaptent à l'écran.
 | three.js, comme le prototype `sandbox-v1` | Vraie 3D, lumières. | Une dépendance lourde ; à refaire pour suivre les maquettes. |
 | Image fixe | Le plus léger. | Les arcs qui suivent la saisie disparaissent. |
 
+Les arcs du handoff allaient vers des villes choisies pour le décor (Dublin,
+Moscou, Lagos…). Ils vont maintenant vers le siège des services qui reçoivent
+les informations, noté dans `src/shared/services.ts` avec sa source dans
+`SOURCES.md`, section 12 (revue de la PR #128). Pendant la saisie, un arc
+apparaît pour chaque service qui recevra un champ valide. Pendant l'enquête, il
+devient plein quand sa source répond (`source-done`) et rouge quand elle échoue
+(`source-failed`). La liste sous le globe donne les vrais noms des services et
+leur ville. Un service sans lieu sûr (XposedOrNot) ou réparti sur des centaines
+de sites (WhatsMyName, Maigret) n'a pas d'arc mais reste dans la liste.
+
 ### Composants
 
 | Option | Avantages | Inconvénients |
@@ -1886,6 +1897,15 @@ stockage du navigateur, les cookies ou la console. Les valeurs reprises dans la
 fiche sont masquées comme sur la piste. Le minuteur d'inactivité (T20) sait
 qu'il y a des données à effacer dès qu'un champ est rempli.
 
-Un prénom seul n'est pas envoyé : le moteur cherche le prénom et le nom
-ensemble. La localité et la date de naissance ne sont pas envoyées non plus :
-le moteur ne les prend pas encore.
+L'écran demande seulement ce que le moteur utilise : email, téléphone, pseudo,
+prénom et nom. La localité et la date de naissance du handoff sont retirées :
+elles n'étaient pas envoyées, et demander une donnée pour rien va contre le
+principe de collecter le minimum que l'outil enseigne. Le prénom et le nom sont
+deux champs, comme sur `/osint`, avec la même règle : les deux ensemble ou
+aucun. Un champ unique coupé au premier espace donnait « De » comme prénom à
+« De Oliveira Jorge Tiago ».
+
+À côté du consentement, un bouton « i » (« Qui reçoit tes infos ? ») ouvre la
+liste des services, lue dans `SERVICES`, la même que sur `/osint`. Le visiteur
+sait où part son email avant de cocher la case. La carte s'ouvre au clavier et
+se ferme avec Échap (Popover de Radix).

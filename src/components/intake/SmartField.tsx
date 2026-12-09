@@ -2,17 +2,17 @@
 
 import { Check, CircleAlert } from "lucide-react";
 import type { ChangeEvent } from "react";
-import { checkField, chipLabel, FIELD_META, fieldView, type FieldId } from "@/lib/validation";
+import { checkField, chipLabel, FIELD_META, fieldView, type FieldId, type FieldValues } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 type Props = {
   id: FieldId;
-  value: string;
+  /** All the values: the first and last name are checked together. */
+  values: FieldValues;
+  /** Left by the visitor (isTouched): the error shows only then. */
   touched: boolean;
   /** Read-only during the launch. */
   locked: boolean;
-  /** Start fields have a dark background, homonym filters a transparent one. */
-  filled: boolean;
   onChange(id: FieldId, value: string): void;
   onBlur(id: FieldId): void;
 };
@@ -28,10 +28,11 @@ const COMPACT_AFTER = 15;
  * One field: label, input, type tag (EMAIL, TEL...) and the message under it. The state (empty, pending,
  * valid, error) comes from fieldView() in validation.ts: an error shows only once the field was left.
  */
-export function SmartField({ id, value, touched, locked, filled, onChange, onBlur }: Props) {
+export function SmartField({ id, values, touched, locked, onChange, onBlur }: Props) {
   const meta = FIELD_META[id];
-  const check = checkField(id, value);
-  const view = fieldView(id, value, touched);
+  const value = values[id];
+  const check = checkField(id, values);
+  const view = fieldView(id, values, touched);
   const inputId = `intake-${id}`;
   const messageId = `${inputId}-msg`;
   const compact = value.trim().length > COMPACT_AFTER;
@@ -70,7 +71,7 @@ export function SmartField({ id, value, touched, locked, filled, onChange, onBlu
             "peer h-[54px] w-full rounded-field border pl-4 font-mono text-[17px] text-text outline-none",
             "text-ellipsis transition-[border-color,box-shadow] duration-150 placeholder:text-placeholder",
             compact ? "pr-12" : "pr-32",
-            filled ? "bg-input" : "bg-transparent",
+            "bg-input",
             isError
               ? "border-danger focus:shadow-[var(--ring-error)]"
               : "border-line-input focus:border-accent focus:shadow-[var(--ring-focus)]",
@@ -89,7 +90,7 @@ export function SmartField({ id, value, touched, locked, filled, onChange, onBlu
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center">
             <span
               // key: the tag pops again when its text changes (NOM -> IDENTITÉ, EMAIL -> À VÉRIFIER).
-              key={`${view}-${compact}-${chipLabel(id, value)}`}
+              key={`${view}-${compact}-${chipLabel(id)}`}
               className={cn(
                 "flex h-[30px] animate-pop items-center gap-1.5 rounded-full text-[13px] font-semibold tracking-[0.06em] whitespace-nowrap",
                 compact ? "w-[30px] justify-center" : "px-2.5",
@@ -100,7 +101,7 @@ export function SmartField({ id, value, touched, locked, filled, onChange, onBlu
             >
               {view === "valid" && <Check className="size-3.5" strokeWidth={3} />}
               {isError && compact && <CircleAlert className="size-4" strokeWidth={2.4} />}
-              {!compact && (isError ? "À VÉRIFIER" : chipLabel(id, value))}
+              {!compact && (isError ? "À VÉRIFIER" : chipLabel(id))}
             </span>
           </span>
         )}

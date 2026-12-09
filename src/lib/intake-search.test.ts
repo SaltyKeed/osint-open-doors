@@ -18,23 +18,19 @@ describe("toSearch", () => {
     expect(input).toEqual({ consent: true, email: "lea@exemple.ch", phone: "079 123 45 67", pseudo: "lea_mrt" });
   });
 
-  it("splits the name: first word as first name, the rest as last name", () => {
-    const { input } = toSearch({ ...EMPTY_VALUES, nom: "  Léa  De la Tour " });
-    expect(input).toEqual({ consent: true, firstName: "Léa", lastName: "De la Tour" });
+  it("keeps the first and last name as typed, even a last name of several words", () => {
+    const { input, draft } = toSearch({ ...EMPTY_VALUES, prenom: " Tiago ", nom: " De Oliveira Jorge " });
+    expect(input).toEqual({ consent: true, firstName: "Tiago", lastName: "De Oliveira Jorge" });
+    expect(draft).toMatchObject({ firstName: "Tiago", lastName: "De Oliveira Jorge" });
   });
 
-  it("leaves out a name of one word: the engine needs first and last name together", () => {
-    const { input } = toSearch({ ...EMPTY_VALUES, pseudo: "lea_mrt", nom: "Léa" });
-    expect(input).toEqual({ consent: true, pseudo: "lea_mrt" });
-  });
-
-  it("never sends the locality nor the birth date: the engine does not use them", () => {
-    const { input } = toSearch({ ...EMPTY_VALUES, pseudo: "lea_mrt", lieu: "Neuchâtel", date: "14.03.2009" });
+  it("leaves out a first name without last name: the engine needs them together", () => {
+    const { input } = toSearch({ ...EMPTY_VALUES, pseudo: "lea_mrt", prenom: "Léa" });
     expect(input).toEqual({ consent: true, pseudo: "lea_mrt" });
   });
 
   it("gives the same values as a draft, so the /osint page shows them", () => {
-    const { draft } = toSearch({ ...EMPTY_VALUES, email: "lea@exemple.ch", tel: "079 123 45 67", pseudo: "", nom: "Léa Martin" });
+    const { draft } = toSearch({ ...EMPTY_VALUES, email: "lea@exemple.ch", tel: "079 123 45 67", pseudo: "", prenom: "Léa", nom: "Martin" });
     expect(draft).toEqual({
       email: "lea@exemple.ch",
       phone: "079 123 45 67",
@@ -71,6 +67,7 @@ describe("maskLead", () => {
     expect(maskLead("email", "lea.martin@gmx.ch")).toBe("l•••@gmx.ch");
     expect(maskLead("pseudo", "lea_mrt")).toBe("•••");
     expect(maskLead("nom", "Léa Martin")).toBe("L. M.");
+    expect(maskLead("prenom", "Léa")).toBe("L.");
   });
 
   it("reads a Swiss phone number however it was typed", () => {

@@ -13,7 +13,7 @@ export function LegendPill({ count }: { count: number }) {
       >
         {count}
       </span>
-      <span className="text-[17px] text-[#d3d8e0]">{legendText(count)}</span>
+      <span className="text-[17px] text-text-soft">{legendText(count)}</span>
     </div>
   );
 }

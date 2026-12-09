@@ -304,3 +304,20 @@ reçoivent aucune donnée de la fiche et ne sont pas dans `src/shared/services.t
 | Service | Appel | Entrée | Renvoie | Labo | Accès | Statut |
 | --- | --- | --- | --- | --- | --- | --- |
 | Pwned Passwords | `GET https://api.pwnedpasswords.com/range/{5 caractères}`, en-tête `Add-Padding: true`, depuis le navigateur | Les 5 premiers caractères de l'empreinte SHA-1 d'un mot de passe inventé | Les suffixes d'empreinte qui commencent ainsi et leur nombre d'apparitions dans des fuites ; la comparaison se fait dans le navigateur | `mot-de-passe` | Gratuit, sans clé | En place |
+
+## 12. Siège des services
+
+Sur le globe de l'accueil, un arc part de Neuchâtel vers le siège de chaque
+service qui reçoit une information du visiteur (T23). Le lieu est noté dans
+`src/shared/services.ts` (`place`). Un service sans lieu sûr n'a pas d'arc : il
+reste dans la liste sous le globe et dans le consentement.
+
+| Service | Lieu de l'arc | Source |
+| --- | --- | --- |
+| Gravatar | San Francisco, siège d'Automattic, qui l'exploite | [Automattic, Wikipedia](https://en.wikipedia.org/wiki/Automattic) |
+| GitHub | San Francisco | [GitHub, Wikipedia](https://en.wikipedia.org/wiki/GitHub) |
+| Hudson Rock | Tel Aviv | [Hudson Rock, Wikipedia](https://en.wikipedia.org/wiki/Hudson_Rock) |
+| Tavily | New York | [Insight Partners, levée de fonds de Tavily](https://www.insightpartners.com/ideas/tavily-raises-25-million-to-power-the-internet-of-agents/) |
+| search.ch | Zurich, Swisscom Directories AG | [À propos de search.ch](https://search.ch/about.fr.html) |
+| XposedOrNot | Pas d'arc : aucune source sûre trouvée. Une copie de sa page LinkedIn indique Chennai (Inde), sans confirmation. | Aucune |
+| WhatsMyName, Maigret, pages des comptes trouvés | Pas d'arc : des centaines de sites, dans de nombreux pays | Aucune |

@@ -7,10 +7,12 @@ import { searchView } from "@/app/_search/rounds";
 import { useSearch, type SearchStatus } from "@/app/_search/search-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { maskLead, sheetCounts, toSearch, type SheetBlock } from "@/lib/intake-search";
-import { checkField, START_FIELDS, type FieldId, type FieldValues } from "@/lib/validation";
+import { fieldsOf } from "@/lib/globe-arcs";
+import type { FieldValues } from "@/lib/validation";
+import type { SentField } from "@/shared/services";
 import { cn } from "@/lib/utils";
 
-const TYPE_LABELS: Partial<Record<FieldId, string>> = {
+const TYPE_LABELS: Record<SentField, string> = {
   email: "Email",
   tel: "Téléphone",
   pseudo: "Pseudo",
@@ -63,18 +65,17 @@ export function LifeSheetPanel({ values, onErase }: Props) {
   const running = status === "running";
   const ended = !running;
 
-  const leads = START_FIELDS.filter((id) => {
-    const check = checkField(id, values[id]);
-    return !check.empty && check.ok;
-  });
+  // What was really sent, one line per lead: the first and last name share one, as the engine reads them.
+  const leads = [...fieldsOf(sent)];
+  const leadValue = (field: SentField) =>
+    field === "nom" ? maskLead("nom", `${values.prenom} ${values.nom}`) : maskLead(field, values[field]);
 
   // The form, and the button that had the focus, are gone: the focus moves to the title of what replaced them.
   useEffect(() => {
     heading.current?.focus();
   }, []);
 
-  function leadStatus(id: FieldId): { text: string; tone: "active" | "done" | "muted" } {
-    if (id === "nom" && sent.lastName === undefined) return { text: "Ajoute le nom de famille", tone: "muted" };
+  function leadStatus(): { text: string; tone: "active" | "done" | "muted" } {
     if (running) return { text: "Analyse en cours", tone: "active" };
     if (status === "done" || status === "interrupted") return { text: "Analysé", tone: "done" };
     return { text: "Pas analysé", tone: "muted" };
@@ -96,14 +97,14 @@ export function LifeSheetPanel({ values, onErase }: Props) {
 
       <ul aria-label="Points de départ" className="flex flex-col overflow-hidden rounded-xl border border-line">
         {leads.map((id) => {
-          const lead = leadStatus(id);
+          const lead = leadStatus();
           return (
             <li
               key={id}
               className="grid h-[54px] grid-cols-[120px_1fr_auto] items-center gap-4 border-b border-[#14171c] px-[18px] last:border-b-0"
             >
               <span className="text-[15px] text-muted">{TYPE_LABELS[id]}</span>
-              <span className="min-w-0 truncate font-mono text-[16px]">{maskLead(id, values[id])}</span>
+              <span className="min-w-0 truncate font-mono text-[16px]">{leadValue(id)}</span>
               <span
                 className={cn(
                   "flex items-center gap-2 text-[15px]",

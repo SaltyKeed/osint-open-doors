@@ -194,7 +194,8 @@ src/
 │   └── env.ts                    ← clés d'API lues et validées par zod (seul accès à process.env)
 │
 ├── shared/                       ← code sans clé ni réseau, partagé par le navigateur et le serveur (sans `server-only`, T12)
-│   ├── services.ts               ← services qui reçoivent les données, un par source (T20)
+│   ├── services.ts               ← services qui reçoivent les données, un par source : champs reçus, siège (T20, T23)
+│   ├── phone.ts                  ← normalizeSwissPhone : une règle pour le moteur et l'écran d'accueil
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
 │   ├── account-address.ts        ← comparedAccountAddress : un même compte écrit de deux façons, comparé pareil par le moteur et l'écran (T15)
 │   ├── masking.ts                ← maskValue : masquage des valeurs, fait dans le navigateur (T20)
@@ -207,9 +208,10 @@ src/
 │   └── intake/                   ← écran d'accueil : globe, formulaire, étapes, fiche de vie
 │
 ├── lib/                          ← code du navigateur sans état (T23)
-│   ├── validation.ts             ← règles des champs de l'accueil (handoff)
-│   ├── globe-data.ts             ← contours des continents et arcs (handoff)
+│   ├── validation.ts             ← règles des champs de l'accueil (handoff, prénom et nom ensemble)
+│   ├── globe-data.ts             ← contours des continents, point de Neuchâtel (handoff)
 │   ├── globe-renderer.ts         ← dessin du globe dans un canvas 2D (handoff)
+│   ├── globe-arcs.ts             ← arcs vers le siège des services et liste des sources, suivant leurs réponses (T23)
 │   ├── intake-search.ts          ← saisie de l'accueil vers /api/search, comptes de la fiche, valeurs masquées
 │   └── utils.ts                  ← cn : fusion des classes Tailwind
 └── tests/

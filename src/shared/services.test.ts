@@ -34,3 +34,20 @@ it("gives the real number of sites of the Maigret list", async () => {
   const { MAIGRET_SITE_COUNT } = await import("@/server/providers/maigret");
   expect(SERVICES.maigret?.name).toContain(String(MAIGRET_SITE_COUNT));
 });
+
+it("lists in `takes` at least the identifiers each source accepts", async () => {
+  const { SOURCES } = await import("@/server/providers/registry");
+  const asField = { EMAIL: "email", TEL: "tel", PSEUDO: "pseudo", NOM: "nom" } as const;
+  for (const source of SOURCES) {
+    const accepted = source.accepts.flatMap((type) => (type in asField ? [asField[type as keyof typeof asField]] : []));
+    expect(SERVICES[source.id]?.takes).toEqual(expect.arrayContaining(accepted));
+  }
+});
+
+it("places each service on the globe with a real latitude and longitude", () => {
+  for (const service of Object.values(SERVICES)) {
+    if (!service.place) continue;
+    expect(Math.abs(service.place.lat)).toBeLessThanOrEqual(90);
+    expect(Math.abs(service.place.lon)).toBeLessThanOrEqual(180);
+  }
+});

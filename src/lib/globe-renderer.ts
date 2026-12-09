@@ -1,20 +1,28 @@
 // Rendu canvas 2D du globe en points (projection orthographique).
 // Usage dans GlobeCanvas.tsx :
 //   const dots = useMemo(() => buildLandDots(), []);
-//   requestAnimationFrame((t) => drawGlobe(ctx, { dots, arcCount, pointer, isStatic }, t, arcBorn));
+//   requestAnimationFrame((t) => drawGlobe(ctx, { dots, arcs, pointer, isStatic }, t, arcBorn));
 // Canvas conseillé : width/height 2400, affiché en 1200x1200 CSS.
 
-import { ARC_TARGETS, HOME, LAND_POLYGONS, type LonLat } from "./globe-data";
+import { HOME, LAND_POLYGONS, type LonLat } from "./globe-data";
 
 const D = Math.PI / 180;
 
 /** Point de terre précalculé : [sin(lat), cos(lat), lon en radians]. */
 export type Dot = [number, number, number];
 
+/**
+ * État d'un arc vers le siège d'un service : `off` caché, `on` le service recevra ou attend sa réponse,
+ * `done` il a répondu, `failed` il n'a pas répondu (erreur, quota).
+ */
+export type ArcState = "off" | "on" | "done" | "failed";
+
+export type GlobeArc = { lat: number; lon: number; city: string; state: ArcState };
+
 export type GlobeState = {
   dots: Dot[];
-  /** Nombre d'arcs visibles : champs valides (0 à 6), ou 10 en phase enquête. */
-  arcCount: number;
+  /** Un arc par service situé, toujours dans le même ordre : l'index garde l'heure de naissance de l'arc. */
+  arcs: readonly GlobeArc[];
   /** Souris normalisée de -0.5 à 0.5, déjà lissée par l'appelant. */
   pointer: { x: number; y: number };
   /** true si prefers-reduced-motion : une image fixe, pas d'animation. */
@@ -120,14 +128,20 @@ export function drawGlobe(
 
   // Arcs depuis Neuchâtel
   const hv = vec(HOME.lat, HOME.lon);
-  const count = Math.min(s.arcCount, ARC_TARGETS.length);
-  for (let i = 0; i < ARC_TARGETS.length; i++) {
-    if (i < count) { if (!arcBorn[i]) arcBorn[i] = s.isStatic ? -1e9 : t || 1; }
+  for (let i = 0; i < s.arcs.length; i++) {
+    if (s.arcs[i]!.state !== "off") { if (!arcBorn[i]) arcBorn[i] = s.isStatic ? -1e9 : t || 1; }
     else arcBorn[i] = 0;
   }
-  for (let i = 0; i < count; i++) {
+  // Deux services au même siège (GitHub et Gravatar à San Francisco) : la ville n'est écrite qu'une fois.
+  const labelled = new Set<string>();
+  // Une ville tout près de Neuchâtel (Zurich) écrit son nom au-dessus du point, pas sur « Neuchâtel ».
+  const home = project(HOME.lat * D, HOME.lon * D, 1);
+  for (let i = 0; i < s.arcs.length; i++) {
+    const target = s.arcs[i]!;
+    if (target.state === "off") continue;
     const prog = s.isStatic ? 1 : Math.max(0, Math.min(1, (t - arcBorn[i]!) / 1100));
-    const target = ARC_TARGETS[i]!;
+    const failed = target.state === "failed";
+    const done = target.state === "done";
     const bv = vec(target.lat, target.lon);
     const dot = hv[0] * bv[0] + hv[1] * bv[1] + hv[2] * bv[2];
     const w = Math.acos(Math.max(-1, Math.min(1, dot)));
@@ -140,8 +154,9 @@ export function drawGlobe(
       const alt = 1 + 0.32 * (w / Math.PI) * Math.sin(Math.PI * u);
       pts.push(project(Math.asin(Math.max(-1, Math.min(1, vz))), Math.atan2(vy, vx), alt));
     }
-    ctx.strokeStyle = "rgba(90,160,255,0.85)";
-    ctx.lineWidth = 3;
+    // En attente : plus discret ; a répondu : plein ; en erreur : rouge.
+    ctx.strokeStyle = failed ? "rgba(255,7,58,0.75)" : done ? "rgba(110,175,255,0.95)" : "rgba(90,160,255,0.6)";
+    ctx.lineWidth = done || failed ? 3.5 : 2.5;
     ctx.beginPath();
     let pen = false;
     for (const p of pts) {
@@ -153,7 +168,7 @@ export function drawGlobe(
     // Tête lumineuse : au bout pendant le tracé, puis elle circule sur l'arc
     const head = prog < 1
       ? pts[pts.length - 1]
-      : s.isStatic ? undefined : pts[Math.floor(((t / 2400 + i * 0.29) % 1) * N)];
+      : s.isStatic || failed ? undefined : pts[Math.floor(((t / 2400 + i * 0.29) % 1) * N)];
     if (head?.vis) {
       ctx.fillStyle = "#D6E8FF";
       ctx.beginPath(); ctx.arc(head.x, head.y, 6, 0, Math.PI * 2); ctx.fill();
@@ -161,11 +176,18 @@ export function drawGlobe(
     if (prog >= 1) {
       const end = pts[pts.length - 1]!;
       if (end.vis) {
-        ctx.fillStyle = "#4D9DFF";
-        ctx.beginPath(); ctx.arc(end.x, end.y, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(77,157,255,0.4)";
+        ctx.fillStyle = failed ? "#FF073A" : "#4D9DFF";
+        ctx.beginPath(); ctx.arc(end.x, end.y, done || failed ? 9 : 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = failed ? "rgba(255,7,58,0.4)" : "rgba(77,157,255,0.4)";
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(end.x, end.y, 16, 0, Math.PI * 2); ctx.stroke();
+        if (!labelled.has(target.city)) {
+          labelled.add(target.city);
+          ctx.font = "500 26px Inter, system-ui, sans-serif";
+          ctx.fillStyle = "rgba(214,232,255,0.9)";
+          const nearHome = Math.hypot(end.x - home.x, end.y - home.y) < 120;
+          ctx.fillText(target.city, nearHome ? end.x - 12 : end.x + 22, nearHome ? end.y - 26 : end.y + 9);
+        }
       }
     }
   }

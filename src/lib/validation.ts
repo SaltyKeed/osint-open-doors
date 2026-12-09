@@ -1,17 +1,16 @@
 // Validation des champs de l'écran d'accueil OSINT Open Doors.
 // Tout reste en mémoire : ces fonctions ne font aucun appel réseau.
 
-export type FieldId = "email" | "tel" | "pseudo" | "nom" | "lieu" | "date";
+// Seulement ce que le moteur utilise : pas de localité ni de date de naissance (collecter le minimum, revue de #128).
+export type FieldId = "email" | "tel" | "pseudo" | "prenom" | "nom";
 
-export const START_FIELDS: FieldId[] = ["email", "tel", "pseudo", "nom"];
-export const FILTER_FIELDS: FieldId[] = ["lieu", "date"];
-export const ALL_FIELDS: FieldId[] = [...START_FIELDS, ...FILTER_FIELDS];
+export const FIELDS: FieldId[] = ["email", "tel", "pseudo", "prenom", "nom"];
 
 export type FieldValues = Record<FieldId, string>;
 export type Touched = Partial<Record<FieldId, boolean>>;
 
 export const EMPTY_VALUES: FieldValues = {
-  email: "", tel: "", pseudo: "", nom: "", lieu: "", date: "",
+  email: "", tel: "", pseudo: "", prenom: "", nom: "",
 };
 
 export type FieldCheck = {
@@ -32,15 +31,18 @@ export const FIELD_META: Record<FieldId, {
   email: { label: "Email", placeholder: "prenom@exemple.ch", inputMode: "email", maxLength: 80 },
   tel: { label: "Téléphone", placeholder: "079 123 45 67", inputMode: "tel", maxLength: 20 },
   pseudo: { label: "Pseudo", placeholder: "ton_pseudo", inputMode: "text", maxLength: 40 },
-  nom: { label: "Prénom et nom", placeholder: "Prénom Nom", inputMode: "text", maxLength: 60 },
-  lieu: { label: "Localité", placeholder: "Commune", inputMode: "text", maxLength: 40 },
-  date: { label: "Date de naissance", placeholder: "JJ.MM.AAAA", inputMode: "numeric", maxLength: 10 },
+  prenom: { label: "Prénom", placeholder: "Prénom", inputMode: "text", maxLength: 40 },
+  nom: { label: "Nom", placeholder: "Nom", inputMode: "text", maxLength: 60 },
 };
 
 const EMPTY: FieldCheck = { empty: true, ok: false, err: "", good: "" };
 
-export function checkField(id: FieldId, raw: string): FieldCheck {
-  const v = (raw ?? "").trim();
+/** Le prénom et le nom vont ensemble, comme sur /osint : le moteur cherche les deux à la fois. */
+const PARTNER: Partial<Record<FieldId, FieldId>> = { prenom: "nom", nom: "prenom" };
+
+/** Vérifie un champ. Toutes les valeurs sont passées : le prénom et le nom se vérifient l'un avec l'autre. */
+export function checkField(id: FieldId, values: FieldValues): FieldCheck {
+  const v = (values[id] ?? "").trim();
   if (!v) return EMPTY;
 
   switch (id) {
@@ -75,56 +77,39 @@ export function checkField(id: FieldId, raw: string): FieldCheck {
         good: "Pseudo reconnu.",
       };
     }
+    case "prenom":
     case "nom": {
-      const full = v.split(/\s+/).length > 1;
-      return {
-        empty: false, ok: true, err: "",
-        good: full ? "Prénom et nom reconnus." : "Ajoute le nom de famille pour plus de résultats.",
-      };
-    }
-    case "date": {
-      const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v);
-      let ok = false;
-      if (m) {
-        const d = +m[1]!, mo = +m[2]!, y = +m[3]!;
-        const dt = new Date(y, mo - 1, d);
-        ok = dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d
-          && y >= 1900 && dt <= new Date();
-      }
+      const partner = PARTNER[id]!;
+      const ok = (values[partner] ?? "").trim() !== "";
+      const missing = partner === "nom" ? "ton nom" : "ton prénom";
       return {
         empty: false, ok,
-        err: ok ? "" : "Format attendu : JJ.MM.AAAA",
-        good: "Sert à trier les homonymes.",
+        err: ok ? "" : `Ajoute aussi ${missing} : le prénom et le nom vont ensemble.`,
+        good: id === "prenom" ? "Prénom reconnu." : "Nom reconnu.",
       };
     }
-    case "lieu":
-      return { empty: false, ok: true, err: "", good: "Sert à trier les homonymes." };
   }
 }
 
-/** Ajoute les points pendant la frappe : 14032009 -> 14.03.2009. */
-export function maskDate(next: string, prev: string): string {
-  if (next.length < (prev ?? "").length) return next; // effacement : ne rien forcer
-  const dg = next.replace(/\D/g, "").slice(0, 8);
-  let out = dg.slice(0, 2);
-  if (dg.length >= 2 && (dg.length > 2 || next.length > 2)) out += ".";
-  if (dg.length > 2) out += dg.slice(2, 4);
-  if (dg.length >= 4 && (dg.length > 4 || next.length > 5)) out += ".";
-  if (dg.length > 4) out += dg.slice(4);
-  return out;
-}
-
 /** Texte de l'étiquette de type affichée dans le champ. */
-export function chipLabel(id: FieldId, value: string): string {
-  if (id === "nom") return value.trim().split(/\s+/).length > 1 ? "IDENTITÉ" : "NOM";
-  return { email: "EMAIL", tel: "TEL", pseudo: "PSEUDO", lieu: "COMMUNE", date: "DATE" }[id];
+export function chipLabel(id: FieldId): string {
+  return { email: "EMAIL", tel: "TEL", pseudo: "PSEUDO", prenom: "PRÉNOM", nom: "NOM" }[id];
 }
 
 export type FieldView = "empty" | "pending" | "valid" | "error";
 
+/**
+ * Le champ a-t-il été quitté ? Pour le prénom et le nom, il faut avoir quitté les deux : sinon « Ajoute aussi
+ * ton nom » s'afficherait pendant que le visiteur passe au champ du nom pour le taper.
+ */
+export function isTouched(id: FieldId, touched: Touched): boolean {
+  const partner = PARTNER[id];
+  return !!touched[id] && (partner === undefined || !!touched[partner]);
+}
+
 /** État visuel d'un champ. L'erreur n'apparaît qu'une fois le champ quitté. */
-export function fieldView(id: FieldId, value: string, touched: boolean): FieldView {
-  const c = checkField(id, value);
+export function fieldView(id: FieldId, values: FieldValues, touched: boolean): FieldView {
+  const c = checkField(id, values);
   if (c.empty) return "empty";
   if (c.ok) return "valid";
   return touched ? "error" : "pending";
@@ -133,23 +118,20 @@ export function fieldView(id: FieldId, value: string, touched: boolean): FieldVi
 export type Readiness = {
   ready: boolean;
   startCount: number;
-  /** Nombre de champs valides, pilote le nombre d'arcs sur le globe. */
-  validCount: number;
   helper: string;
 };
 
 export function getReadiness(values: FieldValues, touched: Touched, consent: boolean): Readiness {
   const isValid = (id: FieldId) => {
-    const c = checkField(id, values[id]);
+    const c = checkField(id, values);
     return !c.empty && c.ok;
   };
-  const startCount = START_FIELDS.filter(isValid).length;
-  const validCount = ALL_FIELDS.filter(isValid).length;
-  const bad = ALL_FIELDS.filter((id) => {
-    const c = checkField(id, values[id]);
+  const startCount = FIELDS.filter(isValid).length;
+  const bad = FIELDS.filter((id) => {
+    const c = checkField(id, values);
     return !c.empty && !c.ok;
   });
-  const shown = bad.filter((id) => touched[id]).length;
+  const shown = bad.filter((id) => isTouched(id, touched)).length;
 
   let helper: string;
   let ready = false;
@@ -165,12 +147,13 @@ export function getReadiness(values: FieldValues, touched: Touched, consent: boo
     helper = "Tout est prêt. Entrée pour lancer.";
     ready = true;
   }
-  return { ready, startCount, validCount, helper };
+  return { ready, startCount, helper };
 }
 
-export function legendText(validCount: number): string {
-  if (!validCount) return "Chaque info que tu donnes trace une piste sur le globe.";
-  return validCount > 1
-    ? `${validCount} pistes tracées depuis Neuchâtel.`
-    : "1 piste tracée depuis Neuchâtel.";
+/** Légende du globe : un arc par service qui recevra les infos, vers son siège (services.ts). */
+export function legendText(arcs: number): string {
+  if (!arcs) return "Chaque info que tu donnes trace une piste vers les services qui la reçoivent.";
+  return arcs > 1
+    ? `${arcs} pistes vers le siège des services qui recevront tes infos.`
+    : "1 piste vers le siège du service qui recevra tes infos.";
 }

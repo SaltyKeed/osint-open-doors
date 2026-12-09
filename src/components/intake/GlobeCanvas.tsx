@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { buildLandDots, drawGlobe } from "@/lib/globe-renderer";
+import { buildLandDots, drawGlobe, type GlobeArc } from "@/lib/globe-renderer";
 
 export type Pointer = { x: number; y: number };
 
 type Props = {
-  /** Number of arcs: valid fields (0 to 6), or 10 once the investigation runs. */
-  arcCount: number;
+  /** One arc per located service, always in the same order (arcsFor in globe-arcs.ts). */
+  arcs: readonly GlobeArc[];
   /** Mouse position from -0.5 to 0.5, written by the screen on each move. Smoothed here. */
   pointerTarget: RefObject<Pointer>;
-  /** prefers-reduced-motion: one still image, drawn again when arcCount changes. */
+  /** prefers-reduced-motion: one still image, drawn again when an arc changes. */
   isStatic: boolean;
 };
 
@@ -19,18 +19,18 @@ type Props = {
  * only owns the canvas and the animation loop. Values that change often (arcs, mouse) go through refs so
  * the loop is started once and React does not re-render 60 times a second.
  */
-export function GlobeCanvas({ arcCount, pointerTarget, isStatic }: Props) {
+export function GlobeCanvas({ arcs, pointerTarget, isStatic }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // About 5 000 land dots, computed once.
   const dots = useMemo(() => buildLandDots(), []);
-  const arcCountRef = useRef(arcCount);
+  const arcsRef = useRef(arcs);
   // Birth time of each arc, kept between frames: an arc that already exists is not drawn again from zero.
   const arcBorn = useRef<number[]>([]);
   const pointer = useRef<Pointer>({ x: 0, y: 0 });
 
   useEffect(() => {
-    arcCountRef.current = arcCount;
-  }, [arcCount]);
+    arcsRef.current = arcs;
+  }, [arcs]);
 
   // Animated globe.
   useEffect(() => {
@@ -42,7 +42,7 @@ export function GlobeCanvas({ arcCount, pointerTarget, isStatic }: Props) {
       const target = pointerTarget.current;
       pointer.current.x += (target.x - pointer.current.x) * 0.05;
       pointer.current.y += (target.y - pointer.current.y) * 0.05;
-      drawGlobe(ctx, { dots, arcCount: arcCountRef.current, pointer: pointer.current, isStatic: false }, t, arcBorn.current);
+      drawGlobe(ctx, { dots, arcs: arcsRef.current, pointer: pointer.current, isStatic: false }, t, arcBorn.current);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
@@ -54,7 +54,7 @@ export function GlobeCanvas({ arcCount, pointerTarget, isStatic }: Props) {
     if (!isStatic) return;
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    const draw = () => drawGlobe(ctx, { dots, arcCount, pointer: { x: 0, y: 0 }, isStatic: true }, 0, arcBorn.current);
+    const draw = () => drawGlobe(ctx, { dots, arcs, pointer: { x: 0, y: 0 }, isStatic: true }, 0, arcBorn.current);
     draw();
     let cancelled = false;
     void document.fonts.ready.then(() => {
@@ -63,7 +63,7 @@ export function GlobeCanvas({ arcCount, pointerTarget, isStatic }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [dots, arcCount, isStatic]);
+  }, [dots, arcs, isStatic]);
 
   // 2400 x 2400 pixels shown at 1200 x 1200: sharp on a screen with twice the pixel density.
   return <canvas ref={canvasRef} width={2400} height={2400} className="block size-[1200px]" />;

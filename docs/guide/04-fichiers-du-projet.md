@@ -51,6 +51,7 @@ src/
 │   ├── globals.css
 │   ├── layout.tsx
 │   ├── page.tsx
+│   ├── not-found.tsx
 │   ├── site-header.tsx
 │   ├── erase-dialog.tsx
 │   ├── idle-guard.tsx
@@ -130,8 +131,20 @@ src/
 │           ├── check.ts
 │           ├── schema.ts
 │           └── wmn-data.json
+├── components/
+│   ├── ui/
+│   ├── site/
+│   └── intake/
+├── lib/
+│   ├── validation.ts
+│   ├── globe-data.ts
+│   ├── globe-renderer.ts
+│   ├── globe-arcs.ts
+│   ├── intake-search.ts
+│   └── utils.ts
 ├── shared/
 │   ├── services.ts
+│   ├── phone.ts
 │   ├── fiche-fields.ts
 │   ├── account-address.ts
 │   ├── masking.ts
@@ -149,8 +162,9 @@ src/
 
 - `layout.tsx` est la mise en page commune à toutes les pages : il contient
   les balises `<html>` et `<body>` et charge les polices et `globals.css`.
-- `page.tsx` est la page d'accueil, affichée à l'adresse `/` : deux entrées,
-  OSINT et LABOS.
+- `page.tsx` est la page d'accueil, affichée à l'adresse `/` : l'écran de
+  saisie, l'enquête en direct sur le globe et la fiche de vie (T23).
+  `not-found.tsx` est la page affichée pour une adresse inconnue.
 - `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
   « Effacer et terminer » (`erase-dialog.tsx`, qui demande une confirmation)
   et le minuteur d'inactivité (`idle-guard.tsx`, logique dans
@@ -166,8 +180,15 @@ src/
   regroupe les constats « à confirmer ».
 - `labos/page.tsx` affiche une carte par entrée de `labos.ts`. Pour ajouter un
   labo : [Créer un labo](07-creer-un-labo.md).
-- `globals.css` importe Tailwind CSS et définit les couleurs et les polices
-  de base.
+- `globals.css` importe Tailwind CSS et définit les jetons du design :
+  couleurs, rayons, ombres et polices (T23).
+- `components/ui/` contient les composants shadcn/ui copiés dans le projet
+  (bouton, case à cocher, champ), `components/site/` le logo, le menu OSINT /
+  LABOS et le cadre des pages, `components/intake/` l'écran d'accueil.
+- `lib/` contient le code de l'écran d'accueil sans état : règles des champs
+  (`validation.ts`), dessin du globe (`globe-renderer.ts`), arcs vers le siège
+  des services (`globe-arcs.ts`) et passage de la saisie à la recherche
+  (`intake-search.ts`).
 - `favicon.ico` est l'icône affichée dans l'onglet du navigateur.
 
 - Chaque test est placé à côté du fichier qu'il teste, avec le même nom et
@@ -187,8 +208,10 @@ src/
   [Fonctionnement de l'enquête](06-fonctionnement-de-l-enquete.md).
 - `shared/` contient le code sans clé ni réseau que le navigateur et le
   serveur utilisent tous les deux : les champs de la fiche
-  (codes, libellés, catégories) et `summarize`, qui calcule le taux de
-  remplissage et le plan d'action. Il n'importe jamais `server-only`.
+  (codes, libellés, catégories), `summarize`, qui calcule le taux de
+  remplissage et le plan d'action, les services qui reçoivent les données
+  (`services.ts`) et la règle du numéro suisse (`phone.ts`). Il n'importe
+  jamais `server-only`.
 - `server/env.ts` lit les clés d'API dans `process.env` et les valide avec zod.
   C'est le seul fichier qui lit `process.env`. Toutes les clés sont
   optionnelles ; une erreur ne donne que le nom de la variable, jamais sa

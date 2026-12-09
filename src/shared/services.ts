@@ -1,23 +1,66 @@
+/** A field of the visitor that a service can receive (welcome screen and /osint). */
+export type SentField = "email" | "tel" | "pseudo" | "nom";
+
+/** Where a service is based: the end of its arc on the globe of the welcome screen. Sources in SOURCES.md. */
+export interface Place {
+  city: string;
+  lat: number;
+  lon: number;
+}
+
 /** A service that receives information of the visitor: shown before the consent. */
 export interface Service {
   name: string;
   /** Name on a branch of the trail. */
   short: string;
   receives: readonly string[];
+  /**
+   * The visitor's fields it receives, for the arcs of the globe. At least the identifiers its source accepts
+   * (a test checks it); more when it gets a field another way, as the dorks of Tavily with the name.
+   */
+  takes: readonly SentField[];
+  /** Absent when there is no single place: many sites, or no reliable source for it. */
+  place?: Place;
 }
+
+const SAN_FRANCISCO: Place = { city: "San Francisco", lat: 37.77, lon: -122.42 };
 
 /**
  * One entry per source, by source id. The list is fixed: a source whose key is not set is listed too, so that
  * the visitor is told about more than what is sent, never less.
  */
 export const SERVICES: Readonly<Record<string, Service>> = {
-  xposedornot: { name: "XposedOrNot", short: "XposedOrNot", receives: ["email"] },
-  gravatar: { name: "Gravatar", short: "Gravatar", receives: ["empreinte de l'email"] },
-  hudsonrock: { name: "Hudson Rock", short: "Hudson Rock", receives: ["email", "pseudo"] },
-  github: { name: "GitHub", short: "GitHub", receives: ["email", "pseudo"] },
-  whatsmyname: { name: "569 sites de la liste WhatsMyName", short: "WhatsMyName", receives: ["pseudo"] },
-  "profile-page": { name: "Sites des comptes trouvés", short: "Page de profil", receives: ["adresse du compte"] },
-  tavily: { name: "Tavily", short: "Recherche web", receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"] },
-  searchch: { name: "search.ch", short: "search.ch", receives: ["téléphone", "nom"] },
-  maigret: { name: "Maigret, 1876 sites", short: "Maigret", receives: ["pseudo", "adresse d'un compte que tu as coché"] },
+  xposedornot: { name: "XposedOrNot", short: "XposedOrNot", receives: ["email"], takes: ["email"] },
+  gravatar: {
+    name: "Gravatar",
+    short: "Gravatar",
+    receives: ["empreinte de l'email"],
+    takes: ["email"],
+    place: SAN_FRANCISCO,
+  },
+  hudsonrock: {
+    name: "Hudson Rock",
+    short: "Hudson Rock",
+    receives: ["email", "pseudo"],
+    takes: ["email", "pseudo"],
+    place: { city: "Tel Aviv", lat: 32.08, lon: 34.78 },
+  },
+  github: { name: "GitHub", short: "GitHub", receives: ["email", "pseudo"], takes: ["email", "pseudo"], place: SAN_FRANCISCO },
+  whatsmyname: { name: "569 sites de la liste WhatsMyName", short: "WhatsMyName", receives: ["pseudo"], takes: ["pseudo"] },
+  "profile-page": { name: "Sites des comptes trouvés", short: "Page de profil", receives: ["adresse du compte"], takes: [] },
+  tavily: {
+    name: "Tavily",
+    short: "Recherche web",
+    receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"],
+    takes: ["email", "tel", "nom", "pseudo"],
+    place: { city: "New York", lat: 40.71, lon: -74.01 },
+  },
+  searchch: {
+    name: "search.ch",
+    short: "search.ch",
+    receives: ["téléphone", "nom"],
+    takes: ["tel", "nom"],
+    place: { city: "Zurich", lat: 47.38, lon: 8.54 },
+  },
+  maigret: { name: "Maigret, 1876 sites", short: "Maigret", receives: ["pseudo", "adresse d'un compte que tu as coché"], takes: ["pseudo"] },
 };

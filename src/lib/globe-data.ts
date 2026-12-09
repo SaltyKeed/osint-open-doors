@@ -27,16 +27,5 @@ export const HOME: { lat: number; lon: number; label: string } = {
   lat: 46.99, lon: 6.93, label: "Neuchâtel",
 };
 
-/** Ordre d'apparition des arcs : un par champ valide, 10 en phase enquête. */
-export const ARC_TARGETS: { lat: number; lon: number; city: string }[] = [
-  { lat: 53.3, lon: -6.3, city: "Dublin" },
-  { lat: 40.7, lon: -74, city: "New York" },
-  { lat: 55.8, lon: 37.6, city: "Moscou" },
-  { lat: 37.8, lon: -122.4, city: "San Francisco" },
-  { lat: 1.3, lon: 103.8, city: "Singapour" },
-  { lat: -23.5, lon: -46.6, city: "São Paulo" },
-  { lat: 35.7, lon: 139.7, city: "Tokyo" },
-  { lat: 19, lon: 72.8, city: "Mumbai" },
-  { lat: 6.5, lon: 3.4, city: "Lagos" },
-  { lat: -33.9, lon: 151.2, city: "Sydney" },
-];
+// Les arcs vont vers le siège des services qui reçoivent les infos : `place` dans src/shared/services.ts
+// (revue de #128). Les villes fictives du handoff (Dublin, Moscou, Lagos…) sont retirées.

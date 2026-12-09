@@ -1,16 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { useSearch } from "@/app/_search/search-provider";
 import { eraseAll } from "@/app/site-header";
 import { Logo, MainNav } from "@/components/site/brand";
+import { arcsFor, fieldsOf, sourcesFor } from "@/lib/globe-arcs";
 import { toSearch } from "@/lib/intake-search";
+import { cn } from "@/lib/utils";
 import {
-  ALL_FIELDS,
+  checkField,
   EMPTY_VALUES,
+  FIELDS,
   getReadiness,
-  maskDate,
   type FieldId,
   type FieldValues,
   type Touched,
@@ -28,7 +30,11 @@ const SWITCH_AT_MS = 350;
 const INVESTIGATION_AT_MS = 1500;
 const EASE_OUT_EXPO = [0.2, 0.7, 0.2, 1] as const;
 
-const SOURCES = ["Fuites de données", "Réseaux sociaux", "Registres", "Web", "Archives"] as const;
+/** The fields that would be sent now: only the valid ones, so a half-typed email draws no arc. */
+function validFields(values: FieldValues) {
+  const valid = Object.fromEntries(FIELDS.map((id) => [id, checkField(id, values).ok ? values[id] : ""])) as FieldValues;
+  return fieldsOf(toSearch(valid).input);
+}
 
 /** The screen is drawn for the kiosk, 1920 x 1080, then scaled to fit any window (laptop, Windows zoom at 125 %). */
 const STAGE_WIDTH = 1920;
@@ -62,15 +68,22 @@ export function IntakeScreen() {
   // Written on each mouse move and read by the globe loop: a ref, so moving the mouse re-renders nothing.
   const pointerTarget = useRef<Pointer>({ x: 0, y: 0 });
   const reduceMotion = useReducedMotion() ?? false;
-  const { setScreenHasData, setDraft, start, status } = useSearch();
+  const { setScreenHasData, setDraft, start, status, events } = useSearch();
   // useSyncExternalStore reads the window size and re-renders on resize, without a state copy in an effect.
   const scale = useSyncExternalStore(subscribeToResize, stageScale, noScaleOnServer);
 
   const readiness = getReadiness(values, touched, consent);
-  const arcCount = phase >= 3 ? 10 : readiness.validCount;
+  // Arcs to the real services (review of #128): those that would receive the fields, then their answers.
+  // useMemo: a new list only when a value or an answer changes, so the still globe is not drawn on each render.
+  const launched = phase > 0;
+  const arcs = useMemo(() => arcsFor(validFields(values), launched ? events : []), [values, launched, events]);
+  const sources = useMemo(() => sourcesFor(validFields(values), events), [values, events]);
+  const arcsOn = arcs.filter((arc) => arc.state !== "off").length;
+  // Search over: a service still without answer was not called (its key or its container is missing here).
+  const ended = launched && status !== "running" && status !== "idle";
 
   // Tells the idle timer of the layout that there is something to erase if the visitor walks away.
-  const hasData = consent || phase > 0 || ALL_FIELDS.some((id) => values[id].trim() !== "");
+  const hasData = consent || phase > 0 || FIELDS.some((id) => values[id].trim() !== "");
   useEffect(() => {
     setScreenHasData(hasData);
   }, [hasData, setScreenHasData]);
@@ -81,7 +94,7 @@ export function IntakeScreen() {
   }, []);
 
   function change(id: FieldId, raw: string) {
-    setValues((previous) => ({ ...previous, [id]: id === "date" ? maskDate(raw, previous.date) : raw }));
+    setValues((previous) => ({ ...previous, [id]: raw }));
   }
 
   function blur(id: FieldId) {
@@ -92,7 +105,7 @@ export function IntakeScreen() {
     if (phase !== 0) return;
     if (!readiness.ready) {
       // Enter on an incomplete form: every error shows, and the helper says what to fix.
-      setTouched(Object.fromEntries(ALL_FIELDS.map((id) => [id, true])));
+      setTouched(Object.fromEntries(FIELDS.map((id) => [id, true])));
       return;
     }
     // The real search starts now, in the layout's SearchProvider: it goes on if the visitor opens a lab, and
@@ -141,7 +154,7 @@ export function IntakeScreen() {
           animate={switched ? { x: 60, y: -230, scale: 1.04 } : { x: 0, y: 0, scale: 1 }}
           transition={reduceMotion ? { duration: 0 } : { duration: 1.3, ease: EASE_OUT_EXPO }}
         >
-          <GlobeCanvas arcCount={arcCount} pointerTarget={pointerTarget} isStatic={reduceMotion} />
+          <GlobeCanvas arcs={arcs} pointerTarget={pointerTarget} isStatic={reduceMotion} />
         </motion.div>
 
         <header className="absolute inset-x-24 top-[31px] flex items-center justify-between">
@@ -172,7 +185,7 @@ export function IntakeScreen() {
             )}
             {!switched && (
               <motion.div key="legend" className="absolute bottom-12 left-24" exit={{ opacity: 0 }} transition={fade(400)}>
-                <LegendPill count={readiness.validCount} />
+                <LegendPill count={arcsOn} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -187,19 +200,32 @@ export function IntakeScreen() {
                 transition={fade(500, 300)}
               >
                 <h2 className="font-display text-[22px] font-semibold">Recherche dans les sources publiques</h2>
+                {/* The real services, lit when they answer: the same events as the arcs and the trail of /osint. */}
                 <ul className="flex flex-wrap gap-x-7 gap-y-2">
-                  {SOURCES.map((source, index) => (
-                    <li
-                      key={source}
-                      className={index < 2 ? "flex items-center gap-2 text-[17px] text-text" : "flex items-center gap-2 text-[17px] text-muted"}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={index < 2 ? "size-[7px] rounded-full bg-accent" : "size-[7px] rounded-full bg-line-strong"}
-                      />
-                      {source}
-                    </li>
-                  ))}
+                  {sources.map((source) => {
+                    const skipped = ended && source.state === "on";
+                    return (
+                      <li
+                        key={source.id}
+                        className={cn("flex items-center gap-2 text-[17px]", source.state === "on" ? "text-muted" : "text-text")}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "size-[7px] rounded-full",
+                            source.state === "done" && "bg-accent",
+                            source.state === "failed" && "bg-danger",
+                            source.state === "on" && "bg-line-strong",
+                            source.state === "on" && !skipped && "animate-pulse motion-reduce:animate-none",
+                          )}
+                        />
+                        {source.name}
+                        {source.city && <span className="text-muted">· {source.city}</span>}
+                        {source.state === "failed" && <span className="text-danger">indisponible</span>}
+                        {skipped && <span className="text-muted">non interrogé</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </motion.div>
             )}
