@@ -1825,3 +1825,67 @@ Le service n'est pas ajouté à `src/shared/services.ts`. Cette liste est celle
 des services de la fiche, affichée avant son consentement, et un test l'aligne
 sur les sources de l'enquête. Le labo annonce lui-même ce qui part, à côté du
 bouton. Le service est décrit dans `SOURCES.md`, section 11.
+
+## T23. Design de l'écran d'accueil, appliqué à tout le site
+
+Date : 2026-12-09
+
+Un handoff de design décrit l'écran d'accueil de la partie OSINT, fait pour
+l'écran du stand (1920 x 1080). Il contient des maquettes, des jetons de style
+(couleurs, rayons, ombres) et le code du globe. Il reste hors du dépôt : le
+code suit ses valeurs, et ses fichiers `src/lib/` sont copiés sans changer leur
+logique.
+
+L'accueil (`/`) a trois étapes dans le même panneau : la saisie, l'enquête en
+direct, puis la fiche de vie. Le bouton lance la vraie recherche, celle de
+`/osint`, dans la mise en page commune (T20). La fiche compte ce qui est trouvé
+en quatre blocs et renvoie à `/osint` pour la piste et le plan d'action. Les
+mêmes jetons, polices et composants sont appliqués aux autres pages : `/osint`,
+`/labos`, le labo des mots de passe, `/dev`, la page introuvable et les deux
+fenêtres d'effacement.
+
+### Taille de l'écran
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Scène de 1920 x 1080 mise à l'échelle de la fenêtre (retenu)** | Même rendu que les maquettes sur le stand, un portable ou avec le zoom de Windows ; aucun défilement. | Sur un petit écran, le texte devient petit. |
+| Mise en page adaptative | Lisible sur tous les écrans. | Une deuxième mise en page à dessiner et à tester ; s'écarte des maquettes. |
+| Taille fixe de 1920 x 1080 | Le plus simple. | Coupé et à faire défiler sur un portable. |
+
+La mise à l'échelle concerne seulement l'accueil. Les autres pages sont des
+pages de lecture, en largeur limitée, qui s'adaptent à l'écran.
+
+### Globe
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Canvas 2D du handoff (retenu)** | Fourni et réglé par le design ; aucune dépendance ; une image fixe si le visiteur demande moins d'animations. | Projection dessinée à la main, moins de liberté qu'une scène 3D. |
+| three.js, comme le prototype `sandbox-v1` | Vraie 3D, lumières. | Une dépendance lourde ; à refaire pour suivre les maquettes. |
+| Image fixe | Le plus léger. | Les arcs qui suivent la saisie disparaissent. |
+
+### Composants
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Composants shadcn/ui copiés à la main (retenu)** | Même principe que D3 ; seulement les composants utilisés (bouton, case à cocher, champ). | Pas de mise à jour automatique. |
+| `npx shadcn init` | Installation guidée. | Réécrit `globals.css` et remplace des jetons du handoff (`--color-input`). |
+
+Les dépendances ajoutées sont celles des composants shadcn/ui :
+`class-variance-authority`, `clsx`, `tailwind-merge`, `radix-ui` (case à
+cocher, `Slot`), `lucide-react` (icônes) et `motion` (nouveau nom de Framer
+Motion, D4). Les versions sont fixées, comme pour zxcvbn-ts (T22).
+
+Inter, Space Grotesk et JetBrains Mono sont chargées par `next/font/google`.
+Les fichiers sont téléchargés au build et servis par le site : le navigateur du
+visiteur n'appelle pas Google.
+
+### Confidentialité
+
+L'écran garde la saisie dans l'état de son composant : rien dans l'adresse, le
+stockage du navigateur, les cookies ou la console. Les valeurs reprises dans la
+fiche sont masquées comme sur la piste. Le minuteur d'inactivité (T20) sait
+qu'il y a des données à effacer dès qu'un champ est rempli.
+
+Un prénom seul n'est pas envoyé : le moteur cherche le prénom et le nom
+ensemble. La localité et la date de naissance ne sont pas envoyées non plus :
+le moteur ne les prend pas encore.

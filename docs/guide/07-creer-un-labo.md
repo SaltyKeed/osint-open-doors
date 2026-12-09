@@ -39,6 +39,9 @@ le site et vide la mémoire. Un labo n'a rien à faire pour cela.
 2. Créer le dossier `src/app/labos/<nom>/` avec un `page.tsx`. Le nom contient
    seulement des minuscules sans accent, des chiffres et des tirets : c'est la
    fin de l'adresse. Par exemple `mot-de-passe` donne `/labos/mot-de-passe`.
+   La page utilise les composants du site pour en garder le style (T23) :
+   `PageShell` (titre et largeur), `Panel`, `Button` et `Input`, dans
+   `src/components/`. Le labo des mots de passe sert d'exemple.
 3. Écrire la logique dans son propre fichier du même dossier, avec son test
    (`*.test.ts`) écrit avant le code.
 4. Ajouter une entrée à `LABOS` dans `src/app/labos/labos.ts` :
