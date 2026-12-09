@@ -97,9 +97,14 @@ export function nextRound({
       // Only the cities ticked now: an earlier one was searched then, and would use the search quota again (T20).
       confirmedCities: cardCities(cards, ticked),
     },
-    events: events.flatMap((e): InvestigationEvent[] =>
-      e.type === "finding" ? confirmCards([e.finding], ticked).map((finding) => ({ type: "finding", finding })) : [e],
-    ),
+    events: answerCards(events, ticked),
     confirmedAccounts: accounts,
   };
+}
+
+/** Ticked cards confirmed, the others dropped: before a next round, or when none is the visitor's (T9, T13). */
+export function answerCards(events: readonly InvestigationEvent[], ticked: ReadonlySet<string>): InvestigationEvent[] {
+  return events.flatMap((e): InvestigationEvent[] =>
+    e.type === "finding" ? confirmCards([e.finding], ticked).map((finding) => ({ type: "finding", finding })) : [e],
+  );
 }

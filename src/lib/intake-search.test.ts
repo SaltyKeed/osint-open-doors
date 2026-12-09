@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "@/server/domain/finding";
 import { EMPTY_VALUES } from "./validation";
-import { maskLead, sheetCounts, toSearch } from "./intake-search";
-
-// Invented values, as every fixture of the project.
-const finding = (field: Finding["field"], confidence: Finding["confidence"] = "confirmed"): Finding => ({
-  field,
-  value: "x",
-  sources: ["test"],
-  confidence,
-  path: [],
-});
+import { fromDraft, maskLead, toSearch } from "./intake-search";
 
 describe("toSearch", () => {
   it("sends the start fields that are filled, with the consent", () => {
@@ -42,23 +32,10 @@ describe("toSearch", () => {
   });
 });
 
-describe("sheetCounts", () => {
-  it("counts the confirmed and probable findings of each block", () => {
-    const counts = sheetCounts([
-      finding("A1"),
-      finding("A5", "probable"),
-      finding("F2"),
-      finding("F2"),
-      finding("H1"),
-      finding("I1"),
-      finding("B1"),
-    ]);
-    expect(counts).toEqual({ identity: 2, accounts: 2, breaches: 1, web: 1 });
-  });
-
-  it("leaves out what is not sure enough to be shown", () => {
-    const counts = sheetCounts([finding("A1", "namesake"), finding("F2", "possible"), finding("I1", "to_confirm")]);
-    expect(counts).toEqual({ identity: 0, accounts: 0, breaches: 0, web: 0 });
+describe("fromDraft", () => {
+  it("gives back the screen values of a draft", () => {
+    const values = { ...EMPTY_VALUES, email: "lea@exemple.ch", tel: "079 123 45 67", prenom: "Léa", nom: "Martin" };
+    expect(fromDraft(toSearch(values).draft)).toEqual(values);
   });
 });
 

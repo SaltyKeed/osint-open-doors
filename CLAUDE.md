@@ -9,8 +9,8 @@ La partie OSINT est un outil d'enquête. Un volontaire saisit ses
 propres informations (email, téléphone, pseudo, nom et prénom) sur un PC de
 l'école. L'outil rebondit d'une information à l'autre et reconstitue sa fiche
 de vie à partir de ce qui est public et légal, avec un plan d'action
-(`docs/DECISIONS.md`, T1). Le moteur d'enquête, le formulaire
-et l'écran de la fiche (la piste) sont en place (T20).
+(`docs/DECISIONS.md`, T1). Le moteur d'enquête, l'accueil (saisie, enquête,
+cartes à confirmer) et la page des résultats sont en place (T23, T24).
 
 Projet scolaire mené par deux élèves qui veulent apprendre : en codant, explique
 le pourquoi de chaque choix (pattern, bibliothèque, structure) en quelques

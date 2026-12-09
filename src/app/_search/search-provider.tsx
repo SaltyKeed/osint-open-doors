@@ -3,7 +3,7 @@
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import type { InvestigationEvent } from "@/server/investigation";
 import { EMPTY_DRAFT, type Draft } from "./form";
-import { nextRound, type SearchInput } from "./rounds";
+import { answerCards, nextRound, type SearchInput } from "./rounds";
 import { runSearch, type SearchOutcome } from "./run-search";
 
 export type SearchStatus = "idle" | "running" | Exclude<SearchOutcome, "aborted">;
@@ -19,6 +19,16 @@ interface Search {
   toggle(card: string): void;
   /** Starts the next round with the ticked cards (T9). */
   continueSearch(): void;
+  /** "Aucun n'est à moi": the cards leave the screen, no request is sent. */
+  dropCards(): void;
+  /** The same input again, after the server did not answer. */
+  retry(): void;
+  /** 1 for the first round, 2 for the second... (T24). */
+  round: number;
+  /** Index in `events` where the current round starts: the globe and the round's summary read from there. */
+  roundStart: number;
+  /** Cards the visitor ticked, over every round. */
+  recognized: number;
   /** True while the welcome screen holds something typed: its state is local, the idle timer reads this flag. */
   screenHasData: boolean;
   setScreenHasData(hasData: boolean): void;
@@ -37,6 +47,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<InvestigationEvent[]>([]);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [screenHasData, setScreenHasData] = useState(false);
+  const [round, setRound] = useState(1);
+  const [roundStart, setRoundStart] = useState(0);
+  const [recognized, setRecognized] = useState(0);
   // The request in progress: a new search cancels it.
   const controller = useRef<AbortController | null>(null);
   const firstInput = useRef<SearchInput | null>(null);
@@ -57,7 +70,14 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     firstInput.current = input;
     confirmedAccounts.current = [];
     setEvents([]);
+    setRound(1);
+    setRoundStart(0);
+    setRecognized(0);
     void run({ ...input });
+  }
+
+  function retry() {
+    if (firstInput.current) start(firstInput.current);
   }
 
   function toggle(card: string) {
@@ -71,15 +91,40 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
   function continueSearch() {
     if (!firstInput.current) return;
-    const round = nextRound({ input: firstInput.current, events, ticked, confirmedAccounts: confirmedAccounts.current });
-    confirmedAccounts.current = round.confirmedAccounts;
-    setEvents(round.events);
-    void run(round.body);
+    const next = nextRound({ input: firstInput.current, events, ticked, confirmedAccounts: confirmedAccounts.current });
+    confirmedAccounts.current = next.confirmedAccounts;
+    setEvents(next.events);
+    setRound((n) => n + 1);
+    setRoundStart(next.events.length);
+    setRecognized((n) => n + ticked.size);
+    void run(next.body);
+  }
+
+  function dropCards() {
+    // The same events as a next round with nothing ticked: the cards are dropped, nothing is searched (T9).
+    setEvents((current) => answerCards(current, new Set()));
+    setTicked(new Set());
   }
 
   return (
     <SearchContext
-      value={{ draft, setDraft, status, events, ticked, start, toggle, continueSearch, screenHasData, setScreenHasData }}
+      value={{
+        draft,
+        setDraft,
+        status,
+        events,
+        ticked,
+        start,
+        toggle,
+        continueSearch,
+        dropCards,
+        retry,
+        round,
+        roundStart,
+        recognized,
+        screenHasData,
+        setScreenHasData,
+      }}
     >{children}</SearchContext>
   );
 }

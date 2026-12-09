@@ -1920,3 +1920,56 @@ aucun. Un champ unique coupé au premier espace donnait « De » comme prénom �
 liste des services, lue dans `SERVICES`, la même que sur `/osint`. Le visiteur
 sait où part son email avant de cocher la case. La carte s'ouvre au clavier et
 se ferme avec Échap (Popover de Radix).
+
+## T24. Résultats par thème, enquête complète sur l'accueil
+
+Date : 2026-12-09
+
+Les tests de #34 et la relecture de #128 ont montré trois problèmes : `/osint`
+pouvait relancer une recherche, le deuxième tour ne se voyait pas (les cartes
+n'étaient que sur `/osint`, et rien ne disait ce que le tour avait donné), et
+la piste de T20, rangée par saisie puis par source, était difficile à lire
+pour un visiteur. Le détail est dans
+`superpowers/specs/2026-12-09-resultats-design.md` (issue #129).
+
+### Où se passe l'enquête
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Tout sur l'accueil, `/osint` en lecture seule (retenu)** | Un seul endroit lance une requête ; le visiteur voit partir ses données sur le globe, au deuxième tour aussi ; l'étape « Est-ce bien toi ? » est visible. | Le panneau de l'accueil doit tenir la liste des cartes (elle défile). |
+| Cartes et deuxième tour sur `/osint` (T20) | Rien à changer. | Le visiteur croit l'enquête finie et ne voit jamais le deuxième tour. |
+
+L'accueil a quatre étapes : saisie, enquête, « Est-ce bien toi ? », résultats.
+Les cartes sont en trois groupes (annuaire, pages web, comptes).
+« Aucun n'est à moi » retire les cartes sans requête. Un tour peut amener de
+nouvelles cartes, sans limite de tours. Après chaque tour, l'accueil dit ce
+qu'il a ajouté. Au deuxième tour, les arcs du globe repartent de zéro et ne
+montrent que les services de ce tour. Une saisie refusée par le serveur ramène
+au formulaire avec les valeurs gardées, et « Réessayer » relance la même
+saisie si le serveur ne répond pas. L'accueil reprend l'état de la recherche
+quand le visiteur revient d'un labo.
+
+### Présenter les résultats
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Par thème, avec « Trouvé grâce à » sous chaque valeur (retenu)** | Un visiteur pense « mon adresse est publique », pas « search.ch a répondu » ; le chemin de T20 reste visible en une ligne. | Revient sur T20. |
+| Piste par saisie puis par source (T20) | Montre comment l'outil rebondit. | Statuts techniques et « À faire » répété sous chaque source. |
+| Dix catégories de la fiche | Suit `CADRAGE.md`. | Trop de blocs pour un stand. |
+
+Six thèmes (`src/shared/themes.ts`) : où te joindre et te trouver, qui tu es,
+tes comptes, tes fuites, ce que le web dit de toi, tes proches. Les mêmes
+thèmes servent à l'accueil et à `/osint`. Chaque thème a une petite jauge :
+une pastille par champ qu'une source peut remplir. Le pourcentage global sur
+30 champs n'est plus affiché ailleurs que dans `/dev` : beaucoup de champs
+n'ont pas de source, et un petit pourcentage ferait croire au visiteur qu'il
+est peu exposé.
+
+Le plan d'action est dans une colonne à droite, fixe pendant le défilement :
+« Commence par » avec les trois premiers gestes, puis les autres actions par
+niveau (Urgent, Important, À revoir). Il n'y a pas de bouton « tout montrer » :
+quelqu'un peut regarder l'écran par-dessus l'épaule du visiteur. Le bouton
+« voir » de chaque valeur dit quel champ il montre, pour un lecteur d'écran.
+
+`buildTrail` (`src/shared/trail.ts`), le formulaire de `/osint` et la piste
+sont supprimés. La console `/dev` garde son formulaire et ses cartes.

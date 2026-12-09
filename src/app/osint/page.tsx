@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/site/page-shell";
-import { SearchForm } from "./search-form";
-import { TrailView } from "./trail-view";
+import { ResultsView } from "./results-view";
 
 export const metadata: Metadata = { title: "OSINT" };
 
+/** Read only (T24): the search runs on the welcome screen; this page shows what it found and what to do. */
 export default function OsintPage() {
   return (
     <PageShell
-      title="Ta piste détaillée"
-      intro="Chaque information trouvée, la source qui l'a donnée et ce que tu peux faire pour la retirer."
+      title="Tes résultats"
+      intro="Ce qu'on a trouvé de public sur toi, d'où ça vient et ce que tu peux faire pour le retirer."
+      width="full"
     >
-      <div className="flex flex-col gap-8">
-        <SearchForm />
-        <TrailView />
-      </div>
+      <ResultsView />
     </PageShell>
   );
 }
