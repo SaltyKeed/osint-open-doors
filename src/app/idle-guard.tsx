@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { dialogClass } from "./erase-dialog";
 import { hasVisitorData, idleStep } from "./_search/idle";
 import { useSearch } from "./_search/search-provider";
 import { eraseAll } from "./site-header";
@@ -14,7 +16,7 @@ const TICK_MS = 1000;
  */
 export function IdleGuard(): ReactNode {
   const pathname = usePathname();
-  const { draft, events } = useSearch();
+  const { draft, events, screenHasData } = useSearch();
   const dialog = useRef<HTMLDialogElement>(null);
   const lastActivity = useRef(0);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
@@ -25,8 +27,8 @@ export function IdleGuard(): ReactNode {
 
   useEffect(() => {
     visitedLab.current ||= pathname.startsWith("/labos/");
-    hasData.current = hasVisitorData(pathname, draft, events.length, visitedLab.current);
-  }, [pathname, draft, events.length]);
+    hasData.current = screenHasData || hasVisitorData(pathname, draft, events.length, visitedLab.current);
+  }, [pathname, draft, events.length, screenHasData]);
 
   // Uses only refs and a state setter: the listeners set up once can keep the first version.
   function stillHere() {
@@ -90,18 +92,18 @@ export function IdleGuard(): ReactNode {
       aria-describedby="idle-timer"
       // Escape, or a close request without a key (back gesture), counts as an answer.
       onCancel={stillHere}
-      className="m-auto max-w-sm rounded border border-zinc-400 bg-white p-6 text-zinc-900 backdrop:bg-black/50 dark:bg-zinc-900 dark:text-zinc-100"
+      className={dialogClass}
     >
-      <p id="idle-title" className="mb-2 font-semibold">
+      <p id="idle-title" className="mb-2 font-display text-[28px] font-semibold tracking-[-0.015em]">
         Tu es encore là ?
       </p>
-      <p id="idle-timer" role="timer" className="mb-4">
+      <p id="idle-timer" role="timer" className="mb-6 text-[18px] text-text-2">
         Tes données seront effacées dans {secondsLeft ?? 0} secondes.
       </p>
       {/* onClick too: a screen reader can send a click without a pointer or key event. */}
-      <button type="button" autoFocus onClick={stillHere} className="rounded bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">
+      <Button type="button" autoFocus onClick={stillHere}>
         Je suis encore là
-      </button>
+      </Button>
     </dialog>
   );
 }

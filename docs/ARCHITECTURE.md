@@ -143,7 +143,9 @@ dossier dans `providers/` et une ligne dans `registry.ts`.
 ```text
 src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
-│   ├── page.tsx                  ← accueil : OSINT et LABOS (T19)
+│   ├── page.tsx                  ← accueil OSINT : saisie, enquête en direct, fiche de vie (T23)
+│   ├── not-found.tsx             ← page introuvable (aussi /dev en production)
+│   ├── globals.css               ← jetons du design (couleurs, rayons, ombres) pour Tailwind (T23)
 │   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
 │   ├── erase-dialog.tsx          ← confirmation d'effacement dans un <dialog> (T20)
 │   ├── idle-guard.tsx            ← minuteur d'inactivité et avertissement (T20)
@@ -192,14 +194,26 @@ src/
 │   └── env.ts                    ← clés d'API lues et validées par zod (seul accès à process.env)
 │
 ├── shared/                       ← code sans clé ni réseau, partagé par le navigateur et le serveur (sans `server-only`, T12)
-│   ├── services.ts               ← services qui reçoivent les données, un par source (T20)
+│   ├── services.ts               ← services qui reçoivent les données, un par source : champs reçus, siège (T20, T23)
+│   ├── phone.ts                  ← normalizeSwissPhone : une règle pour le moteur et l'écran d'accueil
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
 │   ├── account-address.ts        ← comparedAccountAddress : un même compte écrit de deux façons, comparé pareil par le moteur et l'écran (T15)
 │   ├── masking.ts                ← maskValue : masquage des valeurs, fait dans le navigateur (T20)
 │   ├── trail.ts                  ← buildTrail : la piste, groupée par identifiant puis par source (T20)
 │   └── summary.ts                ← summarize : taux de remplissage, plan d'action, gestes de « Maintenant » (T12, T20)
 │
-├── components/                   ← UI (shadcn/ui + composants maison)
+├── components/                   ← UI (T23)
+│   ├── ui/                       ← composants shadcn/ui copiés : bouton, case à cocher, champ
+│   ├── site/                     ← logo, menu OSINT / LABOS, cadre des pages, panneau
+│   └── intake/                   ← écran d'accueil : globe, formulaire, étapes, fiche de vie
+│
+├── lib/                          ← code du navigateur sans état (T23)
+│   ├── validation.ts             ← règles des champs de l'accueil (handoff, prénom et nom ensemble)
+│   ├── globe-data.ts             ← contours des continents, point de Neuchâtel (handoff)
+│   ├── globe-renderer.ts         ← dessin du globe dans un canvas 2D (handoff)
+│   ├── globe-arcs.ts             ← arcs vers le siège des services et liste des sources, suivant leurs réponses (T23)
+│   ├── intake-search.ts          ← saisie de l'accueil vers /api/search, comptes de la fiche, valeurs masquées
+│   └── utils.ts                  ← cn : fusion des classes Tailwind
 └── tests/
     ├── fixtures/                 ← réponses d'API fictives (jamais de vraies données)
     └── server-only-stub.ts       ← remplace `server-only` dans les tests
@@ -446,8 +460,8 @@ correspondante.
 | --- | --- | --- |
 | Framework | Next.js (App Router) | [D1](DECISIONS.md#d1-framework-front-et-serveur) |
 | Langage | TypeScript (mode strict) | [D2](DECISIONS.md#d2-langage) |
-| UI | Tailwind CSS, shadcn/ui | [D3](DECISIONS.md#d3-ui-et-style) |
-| Animations | Framer Motion | [D4](DECISIONS.md#d4-animations) |
+| UI | Tailwind CSS, shadcn/ui (Radix, lucide-react), polices Inter, Space Grotesk et JetBrains Mono | [D3](DECISIONS.md#d3-ui-et-style), [T23](DECISIONS.md#t23-design-de-lécran-daccueil-appliqué-à-tout-le-site) |
+| Animations | Motion (ex-Framer Motion) ; globe en canvas 2D | [D4](DECISIONS.md#d4-animations), [T23](DECISIONS.md#t23-design-de-lécran-daccueil-appliqué-à-tout-le-site) |
 | Validation | zod | [D5](DECISIONS.md#d5-validation-des-données) |
 | Solidité des mots de passe (labo) | zxcvbn-ts, dictionnaires français et anglais | [T22](DECISIONS.md#t22-labo-des-mots-de-passe--moteur-de-solidité) |
 | Tests | Vitest | [D6](DECISIONS.md#d6-tests) |

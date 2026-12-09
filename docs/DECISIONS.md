@@ -1825,3 +1825,98 @@ Le service n'est pas ajouté à `src/shared/services.ts`. Cette liste est celle
 des services de la fiche, affichée avant son consentement, et un test l'aligne
 sur les sources de l'enquête. Le labo annonce lui-même ce qui part, à côté du
 bouton. Le service est décrit dans `SOURCES.md`, section 11.
+
+## T23. Design de l'écran d'accueil, appliqué à tout le site
+
+Date : 2026-12-09
+
+Un handoff de design décrit l'écran d'accueil de la partie OSINT, fait pour
+l'écran du stand (1920 x 1080). Il contient des maquettes, des jetons de style
+(couleurs, rayons, ombres) et le code du globe. Il reste hors du dépôt : le
+code suit ses valeurs, et ses fichiers `src/lib/` sont copiés. Les champs de
+`validation.ts` et les arcs du globe ont ensuite été changés à la revue (voir
+plus bas).
+
+L'accueil (`/`) a trois étapes dans le même panneau : la saisie, l'enquête en
+direct, puis la fiche de vie. Le bouton lance la vraie recherche, celle de
+`/osint`, dans la mise en page commune (T20). La fiche compte ce qui est trouvé
+en quatre blocs et renvoie à `/osint` pour la piste et le plan d'action. Les
+mêmes jetons, polices et composants sont appliqués aux autres pages : `/osint`,
+`/labos`, le labo des mots de passe, `/dev`, la page introuvable et les deux
+fenêtres d'effacement.
+
+### Taille de l'écran
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Scène de 1920 x 1080 mise à l'échelle de la fenêtre (retenu)** | Même rendu que les maquettes sur le stand, un portable ou avec le zoom de Windows ; aucun défilement. | Sur un petit écran, le texte devient petit. |
+| Mise en page adaptative | Lisible sur tous les écrans. | Une deuxième mise en page à dessiner et à tester ; s'écarte des maquettes. |
+| Taille fixe de 1920 x 1080 | Le plus simple. | Coupé et à faire défiler sur un portable. |
+
+La mise à l'échelle concerne seulement l'accueil. Les autres pages sont des
+pages de lecture, en largeur limitée, qui s'adaptent à l'écran.
+
+### Globe
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Canvas 2D du handoff (retenu)** | Fourni et réglé par le design ; aucune dépendance ; une image fixe si le visiteur demande moins d'animations. | Projection dessinée à la main, moins de liberté qu'une scène 3D. |
+| three.js, comme le prototype `sandbox-v1` | Vraie 3D, lumières. | Une dépendance lourde ; à refaire pour suivre les maquettes. |
+| Image fixe | Le plus léger. | Les arcs qui suivent la saisie disparaissent. |
+
+Les arcs du handoff allaient vers des villes choisies pour le décor (Dublin,
+Moscou, Lagos…). Ils vont maintenant vers le siège des services qui reçoivent
+les informations, noté dans `src/shared/services.ts` avec sa source dans
+`SOURCES.md`, section 12 (revue de la PR #128). Pendant la saisie, un arc
+apparaît pour chaque service qui recevra un champ valide. Pendant l'enquête, il
+devient plein quand sa source répond (`source-done`) et rouge quand elle échoue
+(`source-failed`). La liste sous le globe donne les vrais noms des services et
+leur ville. Un service sans lieu sûr (XposedOrNot) ou réparti sur des centaines
+de sites (WhatsMyName, Maigret) n'a pas d'arc mais reste dans la liste.
+
+À la deuxième relecture, Maigret a reçu des arcs vers le siège de six grands
+réseaux de sa liste : Facebook, YouTube, X (Twitter), Pinterest, Snapchat et
+Telegram. Ce sont les réseaux gardés dans `maigret/sites.json` après une
+vérification réelle (T15) ; TikTok en fait partie mais n'a pas de siège unique.
+Ils sont notés dans `services.ts` (`sites`, nom exact de la liste, vérifié par
+un test). Ces arcs suivent l'état de Maigret : Maigret ne dit pas au globe
+quel site a répondu. Un test vérifie aussi que chaque champ de `takes` est
+nommé dans `receives`, le texte du consentement. Quand deux sièges sont tout
+proches (San Francisco, Menlo Park, San Bruno), seule la première ville est
+écrite sur le globe.
+
+### Composants
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Composants shadcn/ui copiés à la main (retenu)** | Même principe que D3 ; seulement les composants utilisés (bouton, case à cocher, champ). | Pas de mise à jour automatique. |
+| `npx shadcn init` | Installation guidée. | Réécrit `globals.css` et remplace des jetons du handoff (`--color-input`). |
+
+Les dépendances ajoutées sont celles des composants shadcn/ui :
+`class-variance-authority`, `clsx`, `tailwind-merge`, `radix-ui` (case à
+cocher, `Slot`), `lucide-react` (icônes) et `motion` (nouveau nom de Framer
+Motion, D4). Les versions sont fixées, comme pour zxcvbn-ts (T22).
+
+Inter, Space Grotesk et JetBrains Mono sont chargées par `next/font/google`.
+Les fichiers sont téléchargés au build et servis par le site : le navigateur du
+visiteur n'appelle pas Google.
+
+### Confidentialité
+
+L'écran garde la saisie dans l'état de son composant : rien dans l'adresse, le
+stockage du navigateur, les cookies ou la console. Les valeurs reprises dans la
+fiche sont masquées comme sur la piste. Le minuteur d'inactivité (T20) sait
+qu'il y a des données à effacer dès qu'un champ est rempli.
+
+L'écran demande seulement ce que le moteur utilise : email, téléphone, pseudo,
+prénom et nom. La localité et la date de naissance du handoff sont retirées :
+elles n'étaient pas envoyées, et demander une donnée pour rien va contre le
+principe de collecter le minimum que l'outil enseigne. Le prénom et le nom sont
+deux champs, comme sur `/osint`, avec la même règle : les deux ensemble ou
+aucun. Un champ unique coupé au premier espace donnait « De » comme prénom à
+« De Oliveira Jorge Tiago ».
+
+À côté du consentement, un bouton « i » (« Qui reçoit tes infos ? ») ouvre la
+liste des services, lue dans `SERVICES`, la même que sur `/osint`. Le visiteur
+sait où part son email avant de cocher la case. La carte s'ouvre au clavier et
+se ferme avec Échap (Popover de Radix).

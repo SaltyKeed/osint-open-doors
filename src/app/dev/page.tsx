@@ -12,12 +12,12 @@ export default function DevPage() {
   if (!isDevConsoleEnabled()) notFound();
   const sources = SOURCES.map((s) => ({ id: s.id, accepts: [...s.accepts] }));
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-10 p-6 font-sans text-sm">
-      <h1 className="text-2xl font-semibold">Console de test</h1>
+    <main className="mx-auto w-full max-w-[1240px] space-y-10 px-6 pt-14 pb-24 text-[15px] md:px-12">
+      <h1 className="font-display text-[44px] leading-[1.02] font-semibold tracking-[-0.03em]">Console de test</h1>
       <DevConsole sources={sources} />
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Enquête complète</h2>
-        <p className="text-zinc-600">
+        <h2 className="font-display text-[28px] font-semibold">Enquête complète</h2>
+        <p className="text-label">
           Appelle <code>/api/search</code> comme le formulaire du visiteur et affiche les événements du
           moteur, sans la réponse brute.
         </p>

@@ -3,6 +3,10 @@
 import type { ReactNode } from "react";
 import type { Finding } from "@/server/domain/finding";
 import { isWebAddress } from "@/shared/masking";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { textLink } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { searchView } from "./rounds";
 import { useSearch } from "./search-provider";
 
@@ -13,62 +17,78 @@ export function CardsToConfirm({ button }: { button: string }): ReactNode {
   if (status !== "done" || cards.length === 0) return null;
 
   return (
-    <fieldset className="space-y-2 rounded border border-zinc-300 p-4">
-      <legend className="font-medium">Ces comptes ou fiches sont peut-être à toi. Coche les tiens, puis continue.</legend>
-      {cards.map((card) => {
+    <fieldset className="relative flex flex-col gap-3 rounded-panel border border-line bg-panel p-6 shadow-[var(--shadow-panel)] md:p-10">
+      <legend className="float-left mb-3 w-full font-display text-[24px] leading-[1.25] font-semibold md:text-[28px]">
+        Ces comptes ou fiches sont peut-être à toi. Coche les tiens, puis continue.
+      </legend>
+      {cards.map((card, index) => {
         // An account (F2) or a web page found by a dork (G1, G3, I3...): both show an address to open.
         const account = card.findings.find((f) => f.field === "F2" || f.page);
         const valueOf = (field: Finding["field"]) => card.findings.find((f) => f.field === field)?.value;
         return (
-          <label key={card.key} className="flex flex-wrap items-center gap-2">
-            <input type="checkbox" checked={ticked.has(card.key)} onChange={() => toggle(card.key)} />
-            {account ? (
-              <>
-                {account.profile?.photo && (
-                  // A plain <img>: the photo comes from a site we do not know in advance, so next/image cannot be
-                  // configured for it. No referrer: the address of the account page is not sent to the image host (T10).
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={account.profile.photo}
-                    alt={account.profile.name ?? "Photo du compte"}
-                    width={48}
-                    height={48}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="h-12 w-12 rounded object-cover"
-                  />
-                )}
-                {account.profile?.name && <span className="font-medium">{account.profile.name}</span>}
-                {account.page && <span className="font-medium">{account.page.title}</span>}
-                {isWebAddress(account.value) ? (
-                  <a href={account.value} target="_blank" rel="noreferrer" className="break-all text-blue-800 underline">
-                    {account.value}
-                  </a>
-                ) : (
-                  <span>{account.value}</span>
-                )}
-              </>
-            ) : (
-              <>
-                <span className="font-medium">{valueOf("A1")}</span>
-                {valueOf("B3") && <span>{valueOf("B3")}</span>}
-                {valueOf("C1") && !valueOf("B3") && <span>{valueOf("C1")}</span>}
-              </>
+          // The label sits beside the box, not around it: the same pattern as the consent of the forms.
+          <div
+            key={card.key}
+            className={cn(
+              "flex items-center gap-3 rounded-xl border border-line bg-[#0a0b0f] px-5 py-4 text-[17px] transition-colors",
+              "hover:border-line-strong has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent/8",
             )}
-          </label>
+          >
+            <Checkbox id={`card-${index}`} checked={ticked.has(card.key)} onCheckedChange={() => toggle(card.key)} />
+            <label htmlFor={`card-${index}`} className="flex min-w-0 cursor-pointer flex-wrap items-center gap-3">
+              {account ? (
+                <>
+                  {account.profile?.photo && (
+                    // A plain <img>: the photo comes from a site we do not know in advance, so next/image cannot be
+                    // configured for it. No referrer: the address of the account page is not sent to the image host (T10).
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={account.profile.photo}
+                      alt={account.profile.name ?? "Photo du compte"}
+                      width={48}
+                      height={48}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-12 w-12 rounded-lg border border-line object-cover"
+                    />
+                  )}
+                  {account.profile?.name && <span className="font-semibold">{account.profile.name}</span>}
+                  {account.page && <span className="font-semibold">{account.page.title}</span>}
+                  {isWebAddress(account.value) ? (
+                    <a
+                      href={account.value}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(textLink, "font-mono text-[15px] break-all")}
+                    >
+                      {account.value}
+                    </a>
+                  ) : (
+                    <span className="font-mono text-[15px] text-text-2">{account.value}</span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold">{valueOf("A1")}</span>
+                  {valueOf("B3") && <span className="text-text-2">{valueOf("B3")}</span>}
+                  {valueOf("C1") && !valueOf("B3") && <span className="text-text-2">{valueOf("C1")}</span>}
+                </>
+              )}
+            </label>
+          </div>
         );
       })}
-      <button
+      <Button
         type="button"
+        className="mt-3 self-start"
         onClick={() => {
           // This button disappears while the round runs: the focus goes to the trail, when the page has one.
           document.getElementById("trail-title")?.focus();
           continueSearch();
         }}
-        className="rounded bg-zinc-900 px-4 py-2 text-white"
       >
         {button}
-      </button>
+      </Button>
     </fieldset>
   );
 }

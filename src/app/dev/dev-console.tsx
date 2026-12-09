@@ -23,9 +23,9 @@ export const FIELDS = [
 ] as const;
 
 const STATUS_STYLE: Record<SourceReport["status"], string> = {
-  ok: "bg-green-100 text-green-900",
-  error: "bg-red-100 text-red-900",
-  skipped: "bg-zinc-200 text-zinc-800",
+  ok: "bg-accent/15 text-accent-soft",
+  error: "bg-danger/15 text-danger",
+  skipped: "bg-surface-2 text-label",
 };
 
 const COLUMNS = ["Fiche", "Champ", "Valeur", "Détails", "Nouveaux identifiants"];
@@ -76,14 +76,14 @@ export function DevConsole({ sources }: { sources: SourceInfo[] }) {
   return (
     <section className="space-y-6">
       <header>
-        <h2 className="text-xl font-semibold">Sources une par une</h2>
-        <p className="text-zinc-600">
+        <h2 className="font-display text-[24px] font-semibold">Sources une par une</h2>
+        <p className="text-label">
           Outil de développement, disponible uniquement avec <code>npm run dev</code>. Rien n&apos;est
           enregistré : recharger la page efface tout.
         </p>
       </header>
 
-      <form onSubmit={onSubmit} className="space-y-4 rounded border border-zinc-300 p-4">
+      <form onSubmit={onSubmit} className="space-y-4 rounded-panel border border-line bg-panel p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELDS.map((field) => (
             <label key={field.name} className="flex flex-col gap-1">
@@ -92,7 +92,7 @@ export function DevConsole({ sources }: { sources: SourceInfo[] }) {
                 name={field.name}
                 type={field.type}
                 autoComplete="off"
-                className="rounded border border-zinc-400 px-2 py-1"
+                className="rounded-field border border-line-input bg-input px-3 py-2 font-mono text-text outline-none focus:border-accent focus:shadow-[var(--ring-focus)]"
               />
             </label>
           ))}
@@ -105,7 +105,7 @@ export function DevConsole({ sources }: { sources: SourceInfo[] }) {
             <label key={s.id} className="flex items-center gap-2">
               <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} />
               <span className="font-mono">{s.id}</span>
-              <span className="text-zinc-600">(accepte : {s.accepts.join(", ")})</span>
+              <span className="text-label">(accepte : {s.accepts.join(", ")})</span>
             </label>
           ))}
         </fieldset>
@@ -118,21 +118,21 @@ export function DevConsole({ sources }: { sources: SourceInfo[] }) {
         <button
           type="submit"
           disabled={loading || selected.size === 0}
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50"
+          className="rounded-button border border-line-strong bg-surface-2 px-5 py-2.5 font-semibold text-text hover:border-placeholder disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-accent-text"
         >
           {loading ? "Recherche en cours…" : "Lancer la recherche"}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded bg-red-100 p-3 text-red-900">
+        <p role="alert" className="rounded-field border border-danger/50 bg-danger/10 p-3 text-text">
           {error}
         </p>
       )}
 
       {result && (
         <section className="space-y-4" aria-live="polite">
-          <details className="rounded border border-zinc-300 p-3">
+          <details className="rounded-panel border border-line bg-panel p-3">
             <summary className="cursor-pointer font-medium">Requête normalisée par le schéma</summary>
             <pre className="mt-2 overflow-auto text-xs">{JSON.stringify(result.query, null, 2)}</pre>
           </details>
@@ -159,15 +159,15 @@ function details(field: SourceField): string {
 
 function SourceBlock({ report }: { report: SourceReport }) {
   return (
-    <article className="space-y-3 rounded border border-zinc-300 p-4">
+    <article className="space-y-3 rounded-panel border border-line bg-panel p-4">
       <header className="flex flex-wrap items-center gap-3">
         <h2 className="font-mono text-base font-semibold">
           {report.id}
-          {report.input && <span className="font-normal text-zinc-600"> ← {report.input}</span>}
+          {report.input && <span className="font-normal text-label"> ← {report.input}</span>}
         </h2>
         <span className={`rounded px-2 py-0.5 text-xs ${STATUS_STYLE[report.status]}`}>{report.status}</span>
-        <span className="text-zinc-600">{report.durationMs} ms</span>
-        {report.message && <span className="text-zinc-700">{report.message}</span>}
+        <span className="text-label">{report.durationMs} ms</span>
+        {report.message && <span className="text-text-2">{report.message}</span>}
       </header>
 
       {report.status === "ok" && (
@@ -177,10 +177,10 @@ function SourceBlock({ report }: { report: SourceReport }) {
             {report.records.length > 0 && (
               <div className="mt-2 max-h-96 overflow-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 bg-zinc-100 text-zinc-900">
+                  <thead className="sticky top-0 bg-surface-2 text-text">
                     <tr>
                       {COLUMNS.map((column) => (
-                        <th key={column} className="border-b border-zinc-300 px-2 py-1">
+                        <th key={column} className="border-b border-line px-2 py-1">
                           {column}
                         </th>
                       ))}
@@ -189,7 +189,7 @@ function SourceBlock({ report }: { report: SourceReport }) {
                   <tbody>
                     {report.records.flatMap((record, r) =>
                       record.fields.map((field, f) => (
-                        <tr key={`${r}-${f}`} className="border-b border-zinc-200">
+                        <tr key={`${r}-${f}`} className="border-b border-line-soft">
                           <td className="px-2 py-1">
                             {r + 1}
                             {record.about === "relative" && " (proche)"}
@@ -222,7 +222,7 @@ function SourceBlock({ report }: { report: SourceReport }) {
 
           <details>
             <summary className="cursor-pointer font-medium">Réponse brute de l&apos;API</summary>
-            <pre className="mt-2 max-h-[32rem] overflow-auto rounded bg-zinc-100 p-2 text-xs text-zinc-900">
+            <pre className="mt-2 max-h-[32rem] overflow-auto rounded-field border border-line bg-[#0a0b0f] p-3 text-xs text-text-2">
               {JSON.stringify(report.raw, null, 2)}
             </pre>
           </details>
