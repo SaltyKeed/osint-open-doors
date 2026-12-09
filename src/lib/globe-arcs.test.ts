@@ -20,7 +20,21 @@ describe("fieldsOf", () => {
 describe("arcsFor", () => {
   it("draws one arc per located service, always in the same order", () => {
     const cities = arcsFor(new Set(), []).map((a) => a.city);
-    expect(cities).toEqual(["San Francisco", "Tel Aviv", "San Francisco", "New York", "Zurich"]);
+    expect(cities).toEqual([
+      "San Francisco",
+      "Tel Aviv",
+      "San Francisco",
+      "New York",
+      "Zurich",
+      ...["Menlo Park", "San Bruno", "Bastrop", "San Francisco", "Santa Monica", "Dubaï"],
+    ]);
+  });
+
+  it("lights the arcs of the big sites of Maigret with Maigret, and follows its answer", () => {
+    expect(stateOf(arcsFor(new Set(["email"]), []), "Dubaï")).toEqual(["off"]);
+    expect(stateOf(arcsFor(new Set(["pseudo"]), []), "Dubaï")).toEqual(["on"]);
+    expect(stateOf(arcsFor(new Set(["pseudo"]), [done("maigret")]), "Dubaï")).toEqual(["done"]);
+    expect(stateOf(arcsFor(new Set(["pseudo"]), [failed("maigret")]), "Menlo Park")).toEqual(["failed"]);
   });
 
   it("lights the services that receive a typed field, and only them", () => {
@@ -34,7 +48,8 @@ describe("arcsFor", () => {
     const arcs = arcsFor(new Set(["email"]), [done("hudsonrock"), failed("tavily")]);
     expect(stateOf(arcs, "Tel Aviv")).toEqual(["done"]);
     expect(stateOf(arcs, "New York")).toEqual(["failed"]);
-    expect(stateOf(arcs, "San Francisco")).toEqual(["on", "on"]);
+    // Gravatar and GitHub; Pinterest, checked by Maigret with the pseudo only, stays off.
+    expect(stateOf(arcs, "San Francisco")).toEqual(["on", "on", "off"]);
   });
 
   it("counts a source as answered once one of its searches answered, even if another failed", () => {

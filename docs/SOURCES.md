@@ -312,6 +312,10 @@ service qui reçoit une information du visiteur (T23). Le lieu est noté dans
 `src/shared/services.ts` (`place`). Un service sans lieu sûr n'a pas d'arc : il
 reste dans la liste sous le globe et dans le consentement.
 
+Maigret teste 1876 sites. Il a un arc vers le siège de six grands réseaux de
+sa liste (`sites`) : ceux gardés dans `maigret/sites.json` après une
+vérification réelle (T15). Ces arcs suivent l'état de Maigret.
+
 | Service | Lieu de l'arc | Source |
 | --- | --- | --- |
 | Gravatar | San Francisco, siège d'Automattic, qui l'exploite | [Automattic, Wikipedia](https://en.wikipedia.org/wiki/Automattic) |
@@ -320,4 +324,11 @@ reste dans la liste sous le globe et dans le consentement.
 | Tavily | New York | [Insight Partners, levée de fonds de Tavily](https://www.insightpartners.com/ideas/tavily-raises-25-million-to-power-the-internet-of-agents/) |
 | search.ch | Zurich, Swisscom Directories AG | [À propos de search.ch](https://search.ch/about.fr.html) |
 | XposedOrNot | Pas d'arc : aucune source sûre trouvée. Une copie de sa page LinkedIn indique Chennai (Inde), sans confirmation. | Aucune |
-| WhatsMyName, Maigret, pages des comptes trouvés | Pas d'arc : des centaines de sites, dans de nombreux pays | Aucune |
+| Facebook (Maigret) | Menlo Park, siège de Meta | [Meta Platforms, Wikipedia](https://en.wikipedia.org/wiki/Meta_Platforms) |
+| YouTube (Maigret) | San Bruno | [YouTube, Wikipedia](https://en.wikipedia.org/wiki/YouTube) |
+| Twitter (Maigret) | Bastrop (Texas), siège de X Corp. depuis 2024 | [X Corp., Wikipedia](https://en.wikipedia.org/wiki/X_Corp.) |
+| Pinterest (Maigret) | San Francisco | [Pinterest, Wikipedia](https://en.wikipedia.org/wiki/Pinterest) |
+| Snapchat (Maigret) | Santa Monica, siège de Snap Inc. | [Snap Inc., Wikipedia](https://en.wikipedia.org/wiki/Snap_Inc.) |
+| Telegram (Maigret) | Dubaï | [Page de presse de Telegram](https://telegram.org/press) |
+| TikTok (Maigret) | Pas d'arc : pas de siège unique (Los Angeles et Singapour) | Aucune |
+| WhatsMyName, autres sites de Maigret, pages des comptes trouvés | Pas d'arc : des centaines de sites, dans de nombreux pays | Aucune |

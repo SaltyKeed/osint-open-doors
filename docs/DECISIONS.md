@@ -1874,6 +1874,17 @@ devient plein quand sa source répond (`source-done`) et rouge quand elle échou
 leur ville. Un service sans lieu sûr (XposedOrNot) ou réparti sur des centaines
 de sites (WhatsMyName, Maigret) n'a pas d'arc mais reste dans la liste.
 
+À la deuxième relecture, Maigret a reçu des arcs vers le siège de six grands
+réseaux de sa liste : Facebook, YouTube, X (Twitter), Pinterest, Snapchat et
+Telegram. Ce sont les réseaux gardés dans `maigret/sites.json` après une
+vérification réelle (T15) ; TikTok en fait partie mais n'a pas de siège unique.
+Ils sont notés dans `services.ts` (`sites`, nom exact de la liste, vérifié par
+un test). Ces arcs suivent l'état de Maigret : Maigret ne dit pas au globe
+quel site a répondu. Un test vérifie aussi que chaque champ de `takes` est
+nommé dans `receives`, le texte du consentement. Quand deux sièges sont tout
+proches (San Francisco, Menlo Park, San Bruno), seule la première ville est
+écrite sur le globe.
+
 ### Composants
 
 | Option | Avantages | Inconvénients |

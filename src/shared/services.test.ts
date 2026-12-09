@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import maigretList from "../../maigret/sites.json";
 import { SERVICES } from "./services";
 
 beforeEach(() => {
@@ -44,10 +45,27 @@ it("lists in `takes` at least the identifiers each source accepts", async () => 
   }
 });
 
-it("places each service on the globe with a real latitude and longitude", () => {
+it("places each service and each of its sites on the globe with a real latitude and longitude", () => {
   for (const service of Object.values(SERVICES)) {
-    if (!service.place) continue;
-    expect(Math.abs(service.place.lat)).toBeLessThanOrEqual(90);
-    expect(Math.abs(service.place.lon)).toBeLessThanOrEqual(180);
+    for (const place of [service.place, ...(service.sites ?? []).map((site) => site.place)]) {
+      if (!place) continue;
+      expect(Math.abs(place.lat)).toBeLessThanOrEqual(90);
+      expect(Math.abs(place.lon)).toBeLessThanOrEqual(180);
+    }
+  }
+});
+
+it("draws arcs only to sites that Maigret really checks", () => {
+  const checked = Object.keys((maigretList as { sites: Record<string, unknown> }).sites);
+  const drawn = (SERVICES.maigret?.sites ?? []).map((site) => site.name);
+  expect(drawn.length).toBeGreaterThan(0);
+  expect(checked).toEqual(expect.arrayContaining(drawn));
+});
+
+it("tells the visitor in `receives` each field the arcs show in `takes`", () => {
+  const word = { email: "email", tel: "téléphone", pseudo: "pseudo", nom: "nom" } as const;
+  for (const service of Object.values(SERVICES)) {
+    const words = service.receives.flatMap((text) => text.split(/[\s,']+/));
+    for (const field of service.takes) expect(words, `${service.name} : ${field}`).toContain(word[field]);
   }
 });

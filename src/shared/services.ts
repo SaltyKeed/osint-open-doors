@@ -8,6 +8,12 @@ export interface Place {
   lon: number;
 }
 
+/** A big site of a multi-site source, with its own arc: the name is its key in the source's list (a test checks it). */
+export interface Site {
+  name: string;
+  place: Place;
+}
+
 /** A service that receives information of the visitor: shown before the consent. */
 export interface Service {
   name: string;
@@ -21,6 +27,8 @@ export interface Service {
   takes: readonly SentField[];
   /** Absent when there is no single place: many sites, or no reliable source for it. */
   place?: Place;
+  /** For a source that checks many sites: a few of the best known, drawn as arcs that follow the source. */
+  sites?: readonly Site[];
 }
 
 const SAN_FRANCISCO: Place = { city: "San Francisco", lat: 37.77, lon: -122.42 };
@@ -62,5 +70,20 @@ export const SERVICES: Readonly<Record<string, Service>> = {
     takes: ["tel", "nom"],
     place: { city: "Zurich", lat: 47.38, lon: 8.54 },
   },
-  maigret: { name: "Maigret, 1876 sites", short: "Maigret", receives: ["pseudo", "adresse d'un compte que tu as coché"], takes: ["pseudo"] },
+  maigret: {
+    name: "Maigret, 1876 sites",
+    short: "Maigret",
+    receives: ["pseudo", "adresse d'un compte que tu as coché"],
+    takes: ["pseudo"],
+    // The big social networks kept in maigret/sites.json after a real check (CHECKED_SOCIAL in build_sites.py),
+    // except TikTok: no single headquarters (SOURCES.md, section 12).
+    sites: [
+      { name: "Facebook", place: { city: "Menlo Park", lat: 37.48, lon: -122.15 } },
+      { name: "YouTube", place: { city: "San Bruno", lat: 37.63, lon: -122.41 } },
+      { name: "Twitter", place: { city: "Bastrop", lat: 30.11, lon: -97.32 } },
+      { name: "Pinterest", place: SAN_FRANCISCO },
+      { name: "Snapchat", place: { city: "Santa Monica", lat: 34.02, lon: -118.49 } },
+      { name: "Telegram", place: { city: "Dubaï", lat: 25.2, lon: 55.27 } },
+    ],
+  },
 };

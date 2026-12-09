@@ -31,12 +31,17 @@ function stateOf(id: string, takes: readonly SentField[], fields: ReadonlySet<Se
   return answered.get(id) ?? (takes.some((field) => fields.has(field)) ? "on" : "off");
 }
 
-/** One arc per service with a place, in the order of SERVICES: the globe keeps the birth time of each by index. */
+/**
+ * One arc per service with a place, then one per big site of a multi-site service (Maigret), lit with the service.
+ * Always in the order of SERVICES: the globe keeps the birth time of each arc by index.
+ */
 export function arcsFor(fields: ReadonlySet<SentField>, events: readonly InvestigationEvent[]): GlobeArc[] {
   const answered = answers(events);
-  return Object.entries(SERVICES).flatMap(([id, service]) =>
-    service.place ? [{ ...service.place, state: stateOf(id, service.takes, fields, answered) }] : [],
-  );
+  return Object.entries(SERVICES).flatMap(([id, service]) => {
+    const state = stateOf(id, service.takes, fields, answered);
+    const places = [...(service.place ? [service.place] : []), ...(service.sites ?? []).map((site) => site.place)];
+    return places.map((place) => ({ ...place, state }));
+  });
 }
 
 export type SourceLine = { id: string; name: string; city: string | undefined; state: Exclude<ArcState, "off"> };

@@ -78,8 +78,11 @@ sont dans le dossier de la source.
 - Une nouvelle source : son entrée dans `src/shared/services.ts`, qui dit au
   visiteur ce qu'elle reçoit (`receives`), les champs qu'elle reçoit (`takes`)
   et son siège pour le globe de l'accueil (`place`, avec sa source dans
-  `SOURCES.md`, section 12). Un test échoue si elle manque ou si `takes`
-  oublie un type d'identifiant qu'elle accepte.
+  `SOURCES.md`, section 12). Une source qui teste beaucoup de sites
+  (Maigret) peut donner, dans `sites`, quelques grands sites de sa liste avec
+  leur siège. Un test échoue si elle manque, si `takes` oublie un type
+  d'identifiant qu'elle accepte ou un champ que `receives` ne nomme pas, ou si
+  un site de `sites` n'est pas dans la liste de Maigret.
 - Le test du mapper (`mapper.test.ts`), en premier. Il compare le résultat
   avec `toStrictEqual` : il échoue tant que le mapper ne produit pas
   exactement le nouvel objet, ni plus ni moins.

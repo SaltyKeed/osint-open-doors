@@ -7,6 +7,8 @@
 import { HOME, LAND_POLYGONS, type LonLat } from "./globe-data";
 
 const D = Math.PI / 180;
+// Distance en pixels du canvas sous laquelle deux bouts d'arc partagent le nom de ville.
+const LABEL_GAP = 60;
 
 /** Point de terre précalculé : [sin(lat), cos(lat), lon en radians]. */
 export type Dot = [number, number, number];
@@ -132,8 +134,9 @@ export function drawGlobe(
     if (s.arcs[i]!.state !== "off") { if (!arcBorn[i]) arcBorn[i] = s.isStatic ? -1e9 : t || 1; }
     else arcBorn[i] = 0;
   }
-  // Deux services au même siège (GitHub et Gravatar à San Francisco) : la ville n'est écrite qu'une fois.
-  const labelled = new Set<string>();
+  // Deux sièges au même endroit ou tout proches (San Francisco, Menlo Park, San Bruno) : seule la première ville
+  // est écrite, les autres noms se superposeraient.
+  const labelled: { x: number; y: number }[] = [];
   // Une ville tout près de Neuchâtel (Zurich) écrit son nom au-dessus du point, pas sur « Neuchâtel ».
   const home = project(HOME.lat * D, HOME.lon * D, 1);
   for (let i = 0; i < s.arcs.length; i++) {
@@ -181,8 +184,8 @@ export function drawGlobe(
         ctx.strokeStyle = failed ? "rgba(255,7,58,0.4)" : "rgba(77,157,255,0.4)";
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(end.x, end.y, 16, 0, Math.PI * 2); ctx.stroke();
-        if (!labelled.has(target.city)) {
-          labelled.add(target.city);
+        if (!labelled.some((p) => Math.hypot(p.x - end.x, p.y - end.y) < LABEL_GAP)) {
+          labelled.push(end);
           ctx.font = "500 26px Inter, system-ui, sans-serif";
           ctx.fillStyle = "rgba(214,232,255,0.9)";
           const nearHome = Math.hypot(end.x - home.x, end.y - home.y) < 120;
