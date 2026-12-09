@@ -161,10 +161,10 @@ export function IntakeScreen() {
         }}
         className="absolute top-1/2 left-1/2 h-[1080px] w-[1920px] overflow-hidden bg-bg font-sans leading-[normal] text-text"
       >
-        {/* Globe: decorative, the legend and the form say the same thing in words. */}
+        {/* Globe: decorative, the legend and the form say the same thing in words. It turns when dragged. */}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[220px] left-[-40px] size-[1200px]"
+          className="absolute top-[220px] left-[-40px] size-[1200px]"
           initial={false}
           animate={switched ? { x: 60, y: -230, scale: 1.04 } : { x: 0, y: 0, scale: 1 }}
           transition={reduceMotion ? { duration: 0 } : { duration: 1.3, ease: EASE_OUT_EXPO }}

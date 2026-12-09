@@ -1944,7 +1944,8 @@ Les cartes sont en trois groupes (annuaire, pages web, comptes).
 « Aucun n'est à moi » retire les cartes sans requête. Un tour peut amener de
 nouvelles cartes, sans limite de tours. Après chaque tour, l'accueil dit ce
 qu'il a ajouté. Au deuxième tour, les arcs du globe repartent de zéro et ne
-montrent que les services de ce tour. Une saisie refusée par le serveur ramène
+montrent que les services de ce tour. Le visiteur peut tourner le globe en le
+tirant avec la souris ou le doigt ; c'est un plus, le globe reste décoratif. Une saisie refusée par le serveur ramène
 au formulaire avec les valeurs gardées, et « Réessayer » relance la même
 saisie si le serveur ne répond pas. L'accueil reprend l'état de la recherche
 quand le visiteur revient d'un labo.
