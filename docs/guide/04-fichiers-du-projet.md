@@ -57,8 +57,7 @@ src/
 │   ├── idle-guard.tsx
 │   ├── osint/
 │   │   ├── page.tsx
-│   │   ├── search-form.tsx
-│   │   ├── trail-view.tsx
+│   │   ├── results-view.tsx
 │   │   ├── masked-value.tsx
 │   │   └── next-steps.tsx
 │   ├── _search/
@@ -148,7 +147,7 @@ src/
 │   ├── fiche-fields.ts
 │   ├── account-address.ts
 │   ├── masking.ts
-│   ├── trail.ts
+│   ├── themes.ts
 │   └── summary.ts
 └── tests/
     ├── fixtures/xposedornot/
@@ -163,28 +162,31 @@ src/
 - `layout.tsx` est la mise en page commune à toutes les pages : il contient
   les balises `<html>` et `<body>` et charge les polices et `globals.css`.
 - `page.tsx` est la page d'accueil, affichée à l'adresse `/` : l'écran de
-  saisie, l'enquête en direct sur le globe et la fiche de vie (T23).
+  saisie, l'enquête en direct sur le globe, l'étape « Est-ce bien toi ? »
+  avec les cartes à cocher, les tours suivants et la fiche prête (T23, T24).
   `not-found.tsx` est la page affichée pour une adresse inconnue.
 - `site-header.tsx` est le menu commun à toutes les pages, avec le bouton
   « Effacer et terminer » (`erase-dialog.tsx`, qui demande une confirmation)
   et le minuteur d'inactivité (`idle-guard.tsx`, logique dans
   `_search/idle.ts`).
-- `osint/` affiche le formulaire et le consentement (`search-form.tsx`), puis
-  la fiche du visiteur : la piste (`trail-view.tsx`), les valeurs masquées avec
-  leur bouton « voir » (`masked-value.tsx`) et les gestes à faire
-  (`next-steps.tsx`).
+- `osint/` affiche les résultats, en lecture seule (`results-view.tsx`) : le
+  bilan, les six thèmes avec les valeurs masquées et leur bouton « voir »
+  (`masked-value.tsx`), le plan d'action avec les liens vers les labos
+  (`next-steps.tsx`), puis « Ce qu'un attaquant ferait de plus » (T24).
 - `_search/` contient la recherche du visiteur. Le `_` dit à Next.js que ce
   dossier n'est pas une adresse. `search-provider.tsx` garde l'état dans la mise
-  en page, `form.ts` vérifie la saisie, `run-search.ts` envoie la requête et lit
+  en page, `form.ts` décrit le brouillon de la saisie, `run-search.ts` envoie la requête et lit
   le flux (avec `ndjson.ts`), `rounds.ts` prépare le deuxième tour et `cards.ts`
-  regroupe les constats « à confirmer ».
+  regroupe les constats « à confirmer » en cartes, puis les cartes en trois
+  groupes (annuaire, pages web, comptes).
 - `labos/page.tsx` affiche une carte par entrée de `labos.ts`. Pour ajouter un
   labo : [Créer un labo](07-creer-un-labo.md).
 - `globals.css` importe Tailwind CSS et définit les jetons du design :
   couleurs, rayons, ombres et polices (T23).
 - `components/ui/` contient les composants shadcn/ui copiés dans le projet
   (bouton, case à cocher, champ), `components/site/` le logo, le menu OSINT /
-  LABOS et le cadre des pages, `components/intake/` l'écran d'accueil.
+  LABOS et le cadre des pages, `components/intake/` l'écran d'accueil (dont
+  `ConfirmPanel.tsx`, l'étape « Est-ce bien toi ? »).
 - `lib/` contient le code de l'écran d'accueil sans état : règles des champs
   (`validation.ts`), dessin du globe (`globe-renderer.ts`), arcs vers le siège
   des services (`globe-arcs.ts`) et passage de la saisie à la recherche
@@ -209,7 +211,8 @@ src/
 - `shared/` contient le code sans clé ni réseau que le navigateur et le
   serveur utilisent tous les deux : les champs de la fiche
   (codes, libellés, catégories), `summarize`, qui calcule le taux de
-  remplissage et le plan d'action, les services qui reçoivent les données
+  remplissage et le plan d'action, `themeView` (`themes.ts`), qui range les
+  résultats en six thèmes, les services qui reçoivent les données
   (`services.ts`) et la règle du numéro suisse (`phone.ts`). Il n'importe
   jamais `server-only`.
 - `server/env.ts` lit les clés d'API dans `process.env` et les valide avec zod.

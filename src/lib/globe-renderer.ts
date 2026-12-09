@@ -29,6 +29,8 @@ export type GlobeState = {
   pointer: { x: number; y: number };
   /** true si prefers-reduced-motion : une image fixe, pas d'animation. */
   isStatic: boolean;
+  /** Rotation ajoutée par le visiteur en tirant le globe, en degrés (longitude, latitude). */
+  spin?: { lon: number; lat: number };
 };
 
 function inPolygon(x: number, y: number, poly: LonLat[]): boolean {
@@ -84,8 +86,8 @@ export function drawGlobe(
 ): void {
   const { width: W, height: H } = ctx.canvas;
   const cx = W / 2, cy = H / 2, R = W * 0.375;
-  const lon0 = (s.isStatic ? 10 : 10 + 24 * Math.sin(t * 0.00008)) + s.pointer.x * 16;
-  const lat0 = 26 - s.pointer.y * 10;
+  const lon0 = (s.isStatic ? 10 : 10 + 24 * Math.sin(t * 0.00008)) + s.pointer.x * 16 + (s.spin?.lon ?? 0);
+  const lat0 = 26 - s.pointer.y * 10 + (s.spin?.lat ?? 0);
   const sl0 = Math.sin(lat0 * D), cl0 = Math.cos(lat0 * D), L0 = lon0 * D;
 
   ctx.clearRect(0, 0, W, H);

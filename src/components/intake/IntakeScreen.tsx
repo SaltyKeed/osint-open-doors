@@ -2,11 +2,12 @@
 
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { searchView } from "@/app/_search/rounds";
 import { useSearch } from "@/app/_search/search-provider";
 import { eraseAll } from "@/app/site-header";
 import { Logo, MainNav } from "@/components/site/brand";
 import { arcsFor, fieldsOf, sourcesFor } from "@/lib/globe-arcs";
-import { toSearch } from "@/lib/intake-search";
+import { fromDraft, toSearch } from "@/lib/intake-search";
 import { cn } from "@/lib/utils";
 import {
   checkField,
@@ -17,6 +18,8 @@ import {
   type FieldValues,
   type Touched,
 } from "@/lib/validation";
+import type { SentField } from "@/shared/services";
+import { ConfirmPanel } from "./ConfirmPanel";
 import { GlobeCanvas, type Pointer } from "./GlobeCanvas";
 import { IntakeForm } from "./IntakeForm";
 import { LegendPill } from "./LegendPill";
@@ -60,24 +63,35 @@ function noScaleOnServer(): null {
  * component's state only: no URL, no storage, no log. A full page load (eraseAll) forgets it.
  */
 export function IntakeScreen() {
-  const [values, setValues] = useState<FieldValues>(EMPTY_VALUES);
+  const { setScreenHasData, setDraft, draft, start, status, events, round, roundStart } = useSearch();
+  // Back from a lab, the screen is built again while the search goes on in the layout: it starts from there.
+  const [values, setValues] = useState<FieldValues>(() => (status === "idle" ? EMPTY_VALUES : fromDraft(draft)));
   const [touched, setTouched] = useState<Touched>({});
   const [consent, setConsent] = useState(false);
-  const [phase, setPhase] = useState<Phase>(0);
+  const [phase, setPhase] = useState<Phase>(() => (status === "idle" ? 0 : 3));
   const timers = useRef<number[]>([]);
   // Written on each mouse move and read by the globe loop: a ref, so moving the mouse re-renders nothing.
   const pointerTarget = useRef<Pointer>({ x: 0, y: 0 });
   const reduceMotion = useReducedMotion() ?? false;
-  const { setScreenHasData, setDraft, start, status, events } = useSearch();
   // useSyncExternalStore reads the window size and re-renders on resize, without a state copy in an effect.
   const scale = useSyncExternalStore(subscribeToResize, stageScale, noScaleOnServer);
 
-  const readiness = getReadiness(values, touched, consent);
-  // Arcs to the real services (review of #128): those that would receive the fields, then their answers.
+  // The server refused the input: back to the form, with the values typed (T24).
+  const refused = status === "refused";
+  const ready = getReadiness(values, touched, consent);
+  const readiness = refused
+    ? { ...ready, helper: "Une information n’a pas été acceptée. Vérifie l’email, le téléphone suisse et le pseudo." }
+    : ready;
+  // Arcs to the real services (review of #128): those that would receive the fields, then their answers. From the
+  // second round, only the services that answer this round are drawn: the globe shows what the visitor's choice did.
   // useMemo: a new list only when a value or an answer changes, so the still globe is not drawn on each render.
-  const launched = phase > 0;
-  const arcs = useMemo(() => arcsFor(validFields(values), launched ? events : []), [values, launched, events]);
-  const sources = useMemo(() => sourcesFor(validFields(values), events), [values, events]);
+  const launched = phase > 0 && !refused;
+  const roundEvents = useMemo(() => events.slice(roundStart), [events, roundStart]);
+  const fields = useMemo(() => (round > 1 ? new Set<SentField>() : validFields(values)), [round, values]);
+  const arcs = useMemo(() => arcsFor(fields, launched ? roundEvents : []), [fields, launched, roundEvents]);
+  const sources = useMemo(() => sourcesFor(fields, roundEvents), [fields, roundEvents]);
+  const { cards } = searchView(events);
+  const confirming = status === "done" && cards.length > 0;
   const arcsOn = arcs.filter((arc) => arc.state !== "off").length;
   // Search over: a service still without answer was not called (its key or its container is missing here).
   const ended = launched && status !== "running" && status !== "idle";
@@ -102,7 +116,7 @@ export function IntakeScreen() {
   }
 
   function submit() {
-    if (phase !== 0) return;
+    if (phase !== 0 && !refused) return;
     if (!readiness.ready) {
       // Enter on an incomplete form: every error shows, and the helper says what to fix.
       setTouched(Object.fromEntries(FIELDS.map((id) => [id, true])));
@@ -132,7 +146,8 @@ export function IntakeScreen() {
   const fade = (duration: number, delay = 0): Transition =>
     reduceMotion ? { duration: 0.2 } : { duration: duration / 1000, delay: delay / 1000, ease: "easeOut" };
   const lift = reduceMotion ? { opacity: 0 } : { opacity: 0, y: -20 };
-  const switched = phase >= 2;
+  const switched = phase >= 2 && !refused;
+  const step = !switched ? 1 : confirming ? 3 : status === "running" ? (round > 1 ? 3 : 2) : 4;
 
   return (
     // Black around the stage when the window is not 16:9.
@@ -146,10 +161,10 @@ export function IntakeScreen() {
         }}
         className="absolute top-1/2 left-1/2 h-[1080px] w-[1920px] overflow-hidden bg-bg font-sans leading-[normal] text-text"
       >
-        {/* Globe: decorative, the legend and the form say the same thing in words. */}
+        {/* Globe: decorative, the legend and the form say the same thing in words. It turns when dragged. */}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[220px] left-[-40px] size-[1200px]"
+          className="absolute top-[220px] left-[-40px] size-[1200px]"
           initial={false}
           animate={switched ? { x: 60, y: -230, scale: 1.04 } : { x: 0, y: 0, scale: 1 }}
           transition={reduceMotion ? { duration: 0 } : { duration: 1.3, ease: EASE_OUT_EXPO }}
@@ -199,7 +214,9 @@ export function IntakeScreen() {
                 animate={{ opacity: 1 }}
                 transition={fade(500, 300)}
               >
-                <h2 className="font-display text-[22px] font-semibold">Recherche dans les sources publiques</h2>
+                <h2 className="font-display text-[22px] font-semibold">
+                  {round > 1 ? "Deuxième tour : on suit ce que tu as reconnu" : "Recherche dans les sources publiques"}
+                </h2>
                 {/* The real services, lit when they answer: the same events as the arcs and the trail of /osint. */}
                 <ul className="flex flex-wrap gap-x-7 gap-y-2">
                   {sources.map((source) => {
@@ -240,7 +257,7 @@ export function IntakeScreen() {
               aria-hidden="true"
               className="absolute inset-x-10 -top-px h-px bg-[linear-gradient(90deg,transparent,#2b6fd1,transparent)]"
             />
-            <Stepper active={!switched ? 1 : status === "done" ? 3 : 2} />
+            <Stepper active={step} />
             <div className="absolute inset-x-0 top-[90px] bottom-0">
               <AnimatePresence mode="wait" initial={false}>
                 {!switched ? (
@@ -250,23 +267,26 @@ export function IntakeScreen() {
                       touched={touched}
                       consent={consent}
                       readiness={readiness}
-                      launching={phase === 1}
+                      launching={phase === 1 && !refused}
                       onChange={change}
                       onBlur={blur}
                       onConsent={setConsent}
                       onSubmit={submit}
                     />
                   </motion.div>
+                ) : confirming ? (
+                  <motion.div key="confirm" className="h-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={fade(300)}>
+                    <ConfirmPanel cards={cards} />
+                  </motion.div>
                 ) : (
                   <motion.div
-                    key="sheet"
+                    key={`sheet-${round}`}
                     className="h-full"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={fade(450)}
                   >
-                    {/* "Effacer et terminer": a full page load, as the menu does everywhere else (T19). */}
-                    <LifeSheetPanel values={values} onErase={eraseAll} />
+                    <LifeSheetPanel onErase={eraseAll} />
                   </motion.div>
                 )}
               </AnimatePresence>

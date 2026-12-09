@@ -1,7 +1,6 @@
 // From the welcome screen to the search engine. Runs in the browser: only types come from server code (T12).
 import type { Draft } from "@/app/_search/form";
 import type { SearchInput } from "@/app/_search/rounds";
-import type { Finding } from "@/server/domain/finding";
 import type { FieldCode } from "@/shared/fiche-fields";
 import { maskValue } from "@/shared/masking";
 import { normalizeSwissPhone } from "@/shared/phone";
@@ -31,26 +30,9 @@ export function toSearch(values: FieldValues): { input: SearchInput; draft: Draf
   return { input, draft: { email, phone, pseudo, firstName, lastName, consent: true } };
 }
 
-/** The four blocks of the life sheet, each one a category of the life record (CADRAGE.md, section 5). */
-const BLOCK_FIELDS = {
-  identity: ["A1", "A2", "A3", "A4", "A5"],
-  accounts: ["F1", "F2", "F3"],
-  breaches: ["H1", "H2", "H3", "H4", "H5"],
-  web: ["I1", "I2", "I3"],
-} as const satisfies Record<string, readonly FieldCode[]>;
-
-export type SheetBlock = keyof typeof BLOCK_FIELDS;
-
-/** What was found for each block, counting only what the trail shows too: confirmed and probable. */
-export function sheetCounts(findings: readonly Finding[]): Record<SheetBlock, number> {
-  const shown = findings.filter((f) => f.confidence === "confirmed" || f.confidence === "probable");
-  const count = (fields: readonly FieldCode[]) => shown.filter((f) => fields.includes(f.field)).length;
-  return {
-    identity: count(BLOCK_FIELDS.identity),
-    accounts: count(BLOCK_FIELDS.accounts),
-    breaches: count(BLOCK_FIELDS.breaches),
-    web: count(BLOCK_FIELDS.web),
-  };
+/** The other way: the draft kept by the SearchProvider, when the welcome screen comes back from a lab. */
+export function fromDraft(draft: Draft): FieldValues {
+  return { email: draft.email, tel: draft.phone, pseudo: draft.pseudo, prenom: draft.firstName, nom: draft.lastName };
 }
 
 // The field whose mask fits each lead, the same as for the identifiers of the trail on /osint.

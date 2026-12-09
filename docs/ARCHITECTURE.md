@@ -143,13 +143,13 @@ dossier dans `providers/` et une ligne dans `registry.ts`.
 ```text
 src/
 ├── app/                          ← Next.js : UI + routes, aussi léger que possible
-│   ├── page.tsx                  ← accueil OSINT : saisie, enquête en direct, fiche de vie (T23)
+│   ├── page.tsx                  ← accueil OSINT : saisie, enquête en direct, cartes à confirmer, deuxième tour (T23, T24)
 │   ├── not-found.tsx             ← page introuvable (aussi /dev en production)
 │   ├── globals.css               ← jetons du design (couleurs, rayons, ombres) pour Tailwind (T23)
 │   ├── site-header.tsx           ← menu commun et bouton « Effacer et terminer » (T19)
 │   ├── erase-dialog.tsx          ← confirmation d'effacement dans un <dialog> (T20)
 │   ├── idle-guard.tsx            ← minuteur d'inactivité et avertissement (T20)
-│   ├── osint/                    ← formulaire, consentement et écran de la fiche : la piste, les gestes (T20)
+│   ├── osint/                    ← « Tes résultats », en lecture seule : thèmes et plan d'action (T24)
 │   ├── _search/                  ← recherche du visiteur, sans adresse : état dans la mise en page, deux tours, lecture du flux (T20)
 │   ├── labos/                    ← page des labos, liste labos.ts, un dossier par labo (T19)
 │   ├── api/search/route.ts       ← valide l'input, appelle le service, répond
@@ -199,7 +199,7 @@ src/
 │   ├── fiche-fields.ts           ← codes des champs de la fiche (A1 à J1), libellés, catégories A à J
 │   ├── account-address.ts        ← comparedAccountAddress : un même compte écrit de deux façons, comparé pareil par le moteur et l'écran (T15)
 │   ├── masking.ts                ← maskValue : masquage des valeurs, fait dans le navigateur (T20)
-│   ├── trail.ts                  ← buildTrail : la piste, groupée par identifiant puis par source (T20)
+│   ├── themes.ts                 ← themeView : les six thèmes des résultats ; foundThrough : « Trouvé grâce à » (T24)
 │   └── summary.ts                ← summarize : taux de remplissage, plan d'action, gestes de « Maintenant » (T12, T20)
 │
 ├── components/                   ← UI (T23)
@@ -255,9 +255,11 @@ constats, la console appelle `summarize` (`src/shared/summary.ts`) sur tous les
 constats reçus, des deux tours, et affiche le taux de remplissage, le tableau
 par catégorie, le plan d'action et « Ce qu'un attaquant pourrait faire de
 plus ». Le calcul est refait à chaque événement et se fait dans le navigateur
-(T12). L'état de la recherche (saisie, événements, cartes cochées) est en
-mémoire, dans un composant de la mise en page (`_search/search-provider.tsx`) ;
-`/osint` et la console l'utilisent tous les deux (T20).
+(T12). L'état de la recherche (saisie, événements, cartes cochées, numéro du
+tour) est en mémoire, dans un composant de la mise en page
+(`_search/search-provider.tsx`) ; l'accueil, `/osint` et la console
+l'utilisent (T20, T24). Seuls l'accueil et la console lancent une recherche ;
+`/osint` lit seulement l'état.
 
 `/api/search` transforme la saisie en identifiants (`queryIdentifiers`) et
 lance le moteur d'enquête (`investigation.ts`, T4). Le moteur donne chaque
@@ -531,7 +533,7 @@ docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.p
   peuvent être lus ainsi ; pour les autres, le compte coché garde seulement
   la page de profil.
 - Si aucun site ne répond vraiment (réseau bloqué, #67), le service renvoie
-  `502` et la piste dit « indisponible ». Un pseudo refusé par la règle d'un
+  `502` et l'écran dit « indisponible ». Un pseudo refusé par la règle d'un
   site, sans requête, ne compte pas comme une réponse.
 - Le navigateur du poste est lancé par `scripts/kiosk.ps1` (T21) :
   `docker compose up -d --build`, attente du site, puis Edge avec `--kiosk

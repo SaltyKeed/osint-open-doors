@@ -295,8 +295,12 @@ avaient au moment où elles sont arrivées.
 Les fiches « à confirmer » arrivent à la fin de l'enquête, regroupées en cartes
 (une carte par clé `card`) : un compte trouvé par pseudo (adresse, photo et
 nom), ou une personne de l'annuaire trouvée par le nom (nom, adresse et ville,
-T13). Le visiteur coche les cartes qui sont à lui, puis le bouton « Continuer l'enquête » envoie une
-nouvelle requête à `/api/search`. Le serveur ne garde rien entre deux
+T13). Elles s'affichent sur l'accueil, à l'étape « Est-ce bien toi ? », en
+trois groupes : annuaire, pages web, comptes (T24). Le visiteur coche les
+cartes qui sont à lui, puis le bouton « Continuer l'enquête » envoie une
+nouvelle requête à `/api/search`. « Aucun n'est à moi » retire les cartes sans
+requête. Chaque tour peut amener de nouvelles cartes ; l'accueil dit ce que le
+tour a ajouté (« +N » ou « rien de plus »). Le serveur ne garde rien entre deux
 requêtes : le navigateur renvoie donc la saisie de départ et trois listes.
 
 | Liste | Contenu | Limite |

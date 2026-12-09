@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Finding } from "@/server/domain/finding";
 import type { Identifier } from "@/server/domain/identifier";
 import type { InvestigationEvent } from "@/server/investigation";
-import { inputIdentifiers, nextRound, searchView, type SearchInput } from "./rounds";
+import { answerCards, inputIdentifiers, nextRound, searchView, type SearchInput } from "./rounds";
 
 // All values below are invented test data.
 
@@ -120,5 +120,13 @@ describe("searchView", () => {
   it("adds up the hidden records of the rounds", () => {
     const done: InvestigationEvent = { type: "done", hidden: { possible: 1, namesake: 2 } };
     expect(searchView([done, done]).hidden).toEqual({ possible: 2, namesake: 4 });
+  });
+});
+
+describe("answerCards", () => {
+  it("drops every card when none is the visitor's, and keeps the other events", () => {
+    const answered = answerCards(events, new Set());
+    expect(searchView(answered).cards).toEqual([]);
+    expect(answered.filter((e) => e.type !== "finding")).toEqual(events.filter((e) => e.type !== "finding"));
   });
 });

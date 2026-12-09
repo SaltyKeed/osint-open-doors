@@ -1,10 +1,10 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["Saisie", "Enquête en direct", "Fiche et plan d’action"] as const;
+const STEPS = ["Saisie", "Enquête", "Est-ce toi ?", "Résultats"] as const;
 
-/** The 3 steps at the top of the panel. Step 1 during the input, step 2 once the investigation starts. */
-export function Stepper({ active }: { active: 1 | 2 | 3 }) {
+/** The 4 steps at the top of the panel (T24): input, investigation, the cards to confirm, then the results. */
+export function Stepper({ active }: { active: 1 | 2 | 3 | 4 }) {
   return (
     <ol
       aria-label="Étapes"

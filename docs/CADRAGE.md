@@ -442,8 +442,11 @@ Règles :
   sans IA (T1). Le contenu des règles est dans T11 et le calcul, fait par le
   navigateur avec `summarize` (`src/shared/summary.ts`), dans T12.
 
-L'écran de la fiche est décidé dans T20 (la piste). L'identité visuelle le sera
-plus tard. La console `/dev` sert seulement aux tests.
+L'enquête, la confirmation des cartes et le deuxième tour se passent sur
+l'accueil, avec le globe. La page `/osint` montre les résultats par thème,
+avec une ligne « Trouvé grâce à » sous chaque valeur, et le plan d'action
+(T24, qui remplace la piste de T20). L'identité visuelle est dans T23. La
+console `/dev` sert seulement aux tests.
 
 ## 9. Invariants
 

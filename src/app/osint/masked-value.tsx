@@ -3,6 +3,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Finding } from "@/server/domain/finding";
+import { FIELD_LABELS } from "@/shared/fiche-fields";
 import { isWebAddress, maskValue } from "@/shared/masking";
 import { Button } from "@/components/ui/button";
 import { textLink } from "@/components/ui/styles";
@@ -39,7 +40,8 @@ export function MaskedValue({ finding }: { finding: Finding }): ReactNode {
         variant="secondary"
         size="sm"
         aria-pressed={shown}
-        aria-label={shown ? "Cacher" : "Montrer"}
+        // The field in the name: a page with twenty "Montrer" buttons is useless with a screen reader.
+        aria-label={`${shown ? "Cacher" : "Montrer"} : ${FIELD_LABELS[field].toLowerCase()}`}
         onClick={() => setShown(!shown)}
         className="h-8 font-sans"
       >

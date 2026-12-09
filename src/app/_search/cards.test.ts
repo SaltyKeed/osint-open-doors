@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "@/server/domain/finding";
-import { accountAddresses, cardCities, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
+import { accountAddresses, cardCities, cardGroups, cardsToConfirm, confirmCards, findingId, mergeFinding } from "./cards";
 
 // All values below are invented test data.
 
@@ -127,5 +127,29 @@ describe("cardCities", () => {
       findings: [finding({ field: "C1", value, card: `A1:x#${i}` })],
     }));
     expect(cardCities(cards, new Set(cards.map((c) => c.key)))).toEqual(["Neuchâtel", "Bienne", "Morat"]);
+  });
+});
+
+describe("cardGroups", () => {
+  it("puts the directory first, then the web pages, then the accounts", () => {
+    const page = [
+      finding({
+        field: "G1",
+        value: "https://club.exemple.ch/resultats",
+        sources: ["tavily"],
+        card: "G1:p",
+        page: { title: "Résultats" },
+      }),
+    ];
+    const cards = cardsToConfirm([...account, ...page, ...first, ...second]);
+    expect(cardGroups(cards).map((g) => [g.id, g.cards.map((c) => c.key)])).toEqual([
+      ["directory", ["A1:léa martin#1", "A1:léa martin#2"]],
+      ["pages", ["G1:p"]],
+      ["accounts", ["F2:a"]],
+    ]);
+  });
+
+  it("leaves out an empty group", () => {
+    expect(cardGroups(cardsToConfirm(account)).map((g) => g.id)).toEqual(["accounts"]);
   });
 });
