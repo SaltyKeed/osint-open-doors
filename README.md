@@ -101,3 +101,5 @@ Documents de référence :
 - [IDEES.md](docs/IDEES.md) : idées d'amélioration pas encore décidées.
 - [MESURES.md](docs/MESURES.md) : efficacité de l'outil mesurée sur un panel
   de volontaires, en nombres seulement (T11).
+- [TESTS.md](docs/TESTS.md) : rapport des tests sur l'installation des
+  portes ouvertes, résultats et anomalies.
