@@ -30,6 +30,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Design handoff kept as a reference: not part of the app.
+    "osint-open-doors-handoff/**",
   ]),
 ]);
 

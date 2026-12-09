@@ -50,7 +50,7 @@ export function InvestigationConsole() {
 
   return (
     <section className="space-y-4">
-      <form onSubmit={onSubmit} className="space-y-4 rounded border border-zinc-300 p-4">
+      <form onSubmit={onSubmit} className="space-y-4 rounded-panel border border-line bg-panel p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELDS.map((field) => (
             <label key={field.name} className="flex flex-col gap-1">
@@ -59,7 +59,7 @@ export function InvestigationConsole() {
                 name={field.name}
                 type={field.type}
                 autoComplete="off"
-                className="rounded border border-zinc-400 px-2 py-1"
+                className="rounded-field border border-line-input bg-input px-3 py-2 font-mono text-text outline-none focus:border-accent focus:shadow-[var(--ring-focus)]"
               />
             </label>
           ))}
@@ -68,13 +68,13 @@ export function InvestigationConsole() {
           <input type="checkbox" name="consent" defaultChecked />
           Consentement (le schéma refuse la recherche sans)
         </label>
-        <button type="submit" disabled={loading} className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50">
+        <button type="submit" disabled={loading} className="rounded-button border border-line-strong bg-surface-2 px-5 py-2.5 font-semibold text-text hover:border-placeholder disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-3 focus-visible:outline-accent-text">
           {loading ? "Enquête en cours…" : "Lancer l'enquête complète"}
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded bg-red-100 p-3 text-red-900">
+        <p role="alert" className="rounded-field border border-danger/50 bg-danger/10 p-3 text-text">
           {error}
         </p>
       )}
@@ -103,10 +103,10 @@ export function InvestigationConsole() {
             </div>
 
             <table className="border-collapse text-left text-xs">
-              <thead className="bg-zinc-100 text-zinc-900">
+              <thead className="bg-surface-2 text-text">
                 <tr>
                   {["Catégorie", "Confirmés", "Probables", "Total"].map((column) => (
-                    <th key={column} className="border-b border-zinc-300 px-2 py-1">
+                    <th key={column} className="border-b border-line px-2 py-1">
                       {column}
                     </th>
                   ))}
@@ -114,7 +114,7 @@ export function InvestigationConsole() {
               </thead>
               <tbody>
                 {summary.categories.map((category) => (
-                  <tr key={category.code} className="border-b border-zinc-200">
+                  <tr key={category.code} className="border-b border-line-soft">
                     <td className="px-2 py-1">
                       {category.code}. {category.label}
                     </td>
@@ -162,10 +162,10 @@ export function InvestigationConsole() {
           <div className="overflow-auto">
             <h3 className="font-medium">Constats</h3>
             <table className="w-full border-collapse text-left text-xs">
-              <thead className="bg-zinc-100 text-zinc-900">
+              <thead className="bg-surface-2 text-text">
                 <tr>
                   {["Champ", "Valeur", "Confiance", "Sources", "Chemin"].map((column) => (
-                    <th key={column} className="border-b border-zinc-300 px-2 py-1">
+                    <th key={column} className="border-b border-line px-2 py-1">
                       {column}
                     </th>
                   ))}
@@ -173,7 +173,7 @@ export function InvestigationConsole() {
               </thead>
               <tbody>
                 {findings.map((finding, key) => (
-                  <tr key={key} className="border-b border-zinc-200">
+                  <tr key={key} className="border-b border-line-soft">
                     <td className="px-2 py-1 font-mono">{finding.field}</td>
                     <td className="px-2 py-1">{finding.value}</td>
                     <td className="px-2 py-1">{finding.confidence}</td>

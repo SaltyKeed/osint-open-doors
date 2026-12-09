@@ -4,6 +4,12 @@ import type { FormEvent } from "react";
 import { draftProblem, toInput, type Draft, type DraftProblem } from "@/app/_search/form";
 import { searchView } from "@/app/_search/rounds";
 import { useSearch, type SearchStatus } from "@/app/_search/search-provider";
+import { Panel, PanelTitle } from "@/components/site/panel";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { fieldLabel, subtleBox } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { SERVICES } from "@/shared/services";
 
 // The patterns only help typing: the server decides what is valid (T8).
@@ -61,66 +67,89 @@ export function SearchForm() {
     if (problem === null && !running) start(toInput(draft));
   }
 
+  const blocked = problem !== null || running;
+
   return (
-    <form onSubmit={onSubmit} autoComplete="off" className="space-y-6">
-      <p>Remplis ce que tu veux. Plus tu donnes d&apos;informations, plus la recherche en trouve.</p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {FIELDS.map((field) => (
-          <label key={field.name} className="flex min-w-0 flex-col gap-1">
-            {field.label}
-            <input
-              name={field.name}
-              type={field.type}
-              pattern={field.pattern}
-              title={field.title}
-              value={draft[field.name]}
-              onChange={(e) => setDraft({ ...draft, [field.name]: e.target.value })}
-              autoComplete="off"
-              className="w-full rounded border border-zinc-400 px-3 py-2"
-            />
-          </label>
-        ))}
-      </div>
+    <Panel aria-labelledby="search-title">
+      <form onSubmit={onSubmit} autoComplete="off" className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <PanelTitle id="search-title">Tes informations</PanelTitle>
+          <p className="text-[18px] text-text-2">
+            Remplis ce que tu veux. Plus tu donnes d&apos;informations, plus la recherche en trouve.
+          </p>
+        </div>
 
-      <section className="space-y-2">
-        <h2 className="text-xl font-medium">Qui reçoit tes informations</h2>
-        <ul className="list-inside list-disc">
-          {Object.entries(SERVICES).map(([id, service]) => (
-            <li key={id}>
-              {service.name} : {service.receives.join(", ")}
-            </li>
+        <div className="grid grid-cols-1 gap-x-[18px] gap-y-5 md:grid-cols-2">
+          {FIELDS.map((field) => (
+            <label key={field.name} className="flex min-w-0 flex-col gap-2">
+              <span className={fieldLabel}>{field.label}</span>
+              <Input
+                name={field.name}
+                type={field.type}
+                pattern={field.pattern}
+                title={field.title}
+                value={draft[field.name]}
+                onChange={(e) => setDraft({ ...draft, [field.name]: e.target.value })}
+                autoComplete="off"
+              />
+            </label>
           ))}
-        </ul>
-        <p>Les informations trouvées en route (email, pseudo, adresse d&apos;un compte) partent aussi à ces services.</p>
-        <p>Les photos des comptes se chargent depuis leurs sites.</p>
-      </section>
+        </div>
 
-      <label className="flex items-start gap-3">
-        <input
-          name="consent"
-          type="checkbox"
-          checked={draft.consent}
-          onChange={(e) => setDraft({ ...draft, consent: e.target.checked })}
-          autoComplete="off"
-          className="mt-1"
-        />
-        <span>Ces informations sont à moi et j&apos;accepte qu&apos;elles soient envoyées à ces services.</span>
-      </label>
+        <section aria-labelledby="services-title" className={cn(subtleBox, "flex flex-col gap-3 p-6")}>
+          <h3 id="services-title" className="font-display text-[20px] font-semibold">
+            Qui reçoit tes informations
+          </h3>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-[16px] text-text-2 md:grid-cols-2">
+            {Object.entries(SERVICES).map(([id, service]) => (
+              <li key={id} className="flex gap-2">
+                <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-accent-text" />
+                <span>
+                  <span className="font-semibold text-text">{service.name}</span> : {service.receives.join(", ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[15px] text-muted">
+            Les informations trouvées en route (email, pseudo, adresse d&apos;un compte) partent aussi à ces services. Les
+            photos des comptes se chargent depuis leurs sites.
+          </p>
+        </section>
 
-      <div className="space-y-2">
-        <button
-          type="submit"
-          disabled={problem !== null}
-          // Not disabled while running: a disabled button loses the focus, and onSubmit ignores it anyway.
-          aria-disabled={running || undefined}
-          aria-describedby="search-problem"
-          className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 aria-disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          Lancer la recherche
-        </button>
-        <p id="search-problem">{problem && !running ? PROBLEMS[problem] : ""}</p>
-        <p role="status">{statusText(status, found)}</p>
-      </div>
-    </form>
+        {/* A label next to the box and not around it: inside a form, Radix sends a second click through a hidden
+            input, and a wrapping label would turn it into a second toggle (the box would never stay checked). */}
+        <div className="flex items-start gap-3.5 text-[17px] leading-[1.45] text-text-2">
+          <Checkbox
+            id="search-consent"
+            checked={draft.consent}
+            onCheckedChange={(checked) => setDraft({ ...draft, consent: checked === true })}
+            className="mt-0.5"
+          />
+          <label htmlFor="search-consent" className="cursor-pointer">
+            Ces informations sont à moi et j&apos;accepte qu&apos;elles soient envoyées à ces services.
+          </label>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-5">
+            <Button
+              type="submit"
+              // aria-disabled and not disabled: the button keeps the focus, and Enter still says what is missing.
+              aria-disabled={blocked || undefined}
+              aria-describedby="search-problem"
+              variant={running ? "primary-busy" : problem !== null ? "primary-off" : "primary"}
+            >
+              {running ? "Recherche en cours…" : "Lancer la recherche"}
+            </Button>
+            <p id="search-problem" className="text-[16px] text-danger">
+              {problem && !running ? PROBLEMS[problem] : ""}
+            </p>
+          </div>
+          <p role="status" className="text-[17px] text-accent-soft">
+            {statusText(status, found)}
+          </p>
+        </div>
+      </form>
+    </Panel>
   );
 }

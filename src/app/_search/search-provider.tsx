@@ -19,6 +19,9 @@ interface Search {
   toggle(card: string): void;
   /** Starts the next round with the ticked cards (T9). */
   continueSearch(): void;
+  /** True while the welcome screen holds something typed: its state is local, the idle timer reads this flag. */
+  screenHasData: boolean;
+  setScreenHasData(hasData: boolean): void;
 }
 
 const SearchContext = createContext<Search | null>(null);
@@ -33,6 +36,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [events, setEvents] = useState<InvestigationEvent[]>([]);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [screenHasData, setScreenHasData] = useState(false);
   // The request in progress: a new search cancels it.
   const controller = useRef<AbortController | null>(null);
   const firstInput = useRef<SearchInput | null>(null);
@@ -74,7 +78,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SearchContext value={{ draft, setDraft, status, events, ticked, start, toggle, continueSearch }}>{children}</SearchContext>
+    <SearchContext
+      value={{ draft, setDraft, status, events, ticked, start, toggle, continueSearch, screenHasData, setScreenHasData }}
+    >{children}</SearchContext>
   );
 }
 

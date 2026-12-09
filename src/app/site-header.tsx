@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { Logo, MainNav, type Section } from "@/components/site/brand";
 import { EraseButton } from "./erase-dialog";
 import { IdleGuard } from "./idle-guard";
 
-const LINKS = [
-  { href: "/", label: "Accueil" },
-  { href: "/osint", label: "OSINT" },
-  { href: "/labos", label: "LABOS" },
-];
+// "/" is the OSINT welcome screen (handoff); /osint, the detailed trail, belongs to the OSINT part too.
+function sectionOf(pathname: string): Section | null {
+  if (pathname.startsWith("/labos")) return "labos";
+  if (pathname === "/" || pathname.startsWith("/osint")) return "osint";
+  return null;
+}
 
 /** Forgets the visitor: a full page load also drops the pages Next.js keeps hidden with their state (cacheComponents). */
 export function eraseAll(): void {
@@ -30,21 +31,19 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-400 p-4">
-      <nav aria-label="Menu principal" className="flex flex-wrap gap-x-6 gap-y-2">
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={pathname === link.href ? "page" : undefined}
-            className="hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </nav>
-      <EraseButton />
+    <>
+      {/* The welcome screen has its own header and its own "Effacer et terminer". */}
+      {pathname !== "/" && (
+        <header className="flex flex-wrap items-center justify-between gap-6 px-6 pt-[31px] md:px-12 xl:px-24">
+          <Logo href="/" />
+          <div className="flex items-center gap-4 md:gap-6">
+            <MainNav current={sectionOf(pathname)} />
+            <EraseButton />
+          </div>
+        </header>
+      )}
+      {/* Always at the same place in the tree: React keeps its state (visited lab, timer) from page to page. */}
       <IdleGuard />
-    </header>
+    </>
   );
 }
