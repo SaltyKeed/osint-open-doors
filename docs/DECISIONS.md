@@ -1974,3 +1974,57 @@ quelqu'un peut regarder l'écran par-dessus l'épaule du visiteur. Le bouton
 
 `buildTrail` (`src/shared/trail.ts`), le formulaire de `/osint` et la piste
 sont supprimés. La console `/dev` garde son formulaire et ses cartes.
+
+## T25. Labo « Enquête sur Léo » : un faux compte de réseau social
+
+Date : 2026-12-09
+
+Le deuxième labo (#104) fait mener au visiteur une petite enquête OSINT sur le
+compte public de Léo Varenne, 20 ans, foot et informatique, sur Clix, un
+réseau inventé. Le visiteur parcourt 6 publications et 6 stories à la une
+(22 images), puis répond à 7 questions : où Léo travaille, où il habite,
+quand son appartement est vide, quels soirs il n'est pas chez lui, sa date de
+naissance, le prénom de sa mère et son mot de passe probable. Après chaque
+réponse, les publications et stories qui la trahissaient sont surlignées.
+
+Le premier essai, avec 12 publications et 4 questions, était trop facile :
+les indices sont passés dans les stories, qu'il faut ouvrir une par une, et
+les mauvais choix sont proches du bon (« Rue des Vergers 21 », « Rocky2005! »).
+Le labo dure ainsi 5 à 6 minutes, un peu plus que les 3 à 5 minutes du
+guide 07 (choix d'Enzo). Le
+détail est dans `superpowers/specs/2026-12-09-labo-enquete-design.md`.
+
+Le personnage est un jeune, pas un parent : le public des portes ouvertes est
+jeune. Tout est inventé : la personne, la ville de Montaval (NPA 2099), le
+club, l'entreprise Novatek et l'adresse.
+
+### Forme du labo
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Profil complet et questions guidées à choix multiple (retenu)** | Ressemble à un vrai compte de jeune ; tient en 5 à 6 minutes ; chaque réponse montre la photo qui la donnait. | Le visiteur est guidé : il cherche moins par lui-même. |
+| Fiche libre à remplir en cliquant les détails des images | Plus proche d'une vraie enquête. | Trop long pour un stand, et les plus jeunes restent bloqués. |
+| Capture d'écran figée d'un profil | Le plus simple. | Aucune story à ouvrir, aucun indice à surligner. |
+
+### Images et réseau
+
+Les 28 images ont été générées par Enzo avec ChatGPT : aucune vraie personne
+et aucun vrai lieu reconnaissable. Les textes qui servent d'indice (badge,
+étiquette du colis, plaque de rue, carte d'embarquement, post-it) sont écrits
+dans les images ; les légendes et les commentaires sont dans
+`src/app/labos/enquete/profile.ts`. Les images sont converties en WebP, au
+plus 1080 pixels de large (3,2 Mo pour les 28), dans `public/labos/enquete/`,
+et affichées sans le serveur d'images de Next.js (`unoptimized`) : elles sont
+déjà réduites.
+
+Le réseau s'appelle Clix, avec son propre nom et son propre logo. La mise en
+page (photo, compteurs, bio, stories à la une, grille de 3 colonnes) est
+celle de tous les réseaux, mais le site de l'école n'imite ni le nom ni le
+logo d'un vrai service. Le gâteau d'anniversaire a été refait avec des sodas,
+pour le public jeune. Les logos de marques sur les vêtements (maillots,
+crampons) restent : ils sont réalistes et n'imitent aucun service.
+
+Les stories avancent au clic ou à la flèche, sans minuterie : le visiteur lit
+à son rythme, et rien ne bouge avec `prefers-reduced-motion`. Les fenêtres de
+publication et de story sont des `<dialog>` natifs, comme les autres
+fenêtres du site.
