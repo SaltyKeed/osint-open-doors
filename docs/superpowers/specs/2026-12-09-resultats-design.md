@@ -149,7 +149,7 @@ pleine si le champ a un constat.
 - Un bouton œil par valeur (`MaskedValue`), libellé avec le nom du champ :
   « Montrer l'email », pas seulement « Montrer ».
 - Pas de « tout montrer » : regards par-dessus l'épaule sur le stand.
-- Rappel des saisies masquées en haut : « À partir de : l•••@gmail.com ·
+- Rappel des saisies masquées en haut : « À partir de : `l•••@exemple.ch` ·
   +41 79 ••• •• 42 · L. M. », tiré du `draft` avec `maskLead`.
 
 ## Maquettes (1920 x 1080)
