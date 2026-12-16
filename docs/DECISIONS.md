@@ -730,6 +730,8 @@ Règles :
 - Une page n'est gardée que si son titre ou son extrait contient vraiment
   l'identifiant. Seuls l'adresse et le titre sont gardés (`PageDetails`),
   jamais le texte de la page, qui peut citer d'autres personnes.
+  Pour un téléphone, une page dont l'extrait contient plus de 5 numéros est
+  un annuaire et est écartée (T25).
 - Les codes 432 et 433 de Tavily (limite du plan atteinte) comptent comme un
   quota atteint (T4).
 - Le quota de janvier est réservé aux portes ouvertes : les tests utilisent des
@@ -829,7 +831,8 @@ certains sites, elles font partie de la preuve.
 
 Une source peut déclarer `callTimeoutMs` pour remplacer les 8 secondes de T4.
 WhatsMyName : 25 secondes au total, 30 requêtes à la fois, 5 secondes par
-site.
+site. Depuis T25, la source s'arrête d'elle-même à 20 secondes et
+rend les comptes déjà trouvés.
 
 Le pseudo est envoyé aux 569 sites : ils feront partie de la liste des
 services qui ont reçu les données du visiteur (`CADRAGE.md`, section 8).
@@ -1974,3 +1977,51 @@ quelqu'un peut regarder l'écran par-dessus l'épaule du visiteur. Le bouton
 
 `buildTrail` (`src/shared/trail.ts`), le formulaire de `/osint` et la piste
 sont supprimés. La console `/dev` garde son formulaire et ses cartes.
+
+## T25. Annuaires de numéros écartés, WhatsMyName rend un résultat partiel
+
+Date : 2026-12-15
+
+Un test complet sur le serveur de développement, avec les vraies données de
+Tiago, a montré deux problèmes.
+
+### Annuaires de numéros
+
+La recherche par téléphone a donné cinq pages. Quatre ne parlaient pas de
+lui : trois adresses `d….cloudfront.net` et une page de
+`telefonforsaljare.nu` dont l'adresse porte un autre numéro
+(`0798210000`, seuls les six premiers chiffres sont communs). Ce sont des
+annuaires qui publient des plages entières de numéros. `cloudfront.net` est
+le nom par défaut du CDN d'Amazon : le site d'origine n'est pas connu. Ces
+pages passaient le filtre de T5, car leur extrait contient bien le numéro,
+au milieu de ses voisins.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Écarter une page dont l'extrait contient plus de 5 numéros (retenu)** | Reconnaît un annuaire à sa forme, quel que soit son domaine, CDN compris. | Une vraie page qui cite le visiteur parmi plus de 5 numéros (liste de comité, par exemple) est perdue ; seuls les numéros suisses sont comptés. |
+| Liste de domaines exclus (`cloudfront.net`, annuaires connus) | Simple, aucune page légitime perdue par erreur. | La liste est à compléter à la main à chaque nouvel annuaire ; écarter tout `cloudfront.net` écarte aussi de vrais sites. |
+
+La règle ne vaut que pour une recherche par téléphone : une page qui cite un
+email au milieu de numéros reste gardée. Un numéro compté a la forme suisse
+`0XX XXX XX XX` ou `+41…`, avec ou sans espaces, points ou tirets.
+
+### WhatsMyName indisponible à la première recherche
+
+WhatsMyName a répondu « indisponible ». La console `/dev` a montré une erreur
+`TimeoutError` à 25 secondes, la limite de T7. Les appels suivants ont réussi
+en 9 à 17 secondes. Le premier appel est plus lent, probablement parce que les
+569 domaines ne sont pas encore résolus (DNS) et que les autres sources
+tournent en même temps ; cette cause n'a pas pu être prouvée. Le défaut est
+ailleurs : passé 25 secondes, le moteur coupe la source et toutes les réponses
+déjà reçues sont perdues.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Délai interne de 20 secondes, résultat partiel (retenu)** | Les comptes déjà trouvés sont montrés ; le moteur attend au plus autant qu'avant. | Les sites pas encore vérifiés ne comptent pas ; la part des sites (seuil « pseudo courant », T4) peut être un peu sous-estimée. |
+| Délai du moteur plus long | Un seul chiffre à changer ; tous les sites vérifiés. | Le visiteur attend plus longtemps, et la source reste tout ou rien si le délai est encore dépassé. |
+
+`WMN_DEADLINE_MS` (20 secondes) arrête la file de WhatsMyName et annule les
+vérifications en cours, qui comptent comme « inconnu ». Les 5 secondes de
+marge sous `callTimeoutMs` (25 secondes, T7) laissent finir la source avant
+le moteur. Si aucun site n'a donné de vraie réponse, la source reste en échec
+(T20). Une annulation par le moteur reste une erreur.
