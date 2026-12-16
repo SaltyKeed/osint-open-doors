@@ -253,7 +253,9 @@ identifiants eux-mêmes ne sont jamais gardés.
 
 Pour une page web qui cite l'email ou le téléphone (I1), la valeur est
 l'adresse de la page, et `page` donne son titre. Le texte de la page n'est
-jamais gardé : il peut citer d'autres personnes. La recherche web coûte un
+jamais gardé : il peut citer d'autres personnes. Pour un téléphone, une page dont
+l'extrait contient plus de 5 numéros est écartée : c'est un annuaire qui
+publie des plages de numéros, pas une page sur le visiteur (T25). La recherche web coûte un
 crédit par appel, donc le moteur la limite à 10 recherches au premier tour et
 2 au deuxième.
 
