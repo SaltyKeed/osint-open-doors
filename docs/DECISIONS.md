@@ -1198,6 +1198,9 @@ Dorks en place (2026-11-27), dans l'ordre d'envoi :
 | 7 | `keyword` | `"{nom}"`, filtré sur les domaines de presse (`include_domains`) | G3 |
 | 8 | `keyword` | `"{nom}" filetype:pdf` | I3 |
 
+Les dorks 4 et 6 sont modifiés par T27 : sept plateformes pour le pseudo,
+sites de résultats suisses pour le sport.
+
 Le genre décide du niveau, sans calcul de confiance : `value` donne
 « probable » ; `pseudo` donne « probable » si le pseudo est rare et pas
 courant, sinon une carte « à confirmer » ; `keyword` donne des cartes « à
@@ -1206,7 +1209,8 @@ page n'est gardée que si son titre ou son extrait contient le nom, ses mots
 côte à côte (prénom puis nom, ou l'inverse), et la deuxième information. Le
 premier essai réel (2026-11-27) a gardé un PDF qui listait le prénom chez une
 personne et le nom chez une autre : des mots éparpillés ne suffisent plus
-(`nameSideBySide`). Au deuxième tour, seuls les
+(`nameSideBySide`), et depuis T28 dans un seul morceau du texte, entre
+deux signes de ponctuation. Au deuxième tour, seuls les
 dorks `value` partent. Un quota atteint au milieu des dorks garde les pages
 déjà trouvées.
 
@@ -2030,6 +2034,9 @@ le moteur. Si aucun site n'a donné de vraie réponse, la source reste en échec
 
 Date : 2026-12-16
 
+Statut : la partie Chess.com est remplacée par T27 (Chess.com est vérifié
+par Maigret, pas par WhatsMyName).
+
 Le lot 6 (T20) prévoyait deux nouvelles sources de pseudo, Keybase et
 Chess.com. Avant de les coder, la question a été : que gagne un visiteur des
 portes ouvertes à les avoir ?
@@ -2060,3 +2067,85 @@ ville (C1) y sont lus, comme le nom affiché d'une réponse oEmbed (T10). C'est
 
 À vérifier sur le panel (`MESURES.md`) : combien de testeurs ont un compte
 Chess.com ou Keybase.
+
+## T27. Lot 6 : dorks élargis, Chess.com déjà lu par Maigret
+
+Date : 2026-12-16
+
+### Dork du pseudo
+
+Le dork du pseudo (T11) cherchait sur Instagram, TikTok et Facebook. Il
+cherche aussi sur Strava, Twitch, YouTube et Reddit, des plateformes où
+beaucoup de jeunes ont un profil public sous leur pseudo. La requête reste
+une seule recherche (1 crédit), avec sept `site:` reliés par `OR`. Le filtre
+d'adresse suit la même liste ; un sous-domaine (`m.youtube.com`) est accepté.
+
+### Dork du sport
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **`"{nom}"` limité aux sites de résultats suisses (retenu)** | Les pages trouvées sont des résultats du visiteur ; pas de mot-clé à deviner. | Un club qui publie ses résultats sur son propre site n'est plus trouvé. |
+| `"{nom}" club OR résultats OR classement` (T11) | Touche tous les sites. | Beaucoup de pages sans rapport ; le panel n'a rien trouvé de juste. |
+
+Sites retenus (`SPORT_DOMAINS`) : `datasport.com`, `football.ch`,
+`swiss-athletics.ch`, `swiss-ski.ch`, `swimrankings.net`. La spec du lot 6
+demandait un essai réel avant de changer le dork. Essai du 2026-12-16, sans
+donnée du panel (4 crédits) :
+
+- Le nom d'un athlète connu donne 6 pages (articles de `swiss-athletics.ch`) ;
+  celui d'une autre athlète connue n'en donne aucune.
+- Une recherche sans nom sur ces domaines montre que Tavily indexe des pages
+  de résultats individuelles de `results.datasport.com` (une page par coureur
+  et par course, nom de famille en premier), des classements en PDF
+  (`services.datasport.com`, `live.swimrankings.net`) et des pages de clubs de
+  `club.football.ch`.
+
+Des amateurs peuvent donc être trouvés. Le dork n'ajoute plus les cantons :
+ces sites sont suisses et leurs pages citent rarement un canton, une relance
+coûterait un crédit pour rien. À vérifier avec la mesure du panel.
+
+### Chess.com
+
+T26 disait que WhatsMyName interroge déjà l'API de Chess.com. C'est faux : la
+liste WhatsMyName marque Chess.com comme protégé par Cloudflare, et
+`usableSites` écarte ces sites (T7). C'est Maigret qui vérifie Chess.com, par
+son API (`urlProbe` dans `maigret/sites.json`). Sa dépendance `socid-extractor`
+a une règle « Chess.com API » qui lit `name`, `avatar` et `location` ;
+`maigret/rules.py` en fait le nom (A1), la photo (A5) et la ville (C1). Le
+résultat voulu par T26 existe donc déjà : rien n'est codé pour Chess.com. Pas
+encore vérifié avec un vrai compte, car le réseau de l'école intercepte
+`api.chess.com` (#67).
+
+## T28. Le nom d'une page s'arrête à la ponctuation
+
+Date : 2026-12-16
+
+Le test du panel avec tous les champs (lot 6) a gardé deux PDF d'articles
+scientifiques qui ne parlaient pas du visiteur. Leur liste d'auteurs
+contenait, par exemple, « Tiago de Oliveira, Jorge Malheiros » : deux
+personnes. Le visiteur s'appelle Tiago De Oliveira Jorge. `nameSideBySide`
+(T11) enlevait la ponctuation avant de chercher les mots voisins : il lisait
+« tiago de oliveira jorge » et gardait la page.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Couper le texte à la ponctuation, puis chercher le nom dans un seul morceau (retenu)** | Une liste de personnes ne forme plus un faux nom. | La forme « Martin, Léa » (nom, virgule, prénom) n'est plus reconnue. |
+| Garder la virgule entre le nom et le prénom (« Martin, Léa ») | Reconnaît cette forme de liste. | « De Oliveira, Jorge » peut être une personne ou la fin d'un nom suivie du début d'un autre : impossible à distinguer, et un inconnu serait montré. |
+
+Le texte est coupé aux virgules, points-virgules, deux-points, barres, puces,
+« … », parenthèses, crochets, barres obliques, retours à la ligne, et au
+point suivi d'une espace. Le titre et l'extrait sont deux morceaux : le
+dernier mot du titre ne touche plus le premier mot de l'extrait.
+
+Dans un morceau, le nom est cherché tel qu'il est saisi, ou nom de famille
+d'abord. Comme le prénom et le nom arrivent ensemble, toutes les coupures sont
+essayées : pour « Léa De Almeida Costa », « De Almeida Costa Léa » est
+reconnu, comme sur une page de Datasport. L'ancienne lecture à l'envers mot
+par mot (« Costa Almeida De Léa ») ne correspond à aucune façon d'écrire un
+nom et n'est plus acceptée.
+
+Même test : le vrai PDF du visiteur, trouvé quand seul le nom était saisi,
+n'est pas revenu avec tous les champs. Le dork PDF part d'abord avec les
+cantons, et n'est relancé sans eux que s'il n'a rien gardé (T11) ; les deux
+faux PDF l'empêchaient d'être relancé. Tavily ne rend pas toujours les mêmes
+pages d'un appel à l'autre (#107). À revérifier avec cette correction.

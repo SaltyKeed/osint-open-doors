@@ -22,14 +22,23 @@ export function nameMatches(displayed: string, confirmed: string): boolean {
 }
 
 /**
+ * Where one name ends in a list: punctuation, a line break, the "…" between two parts of an extract.
+ * A comma too, so "Martin, Léa" is lost: it cannot be told from two people (T28).
+ */
+const NAME_BREAK = /[,;:|•·…/()[\]\n\r\t]|\.(?:\s|$)/u;
+
+/**
  * Stricter than nameMatches, for a page that may list many people (T6): the words of the name follow each
- * other, in order or reversed. "Léa Dupont, Paul Martin" holds "Léa" and "Martin", not "Léa Martin".
+ * other inside one part of the text, as written or last name first ("Costa Léa" for "Léa Costa", "De Almeida
+ * Costa Léa" for "Léa De Almeida Costa"). "Léa Dupont, Paul Martin" holds "Léa" and "Martin", not "Léa Martin".
  */
 export function nameSideBySide(text: string, name: string): boolean {
   const wanted = words(name);
   if (wanted.length < 2) return false;
-  const present = words(text);
-  const follows = (sequence: string[]) =>
-    present.some((_, i) => sequence.every((word, j) => present[i + j] === word));
-  return follows(wanted) || follows([...wanted].reverse());
+  // The first name is unknown inside the name: every split into "first part, last part" is tried.
+  const orders = wanted.map((_, k) => [...wanted.slice(k), ...wanted.slice(0, k)]);
+  return text.split(NAME_BREAK).some((part) => {
+    const present = words(part);
+    return orders.some((order) => present.some((_, i) => order.every((word, j) => present[i + j] === word)));
+  });
 }
