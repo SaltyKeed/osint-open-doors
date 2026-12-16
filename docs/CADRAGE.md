@@ -242,7 +242,7 @@ Statuts :
 | `PROFIL` | Wayback Machine | I2 | `PROFIL` | Gratuit | Prototype |
 | `NOM` | Moteur de recherche ciblé, nom et valeur confirmée (C1, E1, D1) | I1 E1 D1 | aucun | Clé gratuite | En place (T6, T11) : « probable » |
 | `NOM` | Moteur de recherche ciblé : LinkedIn, résultats sportifs, presse, fichiers PDF | F2 G1 G3 I3 | aucun | Clé gratuite | En place (T11) : au plus 3 cartes « à confirmer » |
-| `PSEUDO` | Moteur de recherche ciblé : Instagram, TikTok, Facebook | F2 | aucun | Clé gratuite | En place (T11) : « probable » si le pseudo est rare, sinon « à confirmer » |
+| `PSEUDO` | Moteur de recherche ciblé : Instagram, TikTok, Facebook, Strava, Twitch, YouTube, Reddit (T27) | F2 | aucun | Clé gratuite | En place (T11) : « probable » si le pseudo est rare, sinon « à confirmer » |
 | `NOM` | Zefix, FOSC | E2 | `ORGA` | Gratuit | Nouveau |
 | `NOM` | ORCID, OpenAlex | E3 | `ORGA` | Gratuit | Partiel |
 | `NOM` | Annuaire search.ch | A1 B3 C1 | aucun | Clé gratuite, quota | En place (T13) : au plus 3 cartes « à confirmer », sinon le nombre |

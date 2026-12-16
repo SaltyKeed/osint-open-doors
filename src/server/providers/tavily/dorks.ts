@@ -30,7 +30,14 @@ export const PRESS_DOMAINS = [
   "lecourrier.ch",
 ];
 
-const PLATFORMS = ["instagram.com", "tiktok.com", "facebook.com"];
+/**
+ * Sports results sites (T27): Datasport has one page per runner and per race, the others publish
+ * rankings. Tested on 2026-12-16: Tavily indexes these pages, amateurs included.
+ */
+export const SPORT_DOMAINS = ["datasport.com", "football.ch", "swiss-athletics.ch", "swiss-ski.ch", "swimrankings.net"];
+
+/** Where young people often have a public profile under their pseudo (T27). */
+const PLATFORMS = ["instagram.com", "tiktok.com", "facebook.com", "strava.com", "twitch.tv", "youtube.com", "reddit.com"];
 
 /** A double quote would end the phrase early and change the query. */
 const clean = (value: string) => value.replaceAll('"', "").replace(/\s+/g, " ").trim();
@@ -73,7 +80,8 @@ export function buildDorks(context: DorkContext): Dork[] {
   const keyword = (field: FieldCode, query: string, extra: Partial<Dork> = {}) =>
     dorks.push({ kind: "keyword", field, query, second: [], romandie: true, ...extra });
   keyword("F2", `"${name}" site:linkedin.com/in`, { site: ["linkedin.com"] });
-  keyword("G1", `"${name}" club OR résultats OR classement`, { second: ["club", "résultats", "classement"] });
+  // The results sites are Swiss and their pages rarely name a canton: no retry needed.
+  keyword("G1", `"${name}"`, { includeDomains: SPORT_DOMAINS, romandie: false });
   keyword("G3", `"${name}"`, { includeDomains: PRESS_DOMAINS });
   keyword("I3", `"${name}" filetype:pdf`);
   return dorks;
@@ -94,7 +102,8 @@ export function keepsPage(
   name: string | undefined,
   page: { url: string; title: string; content?: string | null },
 ): boolean {
-  const text = `${page.title} ${page.content ?? ""}`;
+  // A line break, so the last word of the title never sits next to the first word of the extract (T28).
+  const text = `${page.title}\n${page.content ?? ""}`;
   // The pseudo dork has no name in its query: the name is not required there.
   if (dork.kind !== "pseudo" && !(name && nameSideBySide(text, name))) return false;
   const domains = dork.site ?? dork.includeDomains;

@@ -78,8 +78,10 @@ describe("tavily dorks", () => {
     expect(sentBodies.every((b) => b.country === "switzerland")).toBe(true);
     expect(sentBodies[0].query).toBe('"Léa Martin" "Neuchâtel"');
     expect(sentBodies[1].query).toBe(`"Léa Martin" site:linkedin.com/in ${ROMANDIE}`);
+    expect(sentBodies[1].include_domains).toBeUndefined();
+    // Sport dork: the results sites, without cantons (T27).
+    expect(sentBodies[2]).toMatchObject({ query: '"Léa Martin"', include_domains: expect.arrayContaining(["datasport.com"]) });
     expect(sentBodies[3].include_domains).toContain("rts.ch");
-    expect(sentBodies[2].include_domains).toBeUndefined();
   });
 
   it("stops at maxCalls, in the order of the list", async () => {
@@ -87,15 +89,15 @@ describe("tavily dorks", () => {
     const result = await tavily("tvly-exemple").dork!(byName, 3, signal);
     expect(result.calls).toBe(3);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(bodies(fetchMock).map((b) => b.query)[2]).toContain("club OR");
+    expect(bodies(fetchMock)[2]!.include_domains).toContain("datasport.com");
   });
 
   it("retries a dork with cantons once without them, after the first sends; never a value dork", async () => {
     const fetchMock = stubFetch(200, { results: [] });
     const result = await tavily("tvly-exemple").dork!(byName, 20, signal);
     const queries = bodies(fetchMock).map((b) => b.query as string);
-    // 1 value dork + 4 keyword dorks, then the 4 retries.
-    expect(result.calls).toBe(9);
+    // 1 value dork + 4 keyword dorks, then the 3 retries (the sport dork has no cantons).
+    expect(result.calls).toBe(8);
     expect(queries.slice(5).every((q) => !q.includes(ROMANDIE))).toBe(true);
     expect(queries.slice(5)[0]).toBe('"Léa Martin" site:linkedin.com/in');
     expect(queries.filter((q) => q === '"Léa Martin" "Neuchâtel"')).toHaveLength(1);

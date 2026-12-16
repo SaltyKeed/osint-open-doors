@@ -172,7 +172,7 @@ la réponse est plus sûre et donne plus de champs.
 | Codeberg | `GET https://codeberg.org/api/v1/users/{pseudo}` | Nom, lieu, site | A1 C1 F2 | Gratuit | Prototype |
 | Mastodon | `GET https://mastodon.social/api/v1/accounts/lookup?acct={pseudo}` | Nom, bio, liens, date | A1 F2 | Gratuit | Prototype |
 | Bluesky | `GET https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={pseudo}` | Nom, bio, photo, date | A1 A5 F2 | Gratuit | Prototype |
-| Chess.com | `GET https://api.chess.com/pub/player/{pseudo}` | Nom, pays, ville, date d'inscription | A1 C1 F2 G2 | Gratuit | Pas de source dédiée (T26) : le nom et la ville sont lus dans la réponse que WhatsMyName reçoit déjà |
+| Chess.com | `GET https://api.chess.com/pub/player/{pseudo}` | Nom, pays, ville, date d'inscription | A1 C1 F2 G2 | Gratuit | Pas de source dédiée : vérifié par Maigret, qui lit le nom, la photo et la ville dans la réponse de l'API (T27) |
 | Lichess | `GET https://lichess.org/api/user/{pseudo}` | Bio, pays, date | F2 G2 | Gratuit | Prototype |
 | Minecraft | `GET https://api.mojang.com/users/profiles/minecraft/{pseudo}` | Existence du compte | F2 G2 | Gratuit | Prototype |
 | Scratch | `GET https://api.scratch.mit.edu/users/{pseudo}` | Pays, bio, date | F2 G2 | Gratuit | Prototype |
@@ -213,9 +213,9 @@ Nom » entre guillemets.
 | Nom et ville confirmée | `"{nom}" "{C1}"` | aucun | I1 |
 | Nom et employeur confirmé | `"{nom}" "{E1}"` | aucun | E1 |
 | Nom et école ou organisation confirmée | `"{nom}" "{D1}"` ou `"{nom}" "{ORGA}"` | aucun | D1 |
-| Pseudo | `"{pseudo}" site:instagram.com OR site:tiktok.com OR site:facebook.com` (sans cantons : une page de profil les cite rarement) | adresse sur ces trois sites | F2 |
+| Pseudo | `"{pseudo}" site:instagram.com OR site:tiktok.com OR site:facebook.com OR site:strava.com OR site:twitch.tv OR site:youtube.com OR site:reddit.com` (sans cantons : une page de profil les cite rarement, T27) | adresse sur ces sept sites | F2 |
 | Nom | `"{nom}" site:linkedin.com/in`, cantons romands ajoutés | adresse sur `linkedin.com` | F2 |
-| Nom | `"{nom}" club OR résultats OR classement`, cantons romands ajoutés | aucun | G1 |
+| Nom | `"{nom}"`, sans cantons (T27) | Résultats sportifs : datasport.com, football.ch, swiss-athletics.ch, swiss-ski.ch, swimrankings.net (`include_domains`) | G1 |
 | Nom | `"{nom}"`, cantons romands ajoutés | Presse suisse : arcinfo.ch, rts.ch, 20min.ch, lenouvelliste.ch, laliberte.ch, tdg.ch, 24heures.ch, lecourrier.ch (`include_domains`) | G3 |
 | Nom | `"{nom}" filetype:pdf`, cantons romands ajoutés | aucun | I3 |
 
@@ -228,9 +228,9 @@ son nom ; le dork du pseudo, seulement s'il a saisi un pseudo.
 En place (T5, T6, T11) : l'email, le téléphone et les dorks ci-dessus. Les
 opérateurs `site:` et `filetype:` donnent des résultats avec l'API réelle
 (essai du 2026-11-27). `include_domains` (presse) n'a encore rien donné pour le
-panel : pas encore prouvé. Pas encore codés : les filtres sport et
-clubs par domaine, les variantes d'initiale du nom et le nom seul sans autre
-information.
+panel : pas encore prouvé. Le filtre sport (T27) trouve des pages de
+résultats individuelles (essai du 2026-12-16). Pas encore codés : les
+variantes d'initiale du nom et le nom seul sans autre information.
 
 ## 5. Annuaires et registres suisses
 
