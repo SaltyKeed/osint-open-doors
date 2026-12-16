@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Identifier } from "@/server/domain/identifier";
-import { isWmnHost, whatsMyName, WMN_HOSTS, WMN_SITES } from "./index";
+import { isWmnHost, whatsMyName, WMN_DEADLINE_MS, WMN_HOSTS, WMN_SITES } from "./index";
 
 // All values below are invented test data.
 const pseudo: Identifier = { type: "PSEUDO", value: "lmartin_06" };
@@ -17,6 +17,24 @@ describe("whatsMyName source", () => {
 
   it("has its own call timeout, longer than the 8 seconds of the engine", () => {
     expect(whatsMyName.callTimeoutMs).toBe(25_000);
+  });
+
+  it("stops checking at its own deadline and keeps the accounts already found", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const first = WMN_SITES[0]!;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init: RequestInit) =>
+        url === first.uri_check.replace("{account}", "lmartin_06")
+          ? Promise.resolve(new Response(`<html>${first.e_string}</html>`, { status: first.e_code }))
+          : // Every other site hangs until it is aborted, like a slow network on the first search.
+            new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason))),
+      ),
+    );
+    const pending = whatsMyName.investigate(pseudo, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(WMN_DEADLINE_MS);
+    expect(await pending).toHaveLength(1);
+    vi.useRealTimers();
   });
 
   it("returns one record per account found, with its address only, and no identifier to search again", async () => {
