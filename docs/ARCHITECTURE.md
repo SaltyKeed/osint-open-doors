@@ -502,7 +502,7 @@ docker compose run --rm -v ./maigret:/work -w /work maigret python build_sites.p
 
 | Réglage | Site | Maigret |
 | --- | --- | --- |
-| Image | Multi-stage `node:24-alpine`, Next.js en `output: "standalone"` | `python:3.12.16-slim`, Maigret 0.6.7 |
+| Image | Multi-stage `node:24-alpine`, Next.js en `output: "standalone"` ; `.next/static` et `public/` copiés à part, la sortie standalone ne les contient pas | `python:3.12.16-slim`, Maigret 0.6.7 |
 | Utilisateur | `node`, non-root | `1000`, non-root |
 | Disque | `read_only: true`, `tmpfs` sur `/tmp` et `/app/.next/cache` | `read_only: true`, `tmpfs` sur `/tmp` |
 | Réseaux | `backend` et `egress` | `backend` et `egress` |
