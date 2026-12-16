@@ -21,7 +21,7 @@ export function tavily(apiKey: string): Source {
     if (raw === null) return { raw: null, parsed: null, records: [] };
     const parsed = tavilyResponseSchema.safeParse(raw);
     if (!parsed.success) throw new Error("tavily: invalid response");
-    return { raw, parsed: parsed.data, records: toRecords(parsed.data, forms) };
+    return { raw, parsed: parsed.data, records: toRecords(parsed.data, forms, { dropNumberLists: input.type === "TEL" }) };
   }
 
   async function dork(context: DorkContext, maxCalls: number, signal: AbortSignal): Promise<DorkResult> {

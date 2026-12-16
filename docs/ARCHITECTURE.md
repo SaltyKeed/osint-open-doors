@@ -314,7 +314,8 @@ Règles du contrat, vérifiées par les tests de `xposedornot/` :
 - Une source payée à la requête déclare `maxCallsPerInvestigation` : le
   moteur ne l'appelle pas plus souvent dans une même enquête (T5).
 - Une source qui vérifie beaucoup de sites déclare `callTimeoutMs`, qui
-  remplace les 8 secondes du moteur (WhatsMyName : 25 secondes, T7), et
+  remplace les 8 secondes du moteur (WhatsMyName : 25 secondes, T7 ; la
+  source s'arrête elle-même à 20 secondes et rend un résultat partiel, T25), et
   `sitesChecked`, le nombre de sites de sa liste (T4).
 - En cas d'échec, il lève une erreur au message fixe
   (`xposedornot: HTTP 500`, `xposedornot: invalid response`), sans la saisie
