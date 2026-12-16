@@ -2025,3 +2025,38 @@ vérifications en cours, qui comptent comme « inconnu ». Les 5 secondes de
 marge sous `callTimeoutMs` (25 secondes, T7) laissent finir la source avant
 le moteur. Si aucun site n'a donné de vraie réponse, la source reste en échec
 (T20). Une annulation par le moteur reste une erreur.
+
+## T26. Lot 6 : Keybase écarté, Chess.com lu par WhatsMyName
+
+Date : 2026-12-16
+
+Le lot 6 (T20) prévoyait deux nouvelles sources de pseudo, Keybase et
+Chess.com. Avant de les coder, la question a été : que gagne un visiteur des
+portes ouvertes à les avoir ?
+
+La liste WhatsMyName contient déjà les deux sites, et interroge déjà leur API
+(`api.chess.com/pub/player/{pseudo}` et `keybase.io/_/api/1.0/user/lookup.json`).
+Le compte est donc déjà trouvé et montré. Une source dédiée n'ajouterait que
+les détails du profil.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Keybase écarté, Chess.com lu dans la réponse que WhatsMyName reçoit déjà (retenu)** | Aucune nouvelle source ni requête ; le temps du lot 6 va aux dorks élargis et à LeakCheck, qui touchent plus de visiteurs. | Les comptes prouvés de Keybase ne servent pas de rebond. |
+| Deux sources dédiées (T20) | Les preuves de Keybase relient des comptes avec certitude ; profil Chess.com complet. | Deux providers, deux entrées dans `services.ts` et dans le consentement, pour très peu de visiteurs. |
+| Rien sur Chess.com non plus | Aucun code. | Le nom et la ville, quand le joueur les a remplis, ne sont pas montrés. |
+
+Keybase : ses preuves relient un compte à GitHub, X, Reddit ou un domaine,
+ce qui serait le meilleur rebond possible. Mais le service est presque
+abandonné depuis son rachat par Zoom en 2020, et ses utilisateurs sont
+surtout des développeurs. Un visiteur de 15 à 20 ans n'y a presque jamais de
+compte.
+
+Chess.com : la plateforme est très utilisée par les jeunes depuis 2020. Son
+API publique donne l'avatar, le pays, la date d'inscription, et le nom et la
+ville seulement si le joueur les a remplis, ce qui est rare. Quand
+WhatsMyName trouve un compte, il a déjà la réponse JSON : le nom (A1) et la
+ville (C1) y sont lus, comme le nom affiché d'une réponse oEmbed (T10). C'est
+à faire seulement si le changement reste petit.
+
+À vérifier sur le panel (`MESURES.md`) : combien de testeurs ont un compte
+Chess.com ou Keybase.
