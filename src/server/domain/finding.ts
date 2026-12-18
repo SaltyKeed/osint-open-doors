@@ -32,6 +32,8 @@ function comparedValue(field: FieldCode, value: string): string {
   if (field === "B1") return normalizeEmail(value);
   if (field === "B2") return normalizeSwissPhone(value) ?? value.trim();
   if (field === "F2") return comparedAccountAddress(value);
+  // Two breach lists name the same breach "Adobe" and "adobe.com" (T29).
+  if (field === "H1") return value.trim().toLowerCase().replace(/\.[a-z]{2,}$/, "");
   return value.trim().toLowerCase();
 }
 

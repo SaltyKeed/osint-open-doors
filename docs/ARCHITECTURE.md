@@ -22,7 +22,7 @@ public et légal et donne un plan d'action (T1).
 | Invariant | Mise en œuvre |
 | --- | --- |
 | Jamais de mot de passe ni de hash affiché | Les mappers des sources appliquent une liste blanche de champs. Le type brut ne sort jamais de l'adaptateur. |
-| Pas d'exposition de tiers (homonymes) | Une fiche trouvée par nom n'est détaillée que si elle contient aussi un autre identifiant saisi par le visiteur (téléphone ou email). Sinon, seul un agrégat est affiché (« N fiches portent ce nom »). Exceptions : un annuaire qui connaît au plus 3 personnes de ce nom les montre en cartes « à confirmer », pour que le visiteur reconnaisse la sienne (T13) ; une page trouvée par un dork n'est montrée (adresse et titre) que si elle contient le nom saisi et une deuxième information, au plus 3 cartes par enquête pour les dorks de mot-clé (T6, T11). |
+| Pas d'exposition de tiers (homonymes) | Une fiche trouvée par nom n'est détaillée que si elle contient aussi un autre identifiant saisi par le visiteur (téléphone ou email). Sinon, seul un agrégat est affiché (« N fiches portent ce nom »). Exceptions : un annuaire qui connaît au plus 3 personnes de ce nom les montre en cartes « à confirmer », pour que le visiteur reconnaisse la sienne (T13) ; une page trouvée par un dork n'est montrée (adresse et titre) que si elle contient le nom saisi et une deuxième information, au plus 5 cartes par enquête pour les dorks de mot-clé (T6, T11, T34). Une page qui liste les personnes d'un réseau portant ce nom (`facebook.com/public/…`) n'est jamais gardée (T37). |
 | Valeurs masquées | Les fiches correspondantes sont aussi masquées : `+41 79 ••• •• 42`, « Adresse : présente ». |
 | Zéro stockage | Pas de base de données, pas de fichier, pas de `localStorage` ni de cookie contenant des données personnelles. Les conteneurs du site et de Maigret sont en `read_only`. |
 | Aucun log de données personnelles | Aucun `console.log` d'un input ou d'une réponse d'API. Les messages d'erreur n'incluent pas le corps des réponses. |
@@ -75,7 +75,7 @@ rien. Le focus est sur « Annuler » ; Échap ferme sans effacer.
  │  5. réponse : métadonnées uniquement                         │
  └───────────────────────────┬──────────────────────────────────┘
                              │
-   XposedOrNot · GitHub · WhatsMyName · Tavily · search.ch · Maigret · ...
+   XposedOrNot · LeakCheck · GitHub · WhatsMyName · Tavily · Serper · search.ch · Maigret · ...
 ```
 
 ### Docker compose
@@ -163,15 +163,19 @@ src/
 │   │   ├── og-tags.ts            ← lit og:title, og:image, og:description d'une page HTML, nom affiché, lecture limitée (T10)
 │   │   ├── public-ip.ts          ← une adresse IP est-elle publique ? (SSRF, T10)
 │   │   ├── bio.ts                ← emails et adresses cités dans une bio (T10)
+│   │   ├── dorks.ts              ← liste des dorks, filtre des deux informations, envoi et relances, commun à Tavily et Serper (T33)
+│   │   ├── web-pages.ts          ← pages qui citent un email ou un téléphone, formats d'un numéro, commun à Tavily et Serper (T34)
 │   │   ├── xposedornot/
 │   │   │   ├── index.ts          ← la source : client, schéma et mapper assemblés
 │   │   │   ├── client.ts         ← appel HTTP (fetch, timeout, clé)
 │   │   │   ├── schema.ts         ← zod : forme de la réponse brute
 │   │   │   └── mapper.ts         ← brut → fiches du domaine (liste blanche)
+│   │   ├── leakcheck/            ← même structure ; client.ts : empreinte de l'email, 1 appel par seconde (T29)
 │   │   ├── gravatar/             ← même structure
 │   │   ├── hudsonrock/           ← même structure
 │   │   ├── github/               ← même structure, jeton optionnel
-│   │   ├── tavily/               ← même structure, recherche web, clé obligatoire ; dorks.ts : liste des dorks et filtre des deux informations
+│   │   ├── tavily/               ← client et schéma, recherche web, clé obligatoire : email, téléphone, dorks avec une valeur confirmée
+│   │   ├── serper/               ← client et schéma, recherche Google, clé facultative : email, téléphone, dorks du nom et du pseudo (T33, T34)
 │   │   ├── searchch/             ← annuaire : XML Atom lu par expressions régulières (parse.ts), clé obligatoire (T13)
 │   │   ├── whatsmyname/          ← pseudo sur 569 sites : copie figée de la liste, vérification par site
 │   │   ├── maigret/              ← client du service Maigret du compose : pseudo (/search), compte coché (/profile), domaines de sa liste (T15)
@@ -314,7 +318,8 @@ Règles du contrat, vérifiées par les tests de `xposedornot/` :
 - Une source payée à la requête déclare `maxCallsPerInvestigation` : le
   moteur ne l'appelle pas plus souvent dans une même enquête (T5).
 - Une source qui vérifie beaucoup de sites déclare `callTimeoutMs`, qui
-  remplace les 8 secondes du moteur (WhatsMyName : 25 secondes, T7), et
+  remplace les 8 secondes du moteur (WhatsMyName : 25 secondes, T7 ; la
+  source s'arrête elle-même à 20 secondes et rend un résultat partiel, T25), et
   `sitesChecked`, le nombre de sites de sa liste (T4).
 - En cas d'échec, il lève une erreur au message fixe
   (`xposedornot: HTTP 500`, `xposedornot: invalid response`), sans la saisie
@@ -413,8 +418,11 @@ constats (`Finding`), puis regroupe les doublons.
 Une source de recherche web peut aussi avoir une méthode `dork`. Une fois la
 file vide, le moteur l'appelle une fois avec le nom saisi, les valeurs (C1, E1,
 D1, `ORGA`) confirmées sur le visiteur, le pseudo saisi et le reste du plafond
-de recherches. La source envoie sa liste fermée de dorks (`tavily/dorks.ts`) et
-renvoie des fiches qui portent le genre du dork. Pour ces fiches, le genre
+de recherches. La source envoie sa part de la liste fermée de dorks
+(`providers/dorks.ts`) et renvoie des fiches qui portent le genre du dork. Avec
+une clé Serper, Serper envoie les dorks du nom et du pseudo, et Tavily ceux
+avec une valeur confirmée ; chacun a son propre plafond (T33). Serper cherche
+aussi l'email et le téléphone, comme Tavily (T34). Pour ces fiches, le genre
 décide du niveau et le moteur n'appelle pas le calcul de confiance (T6, T11).
 
 | Fichier | Rôle |

@@ -218,6 +218,8 @@ Statuts :
 | --- | --- | --- | --- | --- | --- |
 | `EMAIL` | Fiches de fuites (`SOURCES.md`, section 1.1) | A1 A2 A3 B2 B3 H1 H2 H3 H4 | `TEL` `PSEUDO` `NOM` `IP` `EMAIL` | Payant | Écarté (T14) |
 | `EMAIL` | XposedOrNot | H1 | aucun | Gratuit, quota | En place |
+| `EMAIL` | LeakCheck public (empreinte de l'email) | H1 | aucun | Gratuit, 1 requête par seconde | En place (T29) |
+| `PSEUDO` | LeakCheck public | H1, en carte « à confirmer » si le pseudo est rare | aucun | Gratuit, 1 requête par seconde | En place (T29) |
 | `EMAIL` | Have I Been Pwned Core 1, catalogue HIBP | H1 | aucun | Abonnement et gratuit | Core 1 écarté (T14) ; catalogue retenu |
 | `EMAIL` | Infostealers et combolists : Hudson Rock (en place, H5 seulement), LeakRadar Enterprise | H3 H5 | `DOMAINE` `PROFIL` | Gratuit et payant | En place (Hudson Rock) ; LeakRadar écarté (T14) |
 | `EMAIL` | Gravatar (en place), Libravatar | A1 A5 C1 E1 F1 F2 | `PSEUDO` `PROFIL` | Gratuit | En place (Gravatar) |
@@ -241,8 +243,9 @@ Statuts :
 | `PROFIL` | Listes publiques d'abonnés, d'amis et mentions | J1 | aucun (identifiants de tiers, jamais relancés) | Gratuit | Nouveau |
 | `PROFIL` | Wayback Machine | I2 | `PROFIL` | Gratuit | Prototype |
 | `NOM` | Moteur de recherche ciblé, nom et valeur confirmée (C1, E1, D1) | I1 E1 D1 | aucun | Clé gratuite | En place (T6, T11) : « probable » |
-| `NOM` | Moteur de recherche ciblé : LinkedIn, résultats sportifs, presse, fichiers PDF | F2 G1 G3 I3 | aucun | Clé gratuite | En place (T11) : au plus 3 cartes « à confirmer » |
-| `PSEUDO` | Moteur de recherche ciblé : Instagram, TikTok, Facebook | F2 | aucun | Clé gratuite | En place (T11) : « probable » si le pseudo est rare, sinon « à confirmer » |
+| `NOM` | Moteur de recherche ciblé : fichiers PDF, nom dans l'ordre nom puis prénom, LinkedIn, résultats sportifs, presse, réseaux sociaux (T34) | F2 G1 G3 I1 I3 | aucun | Clé gratuite | En place (T11) : au plus 5 cartes « à confirmer » (T34) |
+| `PSEUDO` | Moteur de recherche ciblé : Instagram, TikTok, Facebook, Strava, Twitch, YouTube, Reddit (T27) | F2 | aucun | Clé gratuite | En place (T11) : « probable » si le pseudo est rare, sinon « à confirmer » |
+| `PSEUDO` | Moteur de recherche, pseudo rare seul, tous les sites (T34) | I1 | aucun | Clé gratuite | En place : « probable » |
 | `NOM` | Zefix, FOSC | E2 | `ORGA` | Gratuit | Nouveau |
 | `NOM` | ORCID, OpenAlex | E3 | `ORGA` | Gratuit | Partiel |
 | `NOM` | Annuaire search.ch | A1 B3 C1 | aucun | Clé gratuite, quota | En place (T13) : au plus 3 cartes « à confirmer », sinon le nombre |

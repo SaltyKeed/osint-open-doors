@@ -714,9 +714,10 @@ Règles :
 - La source accepte `EMAIL` et `TEL` seulement. Une page trouvée par un
   pseudo n'a aucun champ à comparer : le moteur la classerait « possible » et
   la compterait sans l'afficher, pour un crédit dépensé.
-- Au plus 10 recherches au premier tour et 2 au deuxième
-  (`maxCallsPerInvestigation` vaut 10, compté par le moteur), partagées entre
-  l'email, le téléphone et les dorks : 12 par enquête au plus. Avec 6, un
+- Au plus 12 recherches au premier tour et 2 au deuxième depuis T31
+  (`maxCallsPerInvestigation` vaut 12, compté par le moteur), partagées entre
+  l'email, le téléphone et les dorks : 14 par enquête au plus. Avant T31 :
+  10 au premier tour, 12 par enquête. Avec 6, un
   pseudo qui faisait trouver d'autres emails privait les derniers dorks
   (presse, PDF) de recherches lors du premier essai réel. Avec 8 (2026-12-08,
   essai sur le PC de l'école avec Maigret), le dork PDF, le dernier, sautait
@@ -730,6 +731,8 @@ Règles :
 - Une page n'est gardée que si son titre ou son extrait contient vraiment
   l'identifiant. Seuls l'adresse et le titre sont gardés (`PageDetails`),
   jamais le texte de la page, qui peut citer d'autres personnes.
+  Pour un téléphone, une page dont l'extrait contient plus de 5 numéros est
+  un annuaire et est écartée (T25).
 - Les codes 432 et 433 de Tavily (limite du plan atteinte) comptent comme un
   quota atteint (T4).
 - Le quota de janvier est réservé aux portes ouvertes : les tests utilisent des
@@ -829,7 +832,8 @@ certains sites, elles font partie de la preuve.
 
 Une source peut déclarer `callTimeoutMs` pour remplacer les 8 secondes de T4.
 WhatsMyName : 25 secondes au total, 30 requêtes à la fois, 5 secondes par
-site.
+site. Depuis T25, la source s'arrête d'elle-même à 20 secondes et
+rend les comptes déjà trouvés.
 
 Le pseudo est envoyé aux 569 sites : ils feront partie de la liste des
 services qui ont reçu les données du visiteur (`CADRAGE.md`, section 8).
@@ -1195,6 +1199,9 @@ Dorks en place (2026-11-27), dans l'ordre d'envoi :
 | 7 | `keyword` | `"{nom}"`, filtré sur les domaines de presse (`include_domains`) | G3 |
 | 8 | `keyword` | `"{nom}" filetype:pdf` | I3 |
 
+Les dorks 4 et 6 sont modifiés par T27 : sept plateformes pour le pseudo,
+sites de résultats suisses pour le sport.
+
 Le genre décide du niveau, sans calcul de confiance : `value` donne
 « probable » ; `pseudo` donne « probable » si le pseudo est rare et pas
 courant, sinon une carte « à confirmer » ; `keyword` donne des cartes « à
@@ -1203,7 +1210,8 @@ page n'est gardée que si son titre ou son extrait contient le nom, ses mots
 côte à côte (prénom puis nom, ou l'inverse), et la deuxième information. Le
 premier essai réel (2026-11-27) a gardé un PDF qui listait le prénom chez une
 personne et le nom chez une autre : des mots éparpillés ne suffisent plus
-(`nameSideBySide`). Au deuxième tour, seuls les
+(`nameSideBySide`), et depuis T28 dans un seul morceau du texte, entre
+deux signes de ponctuation. Au deuxième tour, seuls les
 dorks `value` partent. Un quota atteint au milieu des dorks garde les pages
 déjà trouvées.
 
@@ -1726,7 +1734,7 @@ lente, est la dernière de la liste : elle ne retarde aucune autre source.
 | Pseudo rare | 6 caractères et une lettre, puis nombre de sites mesuré par le moteur (T2) | Liste de mots, modèle de Markov |
 | Détails d'un événement | Un type fermé par sorte d'événement, ajouté avec sa source : `BreachDetails` pour H1 (T3) | Détail générique |
 | Moteur d'enquête | Générateur d'événements envoyés en direct (NDJSON), 8 s par appel, quota = source sautée, pseudo non rare au-delà d'une part des sites testés (T4) | Une seule réponse à la fin |
-| Recherche web | Tavily : email et téléphone, puis dorks ; 10 recherches au premier tour, 2 au deuxième (T5, T11) | Brave Search API |
+| Recherche web | Tavily : email et téléphone, puis dorks ; 12 recherches au premier tour, 2 au deuxième (T5, T11, T31) | Brave Search API |
 | Recherche par le nom | Seulement complétée par une information confirmée, page affichée si elle contient les deux (T6, T11) | Nom seul |
 | Pseudo sur une liste de sites | WhatsMyName figé dans le dépôt, 569 sites, comptes « à confirmer » par le visiteur (T9, remplace « probable » de T7) | Une source par plateforme |
 | Saisie | Formulaire, un champ par type, pseudo ajouté, validation par le serveur (T8) | Barre unique |
@@ -1961,7 +1969,8 @@ quand le visiteur revient d'un labo.
 Six thèmes (`src/shared/themes.ts`) : où te joindre et te trouver, qui tu es,
 tes comptes, tes fuites, ce que le web dit de toi, tes proches. Les mêmes
 thèmes servent à l'accueil et à `/osint`. Chaque thème a une petite jauge :
-une pastille par champ qu'une source peut remplir. Le pourcentage global sur
+une pastille par champ qu'une source peut remplir (texte depuis T29 : « 1 type
+d'info sur 2 »). Le pourcentage global sur
 30 champs n'est plus affiché ailleurs que dans `/dev` : beaucoup de champs
 n'ont pas de source, et un petit pourcentage ferait croire au visiteur qu'il
 est peu exposé.
@@ -1975,7 +1984,486 @@ quelqu'un peut regarder l'écran par-dessus l'épaule du visiteur. Le bouton
 `buildTrail` (`src/shared/trail.ts`), le formulaire de `/osint` et la piste
 sont supprimés. La console `/dev` garde son formulaire et ses cartes.
 
-## T25. Labo « Enquête sur Léo » : un faux compte de réseau social
+## T25. Annuaires de numéros écartés, WhatsMyName rend un résultat partiel
+
+Date : 2026-12-15
+
+Un test complet sur le serveur de développement, avec les vraies données de
+Tiago, a montré deux problèmes.
+
+### Annuaires de numéros
+
+La recherche par téléphone a donné cinq pages. Quatre ne parlaient pas de
+lui : trois adresses `d….cloudfront.net` et une page de
+`telefonforsaljare.nu` dont l'adresse porte un autre numéro
+(`0798210000`, seuls les six premiers chiffres sont communs). Ce sont des
+annuaires qui publient des plages entières de numéros. `cloudfront.net` est
+le nom par défaut du CDN d'Amazon : le site d'origine n'est pas connu. Ces
+pages passaient le filtre de T5, car leur extrait contient bien le numéro,
+au milieu de ses voisins.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Écarter une page dont l'extrait contient plus de 5 numéros (retenu)** | Reconnaît un annuaire à sa forme, quel que soit son domaine, CDN compris. | Une vraie page qui cite le visiteur parmi plus de 5 numéros (liste de comité, par exemple) est perdue ; seuls les numéros suisses sont comptés. |
+| Liste de domaines exclus (`cloudfront.net`, annuaires connus) | Simple, aucune page légitime perdue par erreur. | La liste est à compléter à la main à chaque nouvel annuaire ; écarter tout `cloudfront.net` écarte aussi de vrais sites. |
+
+La règle ne vaut que pour une recherche par téléphone : une page qui cite un
+email au milieu de numéros reste gardée. Un numéro compté a la forme suisse
+`0XX XXX XX XX` ou `+41…`, avec ou sans espaces, points ou tirets.
+
+### WhatsMyName indisponible à la première recherche
+
+WhatsMyName a répondu « indisponible ». La console `/dev` a montré une erreur
+`TimeoutError` à 25 secondes, la limite de T7. Les appels suivants ont réussi
+en 9 à 17 secondes. Le premier appel est plus lent, probablement parce que les
+569 domaines ne sont pas encore résolus (DNS) et que les autres sources
+tournent en même temps ; cette cause n'a pas pu être prouvée. Le défaut est
+ailleurs : passé 25 secondes, le moteur coupe la source et toutes les réponses
+déjà reçues sont perdues.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Délai interne de 20 secondes, résultat partiel (retenu)** | Les comptes déjà trouvés sont montrés ; le moteur attend au plus autant qu'avant. | Les sites pas encore vérifiés ne comptent pas ; la part des sites (seuil « pseudo courant », T4) peut être un peu sous-estimée. |
+| Délai du moteur plus long | Un seul chiffre à changer ; tous les sites vérifiés. | Le visiteur attend plus longtemps, et la source reste tout ou rien si le délai est encore dépassé. |
+
+`WMN_DEADLINE_MS` (20 secondes) arrête la file de WhatsMyName et annule les
+vérifications en cours, qui comptent comme « inconnu ». Les 5 secondes de
+marge sous `callTimeoutMs` (25 secondes, T7) laissent finir la source avant
+le moteur. Si aucun site n'a donné de vraie réponse, la source reste en échec
+(T20). Une annulation par le moteur reste une erreur.
+
+## T26. Lot 6 : Keybase écarté, Chess.com lu par WhatsMyName
+
+Date : 2026-12-16
+
+Statut : la partie Chess.com est remplacée par T27 (Chess.com est vérifié
+par Maigret, pas par WhatsMyName).
+
+Le lot 6 (T20) prévoyait deux nouvelles sources de pseudo, Keybase et
+Chess.com. Avant de les coder, la question a été : que gagne un visiteur des
+portes ouvertes à les avoir ?
+
+La liste WhatsMyName contient déjà les deux sites, et interroge déjà leur API
+(`api.chess.com/pub/player/{pseudo}` et `keybase.io/_/api/1.0/user/lookup.json`).
+Le compte est donc déjà trouvé et montré. Une source dédiée n'ajouterait que
+les détails du profil.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Keybase écarté, Chess.com lu dans la réponse que WhatsMyName reçoit déjà (retenu)** | Aucune nouvelle source ni requête ; le temps du lot 6 va aux dorks élargis et à LeakCheck, qui touchent plus de visiteurs. | Les comptes prouvés de Keybase ne servent pas de rebond. |
+| Deux sources dédiées (T20) | Les preuves de Keybase relient des comptes avec certitude ; profil Chess.com complet. | Deux providers, deux entrées dans `services.ts` et dans le consentement, pour très peu de visiteurs. |
+| Rien sur Chess.com non plus | Aucun code. | Le nom et la ville, quand le joueur les a remplis, ne sont pas montrés. |
+
+Keybase : ses preuves relient un compte à GitHub, X, Reddit ou un domaine,
+ce qui serait le meilleur rebond possible. Mais le service est presque
+abandonné depuis son rachat par Zoom en 2020, et ses utilisateurs sont
+surtout des développeurs. Un visiteur de 15 à 20 ans n'y a presque jamais de
+compte.
+
+Chess.com : la plateforme est très utilisée par les jeunes depuis 2020. Son
+API publique donne l'avatar, le pays, la date d'inscription, et le nom et la
+ville seulement si le joueur les a remplis, ce qui est rare. Quand
+WhatsMyName trouve un compte, il a déjà la réponse JSON : le nom (A1) et la
+ville (C1) y sont lus, comme le nom affiché d'une réponse oEmbed (T10). C'est
+à faire seulement si le changement reste petit.
+
+À vérifier sur le panel (`MESURES.md`) : combien de testeurs ont un compte
+Chess.com ou Keybase.
+
+## T27. Lot 6 : dorks élargis, Chess.com déjà lu par Maigret
+
+Date : 2026-12-16
+
+### Dork du pseudo
+
+Le dork du pseudo (T11) cherchait sur Instagram, TikTok et Facebook. Il
+cherche aussi sur Strava, Twitch, YouTube et Reddit, des plateformes où
+beaucoup de jeunes ont un profil public sous leur pseudo. La requête reste
+une seule recherche (1 crédit), avec sept `site:` reliés par `OR`. Le filtre
+d'adresse suit la même liste ; un sous-domaine (`m.youtube.com`) est accepté.
+
+### Dork du sport
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **`"{nom}"` limité aux sites de résultats suisses (retenu)** | Les pages trouvées sont des résultats du visiteur ; pas de mot-clé à deviner. | Un club qui publie ses résultats sur son propre site n'est plus trouvé. |
+| `"{nom}" club OR résultats OR classement` (T11) | Touche tous les sites. | Beaucoup de pages sans rapport ; le panel n'a rien trouvé de juste. |
+
+Sites retenus (`SPORT_DOMAINS`) : `datasport.com`, `football.ch`,
+`swiss-athletics.ch`, `swiss-ski.ch`, `swimrankings.net`. La spec du lot 6
+demandait un essai réel avant de changer le dork. Essai du 2026-12-16, sans
+donnée du panel (4 crédits) :
+
+- Le nom d'un athlète connu donne 6 pages (articles de `swiss-athletics.ch`) ;
+  celui d'une autre athlète connue n'en donne aucune.
+- Une recherche sans nom sur ces domaines montre que Tavily indexe des pages
+  de résultats individuelles de `results.datasport.com` (une page par coureur
+  et par course, nom de famille en premier), des classements en PDF
+  (`services.datasport.com`, `live.swimrankings.net`) et des pages de clubs de
+  `club.football.ch`.
+
+Des amateurs peuvent donc être trouvés. Le dork n'ajoute plus les cantons :
+ces sites sont suisses et leurs pages citent rarement un canton, une relance
+coûterait un crédit pour rien. À vérifier avec la mesure du panel.
+
+### Chess.com
+
+T26 disait que WhatsMyName interroge déjà l'API de Chess.com. C'est faux : la
+liste WhatsMyName marque Chess.com comme protégé par Cloudflare, et
+`usableSites` écarte ces sites (T7). C'est Maigret qui vérifie Chess.com, par
+son API (`urlProbe` dans `maigret/sites.json`). Sa dépendance `socid-extractor`
+a une règle « Chess.com API » qui lit `name`, `avatar` et `location` ;
+`maigret/rules.py` en fait le nom (A1), la photo (A5) et la ville (C1). Le
+résultat voulu par T26 existe donc déjà : rien n'est codé pour Chess.com. Pas
+encore vérifié avec un vrai compte, car le réseau de l'école intercepte
+`api.chess.com` (#67).
+
+## T28. Le nom d'une page s'arrête à la ponctuation
+
+Date : 2026-12-16
+
+Le test du panel avec tous les champs (lot 6) a gardé deux PDF d'articles
+scientifiques qui ne parlaient pas du visiteur. Leur liste d'auteurs
+contenait, par exemple, « Tiago de Oliveira, Jorge Malheiros » : deux
+personnes. Le visiteur s'appelle Tiago De Oliveira Jorge. `nameSideBySide`
+(T11) enlevait la ponctuation avant de chercher les mots voisins : il lisait
+« tiago de oliveira jorge » et gardait la page.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Couper le texte à la ponctuation, puis chercher le nom dans un seul morceau (retenu)** | Une liste de personnes ne forme plus un faux nom. | La forme « Martin, Léa » (nom, virgule, prénom) n'est plus reconnue. |
+| Garder la virgule entre le nom et le prénom (« Martin, Léa ») | Reconnaît cette forme de liste. | « De Oliveira, Jorge » peut être une personne ou la fin d'un nom suivie du début d'un autre : impossible à distinguer, et un inconnu serait montré. |
+
+Le texte est coupé aux virgules, points-virgules, deux-points, barres, puces,
+« … », parenthèses, crochets, barres obliques, retours à la ligne, et au
+point suivi d'une espace. Le titre et l'extrait sont deux morceaux : le
+dernier mot du titre ne touche plus le premier mot de l'extrait.
+
+Dans un morceau, le nom est cherché tel qu'il est saisi, ou nom de famille
+d'abord. Comme le prénom et le nom arrivent ensemble, toutes les coupures sont
+essayées : pour « Léa De Almeida Costa », « De Almeida Costa Léa » est
+reconnu, comme sur une page de Datasport. L'ancienne lecture à l'envers mot
+par mot (« Costa Almeida De Léa ») ne correspond à aucune façon d'écrire un
+nom et n'est plus acceptée.
+
+Même test : le vrai PDF du visiteur, trouvé quand seul le nom était saisi,
+n'est pas revenu avec tous les champs. Le dork PDF part d'abord avec les
+cantons, et n'est relancé sans eux que s'il n'a rien gardé (T11) ; les deux
+faux PDF l'empêchaient d'être relancé. Tavily ne rend pas toujours les mêmes
+pages d'un appel à l'autre (#107). À revérifier avec cette correction.
+
+## T29. LeakCheck, deuxième source de fuites, par email et par pseudo
+
+Date : 2026-12-16
+
+Statut : retenu, en attente de l'accord de l'enseignant (#62). Sans accord,
+la source se retire en enlevant une ligne de `registry.ts`.
+
+LeakCheck propose une API publique gratuite, sans clé, utilisable aussi pour
+un usage commercial (documentation lue le 2026-12-16 sur
+`docs.leakcheck.io`). Elle accepte un email, l'empreinte SHA-256 d'un email
+coupée à 24 caractères, ou un pseudo. Elle renvoie le nom et le mois de
+chaque fuite, et les catégories de données exposées sur l'ensemble des
+fuites, jamais les données elles-mêmes. Limite : 1 requête par seconde ; au
+delà, HTTP 429. Seule condition : un lien « Powered by LeakCheck » sur le
+site. Essai réel du 2026-12-16 : une recherche sans résultat répond HTTP 200
+avec `{"success": false, "error": "Not found"}`, et une date peut être vide.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **LeakCheck public, email en empreinte et pseudo (retenu)** | Gratuit, sans clé ; plus à jour que XposedOrNot sur 2026 (`SOURCES.md`, section 1.2) ; la seule source de fuites par pseudo. | Une fuite trouvée par pseudo peut être celle d'un homonyme ; 1 requête par seconde. |
+| XposedOrNot seul | Rien à ajouter. | Une seule liste de fuites, par email seulement. |
+
+Règles :
+
+- L'email n'est jamais envoyé : seule son empreinte part, comme pour Gravatar.
+  Le pseudo part tel quel. Un pseudo de moins de 3 caractères n'est pas
+  envoyé (l'API le refuse).
+- Les appels attendent leur tour, 1,1 seconde entre deux appels, pour tout le
+  serveur. Un 429 arrête la source pour l'enquête (T4).
+- Pour chaque fuite : son nom (H1), l'année et le domaine si le nom en est
+  un. Les catégories de données ne sont pas gardées : elles valent pour
+  toutes les fuites, et diraient à tort qu'un mot de passe a fui sur un site.
+  Le nombre de fiches n'est pas gardé.
+- `Source` reçoit `existenceOnly`, vrai pour une source qui dit seulement
+  qu'une fuite contient l'identifiant. Trouvée par l'email saisi, une fuite
+  est confirmée. Trouvée par un pseudo rare, elle devient une carte « à
+  confirmer », qui garde le nom de la fuite : « As-tu eu un compte sur ce
+  site ? ». Un nom de fuite et sa date ne disent rien d'une personne. Trouvée
+  par un pseudo courant, elle est comptée « possible » et n'est pas montrée.
+- Les cartes de fuites forment un quatrième groupe, après les comptes.
+- XposedOrNot et LeakCheck nomment la même fuite autrement (`Adobe`,
+  `adobe.com`) : deux H1 sont la même fuite si leurs noms sont égaux sans
+  majuscules ni extension de domaine finale.
+- Le lien « Powered by LeakCheck » s'affiche avec les cartes à confirmer, sur
+  la page des résultats et dans la console `/dev`, dès qu'une valeur vient de
+  LeakCheck, comme la mention de search.ch (`SourceCredits`).
+- Pas d'arc sur le globe : aucune source sûre pour son siège.
+
+Le réseau de l'école laisse passer `leakcheck.io` (essai du 2026-12-16).
+
+Affichage des fuites sur la page des résultats, après un essai avec de vraies
+données le 2026-12-16 :
+
+- Sous chaque fuite, en rouge, « Données exposées » donne les catégories reçues de
+  XposedOrNot (email, mot de passe, téléphone…). Une fuite connue de LeakCheck
+  seul affiche « non précisées », pour la raison donnée plus haut.
+- Le bouton « voir » n'apparaît plus quand la valeur n'est jamais masquée
+  (nom d'une fuite, date d'une infection) : il ne montrait rien de plus.
+- La jauge d'un thème dit ce qu'elle compte : « 1 type d'info sur 2 ». Seul,
+  « 1 sur 2 » se lisait comme « 1 fuite sur 2 ». Dans le thème des fuites,
+  seuls H1 et H5 ont une source : le contenu des fuites est écarté (T14).
+
+## T30. Le dork PDF part en premier, sans cantons
+
+Date : 2026-12-16
+
+Statut : la partie « sans cantons » est remplacée par T32 ; le dork PDF part
+toujours en premier.
+
+Essai avec de vraies données le 2026-12-16 : avec le nom seul, le PDF qui
+cite le visiteur est trouvé ; avec tous les champs, il ne l'est plus.
+
+Tavily a 10 recherches par enquête (T5). La recherche par email, celle par
+téléphone et celles des identifiants trouvés en route passent avant les
+dorks. Les dorks partent ensuite dans l'ordre de la liste, puis les relances
+sans cantons. Le dork PDF était le dernier dork, et sa relance la dernière
+recherche : avec tous les champs, il ne restait plus de recherche pour elle.
+Depuis T28, la recherche avec cantons ne garde plus les PDF d'homonymes, donc
+la relance était nécessaire. Le PDF du visiteur ne cite aucun canton.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Dork PDF en premier des dorks du nom, sans cantons (retenu)** | Une seule recherche, qui part avant les autres dorks du nom ; c'est le dork qui a trouvé une vraie page pendant les essais. | Sans cantons, plus de PDF étrangers ; le filtre du nom (T28) les écarte s'ils ne contiennent pas le nom complet. |
+| Relances avant les autres dorks | Garde les cantons. | Deux recherches pour un seul dork, et l'ordre des envois devient difficile à suivre. |
+| Plus de 10 recherches par enquête | Rien à réordonner. | Le quota gratuit de Tavily est compté pour les portes ouvertes (`BUDGET.md`). |
+
+Le dork PDF passe aussi avant LinkedIn, le sport et la presse pour la limite
+de 3 cartes de mot-clé par enquête (T11) : ses pages sont comptées en premier.
+
+Le même jour, T31 monte aussi la limite à 12 recherches au premier tour, avec
+le quota de janvier réservé aux portes ouvertes.
+
+## T31. Sport et presse en une recherche, 12 recherches Tavily au premier tour
+
+Date : 2026-12-16
+
+Statut : la fusion du sport et de la presse est remplacée par T34 ; la
+limite de 12 recherches reste.
+
+Chaque dork ajouté (pseudo, LinkedIn, sport) remettait en danger les derniers
+dorks de la liste : la limite a déjà été montée de 6 à 8, puis à 10 (T5), et
+le dork PDF a encore sauté le 2026-12-16 (T30).
+
+Les dorks sport (G1) et presse (G3) envoyaient la même requête, `"{nom}"`,
+avec deux listes de sites. Ils partent maintenant en une seule recherche sur
+les deux listes, sans cantons : les sites sont suisses, et une page de
+résultats cite rarement un canton. Une page trouvée sur un site de résultats
+est classée G1, une autre G3. Une enquête complète économise ainsi une
+recherche, et la relance du dork presse disparaît.
+
+La limite passe de 10 à 12 recherches au premier tour, 2 au deuxième : 14 par
+enquête au plus. Le quota de janvier (1000 crédits) est réservé aux portes
+ouvertes : il suffit pour environ 70 enquêtes complètes, et une enquête sans
+email ni téléphone en utilise bien moins.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Fusion sport et presse, limite à 12 (retenu)** | Une recherche de moins par enquête ; aucun nouveau service. | Moins d'enquêtes complètes possibles sur le quota (environ 70 au lieu de 80). |
+| Deuxième moteur (Serper) pour les dorks | Un budget à part pour les dorks ; résultats Google, où `site:` et `filetype:` fonctionnent. | Une source de plus à coder et à annoncer au visiteur, l'accord de l'enseignant à demander ; 2500 requêtes gratuites une seule fois. |
+
+Serper reste la solution de repli si les dorks manquent encore de
+recherches pendant les essais de janvier.
+
+## T32. Le dork PDF garde les cantons
+
+Date : 2026-12-16
+
+Remplace la partie « sans cantons » de T30. Essai du 2026-12-16 avec le nom
+seul, après T30 et T31 : le PDF qui cite le visiteur n'est plus trouvé.
+
+Ce PDF est une revue de presse d'une école professionnelle : une liste de
+diplômés écrite « Nom Prénom, Localité. ». Le nom y est écrit nom de famille
+d'abord, ce que le filtre du nom accepte (T28), et le mot « Jura » y figure
+18 fois. Avant T30, la recherche avec cantons, `(Neuchâtel OR Vaud OR Genève
+OR Fribourg OR Valais OR Jura)`, était celle qui le trouvait : avec le nom
+seul, elle gardait déjà des pages, et la relance sans cantons ne partait pas.
+La conclusion de T30, « le PDF du visiteur ne cite aucun canton », était
+fausse : elle venait d'un raisonnement, pas d'un essai.
+
+Le dork PDF repart donc avec les cantons, puis sans eux s'il ne garde rien.
+Il reste le premier des dorks du nom (T30), et sa relance passe avant celle
+de LinkedIn. Avec 12 recherches au premier tour (T31), une enquête complète a
+la place pour les deux.
+
+Un test garde ce format de liste (avec des noms inventés) dans
+`name-match.test.ts`.
+
+## T33. Serper, deuxième moteur de recherche pour les dorks du nom et du pseudo
+
+Date : 2026-12-18
+
+Statut : retenu, en attente de l'accord de l'enseignant (#62), comme
+LeakCheck : un service de plus reçoit le nom et le pseudo du visiteur.
+
+T30, T31 et T32 ont tous réglé le même problème : Tavily a un seul plafond de
+recherches par enquête, partagé entre l'email, le téléphone, les identifiants
+trouvés en route et tous les dorks. Chaque dork ajouté prend la place d'un
+autre. Un deuxième moteur donne aux dorks du nom et du pseudo leur propre
+plafond.
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Serper, partage par genre de dork (retenu)** | Résultats Google, où `site:` et `filetype:` fonctionnent ; 2500 recherches gratuites sans carte bancaire ; chaque moteur a son plafond. | 2500 recherches une seule fois, pas chaque mois ; un service de plus annoncé au visiteur. |
+| Serper, un moteur sur deux à chaque enquête | Les crédits s'usent au même rythme. | Deux visiteurs avec les mêmes informations auraient des résultats différents ; une enquête n'a qu'un plafond. |
+| Exa | Crédit gratuit chaque mois. | Recherche par le sens, moins sûre pour un nom exact. |
+| Linkup | 20 USD par mois. | Exige un email professionnel. |
+
+Règles :
+
+- Avec `SERPER_API_KEY`, Serper envoie les dorks du nom (PDF, LinkedIn, sport
+  et presse) et du pseudo. Tavily garde l'email, le téléphone et les dorks avec
+  une valeur confirmée (nom et ville, employeur ou école). Sans la clé, Tavily
+  fait tous les dorks, comme avant.
+- Serper a au plus 6 recherches par enquête : les 4 dorks et les 2 relances
+  sans cantons (PDF, LinkedIn). Tavily garde ses 12 (T31), qui servent
+  maintenant surtout à l'email, au téléphone et aux identifiants trouvés.
+- Serper n'a pas de liste de sites à envoyer comme Tavily : la liste des sites
+  de sport et de presse devient `(site:… OR site:…)` dans la requête. Le filtre
+  des pages vérifie toujours l'adresse.
+- La liste des dorks, le filtre des pages et la boucle d'envoi et de relance
+  sont communs aux deux moteurs (`src/server/providers/dorks.ts`).
+- Serper ne reçoit que le nom et le pseudo. Une page n'est gardée qu'avec son
+  adresse et son titre, comme pour Tavily.
+- Le code de Serper quand les crédits sont épuisés n'est pas documenté : un
+  429 arrête la source (T4), un autre code arrête seulement les dorks de cette
+  enquête. À vérifier avec la vraie clé.
+- Pas d'arc sur le globe : aucune source sûre pour son siège.
+
+Pas encore essayé avec une vraie clé : les tests utilisent des réponses
+inventées.
+
+## T34. Plus de recherches avec Serper, 5 cartes de mot-clé
+
+Date : 2026-12-18
+
+Statut : l'ajout des fichiers Excel et Word est retiré par T35.
+
+Serper fonctionne avec la vraie clé (essai du 2026-12-18 : le PDF du
+visiteur est trouvé par Google). Ses 2500 recherches gratuites laissent de la
+place pour chercher plus. Ajouts, à essayer pendant les tests de janvier :
+
+| Ajout | Pourquoi | Champ |
+| --- | --- | --- |
+| Email et téléphone aussi sur Google (Serper) | Google connaît plus de pages que Tavily. Une page qui cite l'email ou le numéro concerne le visiteur. | I1 |
+| Pseudo rare seul, sans liste de sites | Forums, classements de jeux, profils hors des 7 plateformes. Un pseudo rare désigne une personne. | I1 |
+| Nom dans l'ordre nom puis prénom | Les listes de diplômés et de résultats l'écrivent ainsi (« De Oliveira Jorge Tiago, Tramelan. », T32). | Selon le site ou le fichier |
+| Documents Excel et Word avec les PDF | Listes de membres et de résultats de clubs. | I3 |
+| Nom sur Instagram, TikTok et Facebook | Beaucoup de jeunes y ont un profil à leur vrai nom. | F2 |
+| Presse du Jura et de Neuchâtel (RFJ, Le Quotidien Jurassien, Journal du Jura, RTN) | Le PDF du visiteur venait d'une revue de presse de la région. | G3 |
+
+Règles :
+
+- Les pages trouvées par le nom seul sont des cartes « à confirmer ». La
+  limite passe de 3 à 5 cartes de mot-clé par enquête : avec 3, les nouveaux
+  dorks n'auraient fait que se disputer les mêmes places. La règle de
+  confidentialité de `CLAUDE.md` est changée en conséquence. Les cartes
+  suivent l'ordre des dorks : documents, nom à l'envers, LinkedIn, sport,
+  presse, réseaux sociaux.
+- Le prénom et le nom arrivent séparés dans la requête : la route
+  `/api/search` donne au moteur le nom à l'envers (`reversedName`), qui le
+  passe aux dorks. La page trouvée est classée selon son site (sport, presse)
+  ou son fichier (PDF, Excel, Word), sinon en I1.
+- Le sport et la presse repartent en deux recherches (remplace la fusion de
+  T31) : avec Serper, les sites sont écrits dans la requête (`site:… OR
+  site:…`), et Google ne lit que 32 mots. Sans clé Serper, Tavily paie une
+  recherche de plus.
+- Serper accepte l'email et le téléphone, avec le même filtre que Tavily
+  (`web-pages.ts`, déplacé du dossier de Tavily). Une page trouvée par les
+  deux moteurs devient un seul constat.
+- Serper passe à 16 recherches par enquête au plus : l'email, le téléphone
+  et quelques identifiants trouvés, puis 8 dorks et 3 relances. Les 2500
+  recherches suffisent pour environ 150 enquêtes complètes.
+- Le dork du pseudo seul ne part que pour un pseudo rare : un pseudo courant
+  ramènerait les pages d'autres personnes.
+
+Limites :
+
+- Sans clé Serper, Tavily fait tous ces dorks avec ses 12 recherches : les
+  derniers (presse, réseaux sociaux) sautent quand l'email et le téléphone
+  ont déjà pris des recherches.
+- Tavily n'a pas été essayé avec `(filetype:pdf OR filetype:xlsx OR
+  filetype:docx)` : la recherche de documents est maintenant faite par Serper.
+
+## T35. PDF seuls, liens de redirection Google écartés
+
+Date : 2026-12-18
+
+Essai avec de vraies données le 2026-12-18, après T34 : presque rien n'est
+trouvé, et plus le PDF du visiteur. Deux causes, vues avec un nom public
+(pas les données du visiteur) :
+
+- Avec `(filetype:pdf OR filetype:xlsx OR filetype:docx)`, Google ne
+  respecte plus le filtre : il renvoie des pages web, et le PDF du visiteur
+  sort des 10 premiers résultats. Avec `filetype:pdf` seul, le filtre marche.
+  L'ajout des fichiers Excel et Word de T34 est retiré.
+- Serper renvoie parfois un lien `https://www.google.com/goto?url=…` au lieu
+  de l'adresse de la page (6 résultats sur 10 dans un essai). Ce lien ne se
+  lit pas : Google répond HTTP 400 quand on le suit. Le site de la page ne
+  peut pas être vérifié (LinkedIn, presse, réseaux sociaux), et la carte
+  montrerait une adresse Google. Ces résultats sont écartés.
+
+Les autres ajouts de T34 restent, à juger au prochain essai.
+
+## T36. Une recherche refusée ne bloque plus les autres dorks
+
+Date : 2026-12-18
+
+Essai avec de vraies données le 2026-12-18, après T35 : Serper est en échec
+sur le nom et ne trouve rien, pas même le PDF du visiteur.
+
+Cause, retrouvée avec des valeurs inventées : l'offre gratuite de Serper
+refuse une expression entre guillemets qui ressemble à un nom de domaine
+(`"lea.martin"`, `"exemple.ch"`) avec HTTP 400 et le message « Query pattern
+not allowed for free accounts ». Sans guillemets, ou avec un @ (un email), la
+recherche passe. Le pseudo du visiteur contenait un point : le dork du pseudo,
+le premier de la liste, était refusé. Et la boucle des dorks s'arrêtait à la
+première erreur, donc aucun dork du nom ne partait.
+
+Règles :
+
+- Serper envoie sans guillemets une expression d'un seul mot qui contient un
+  point (`lea.martin`). Le filtre des pages vérifie toujours que le pseudo est
+  dans l'adresse ou le texte.
+- Une erreur ne fait perdre que son dork : la boucle passe au suivant. Seuls
+  un quota atteint ou un arrêt de l'enquête (délai, visiteur parti) arrêtent
+  la liste. La source est quand même marquée en échec dans `/dev`.
+
+## T37. Les listes de personnes des réseaux sont écartées
+
+Date : 2026-12-18
+
+Essai avec de vraies données le 2026-12-18 : le dork du nom sur les réseaux
+sociaux (T34) a montré une page Facebook qui liste les profils de toutes les
+personnes portant ce nom. Une telle page montre des inconnus, jamais le
+visiteur seul : c'est l'exposition de tiers que la règle de confidentialité
+interdit (`ARCHITECTURE.md`, section 2).
+
+| Option | Avantages | Inconvénients |
+| --- | --- | --- |
+| **Écarter les adresses des listes de personnes connues (retenu)** | Simple ; vaut pour tous les dorks ; un profil d'une seule personne reste. | Une liste d'un autre site, pas encore connue, passerait encore. |
+| Retirer le dork des réseaux sociaux | Plus aucune liste de ce dork. | Perd les profils des visiteurs à leur vrai nom. |
+| Ne garder qu'un profil (forme de l'adresse par réseau) | Plus strict. | Une règle par réseau à tenir à jour. |
+
+Adresses écartées : `facebook.com/public/` et `/directory/`,
+`linkedin.com/pub/dir/` et `/directory/`, `instagram.com/explore/`,
+`tiktok.com/discover` et `/search`. Une liste nouvelle trouvée pendant les
+essais est ajoutée à `PEOPLE_LISTS` (`src/server/providers/dorks.ts`).
+
+Un PDF qui liste des diplômés reste gardé : il cite le visiteur dans un
+document précis, et seuls son adresse et son titre sont montrés.
+
+## T38. Labo « Enquête sur Léo » : un faux compte de réseau social
 
 Date : 2026-12-09
 

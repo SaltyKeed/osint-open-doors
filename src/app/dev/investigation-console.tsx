@@ -6,6 +6,7 @@ import { CardsToConfirm } from "@/app/_search/cards-to-confirm";
 import { EMPTY_DRAFT, toInput } from "@/app/_search/form";
 import { searchView } from "@/app/_search/rounds";
 import { useSearch, type SearchStatus } from "@/app/_search/search-provider";
+import { SourceCredits } from "@/app/_search/source-credits";
 import type { Identifier } from "@/server/domain/identifier";
 import { summarize, type Urgency } from "@/shared/summary";
 import { FIELDS } from "./dev-console";
@@ -212,9 +213,7 @@ export function InvestigationConsole() {
           </div>
         )}
 
-        {findings.some((f) => f.sources.includes("searchch")) && (
-          <p className="text-xs">Données d&apos;annuaire : search.ch, Swisscom Directories AG</p>
-        )}
+        <SourceCredits findings={findings} className="text-xs" />
 
         {done && (
           <p>

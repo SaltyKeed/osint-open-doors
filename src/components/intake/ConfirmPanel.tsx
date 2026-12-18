@@ -5,12 +5,14 @@ import { useEffect, useRef } from "react";
 import { cardGroups, type Card, type CardGroupId } from "@/app/_search/cards";
 import { CardLine } from "@/app/_search/cards-to-confirm";
 import { useSearch } from "@/app/_search/search-provider";
+import { SourceCredits } from "@/app/_search/source-credits";
 import { Button } from "@/components/ui/button";
 
 const GROUP_TITLES: Record<CardGroupId, string> = {
   directory: "Dans l’annuaire : coche la tienne si elle y est",
   pages: "Pages web",
   accounts: "Comptes trouvés avec ton pseudo",
+  breaches: "Fuites qui contiennent ton pseudo : as-tu eu un compte sur ce site ?",
 };
 
 /**
@@ -54,6 +56,7 @@ export function ConfirmPanel({ cards }: { cards: readonly Card[] }) {
 
       <div className="mt-5 flex flex-col gap-3 border-t border-line-soft pt-5">
         <p className="text-[16px] text-muted">En cochant, tu confirmes que ces éléments sont à toi.</p>
+        <SourceCredits findings={cards.flatMap((card) => card.findings)} className="text-[14px] text-muted" />
         <div className="flex items-center gap-[18px]">
           <Button
             type="button"

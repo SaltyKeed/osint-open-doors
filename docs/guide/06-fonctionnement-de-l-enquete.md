@@ -6,9 +6,11 @@ quand il relance une recherche. Le détail complet est dans
 [CADRAGE.md](../CADRAGE.md), les sources dans [SOURCES.md](../SOURCES.md).
 
 État au 2026-11-25 : le modèle de données (issue #63), XposedOrNot sur le
-port `Source` (#64) et le moteur d'enquête (#65) sont en place. Huit
-sources sont branchées : XposedOrNot, Gravatar, Hudson Rock, GitHub, la
-recherche web Tavily (avec sa clé), l'annuaire search.ch (avec sa clé), WhatsMyName et la page de profil. Un téléphone saisi donne l'adresse et la
+port `Source` (#64) et le moteur d'enquête (#65) sont en place. Dix
+sources sont branchées : XposedOrNot, LeakCheck (fuites par email et par
+pseudo, T29), Gravatar, Hudson Rock, GitHub, la
+recherche web Tavily (avec sa clé), la recherche Google Serper (avec sa clé,
+pour l'email, le téléphone et les dorks du nom et du pseudo, T33, T34), l'annuaire search.ch (avec sa clé), WhatsMyName et la page de profil. Un téléphone saisi donne l'adresse et la
 ville ; un nom donne au plus 3 cartes « à confirmer » (T13). Les pseudos trouvés (par
 Gravatar ou GitHub) sont cherchés chez Hudson Rock, GitHub et WhatsMyName ;
 l'email public et le site d'un compte GitHub repartent aussi dans la file.
@@ -253,9 +255,11 @@ identifiants eux-mêmes ne sont jamais gardés.
 
 Pour une page web qui cite l'email ou le téléphone (I1), la valeur est
 l'adresse de la page, et `page` donne son titre. Le texte de la page n'est
-jamais gardé : il peut citer d'autres personnes. La recherche web coûte un
-crédit par appel, donc le moteur la limite à 10 recherches au premier tour et
-2 au deuxième.
+jamais gardé : il peut citer d'autres personnes. Pour un téléphone, une page dont
+l'extrait contient plus de 5 numéros est écartée : c'est un annuaire qui
+publie des plages de numéros, pas une page sur le visiteur (T25). La recherche web coûte un
+crédit par appel, donc le moteur la limite à 12 recherches au premier tour et
+2 au deuxième (T31).
 
 Quand la file est vide, le moteur lance l'étape « dorks » (T6, T11) : il
 appelle une fois la méthode facultative `dork` de la source avec le nom saisi,
@@ -265,7 +269,7 @@ envoie une liste fermée de requêtes à deux informations, par exemple
 gardée que si son titre ou son extrait contient les deux informations. Le genre
 du dork décide du niveau : « probable » pour le nom et une valeur confirmée,
 « probable » ou « à confirmer » pour un pseudo selon qu'il est rare, et « à
-confirmer » (trois cartes au plus) pour un nom et un mot-clé. Une page ne
+confirmer » (cinq cartes au plus, T34) pour un nom et un mot-clé. Une page ne
 donne aucun nouvel identifiant : il n'y a pas de rebond. Au deuxième tour,
 seuls les dorks sur une valeur confirmée pendant ce tour partent, ou sur la
 ville d'une carte d'annuaire que le visiteur vient de cocher (T20).
@@ -377,6 +381,6 @@ et « Ce qu'un attaquant pourrait faire de plus ».
 | `src/server/domain/source.ts` | Contrat commun à toutes les sources, erreur de quota |
 | `src/server/domain/evidence.ts` | Indices cohérents, rattachement, pseudo courant |
 | `src/server/investigation.ts` | Le moteur : file, rebonds, étape « dorks », événements envoyés en direct |
-| `src/server/providers/tavily/dorks.ts` | Liste fermée des dorks et filtre des deux informations |
+| `src/server/providers/dorks.ts` | Liste fermée des dorks, filtre des deux informations, envoi et relances, commun à Tavily et Serper (T33) |
 
 Chaque fichier a ses tests à côté (`*.test.ts`), avec des valeurs inventées.

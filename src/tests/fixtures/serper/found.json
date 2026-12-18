@@ -1,0 +1,18 @@
+{
+  "searchParameters": { "q": "\"Léa Martin\" filetype:pdf", "gl": "ch", "hl": "fr", "type": "search", "engine": "google" },
+  "organic": [
+    {
+      "title": "Diplômés 2025 - École exemple",
+      "link": "https://ecole.example/diplomes-2025.pdf",
+      "snippet": "Dupont Paul, Bienne. Martin Léa, Neuchâtel. Droz Loan, Tramelan.",
+      "position": 1
+    },
+    {
+      "title": "Rapport annuel",
+      "link": "https://autre.example/rapport.pdf",
+      "snippet": "Léa Dupont, Paul Martin et d'autres membres.",
+      "position": 2
+    }
+  ],
+  "credits": 1
+}

@@ -98,8 +98,8 @@
 
 **Files:**
 
-- Modify: `docs/DECISIONS.md` (T25), `docs/ARCHITECTURE.md` (arbre), `docs/guide/04-fichiers-du-projet.md`, `README.md` si la liste des labos y est
+- Modify: `docs/DECISIONS.md` (T38), `docs/ARCHITECTURE.md` (arbre), `docs/guide/04-fichiers-du-projet.md`, `README.md` si la liste des labos y est
 
-- [ ] T25 : contenu inventé, images générées par Enzo avec ChatGPT, réseau Clix, approches comparées (reprend la spec).
+- [ ] T38 : contenu inventé, images générées par Enzo avec ChatGPT, réseau Clix, approches comparées (reprend la spec).
 - [ ] `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, markdownlint sur `docs/`.
 - [ ] Scénario CDP : Tab jusqu'à une publication, Entrée ouvre, Échap rend le focus ; une story au clavier ; les 4 questions ; capture d'écran ; URL, stockage et console vides.

@@ -10,6 +10,12 @@ import data from "./wmn-data.json";
 /** Sites checked at the same time: fast, without looking like an attack on one network. */
 const CONCURRENCY = 30;
 
+/**
+ * WhatsMyName stops asking at this point and keeps what it has: past `callTimeoutMs` the engine
+ * would drop every answer. A first search after start can be slow (569 domains to resolve).
+ */
+export const WMN_DEADLINE_MS = 20_000;
+
 /** The list is checked once, when the server starts: a broken copy stops it with a clear error. */
 export const WMN_SITES = usableSites(wmnDataSchema.parse(data).sites);
 
@@ -61,10 +67,14 @@ async function inspect(input: Identifier, signal: AbortSignal): Promise<SourceIn
   const results: { site: string; result: SiteResult; og?: OgTags }[] = [];
   const records: SourceRecord[] = [];
   const queue = [...WMN_SITES];
+  // setTimeout rather than AbortSignal.timeout: the tests can move the clock.
+  const deadline = new AbortController();
+  const timer = setTimeout(() => deadline.abort(), WMN_DEADLINE_MS);
+  const checking = AbortSignal.any([signal, deadline.signal]);
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
-      for (let site = queue.shift(); site && !signal.aborted; site = queue.shift()) {
-        const { result, og } = await checkSite(site, input.value, signal);
+      for (let site = queue.shift(); site && !checking.aborted; site = queue.shift()) {
+        const { result, og } = await checkSite(site, input.value, checking);
         // The tags are kept for the dev console only for an account found.
         results.push({ site: site.name, result, ...(result === "found" && { og }) });
         // Address, displayed name and photo: nothing else of the page, and no new search (T7, T10).
@@ -73,7 +83,8 @@ async function inspect(input: Identifier, signal: AbortSignal): Promise<SourceIn
         }
       }
     }),
-  );
+  ).finally(() => clearTimeout(timer));
+  // Only the engine's own signal is an error; the deadline keeps the partial answer.
   if (signal.aborted) throw signal.reason;
   // Without one real answer the network is blocked: « nothing found » would be false (T20).
   if (results.every((r) => r.result === "unknown")) throw new Error("whatsmyname: no site answered");

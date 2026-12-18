@@ -247,8 +247,8 @@ par zod, fixtures inventées.
 | Source | Entrée | Remplit | Règles |
 | --- | --- | --- | --- |
 | LeakCheck (API publique) | `EMAIL`, `PSEUDO` | H1 : nom et date | 1 requête par seconde ; mention « Powered by LeakCheck » affichée. À confirmer par l'enseignant ; se retire en une ligne du registre |
-| Keybase | `PSEUDO` | A1 A5 C1 F2, rebonds `PROFIL` et `PSEUDO` | Comptes prouvés seulement ; la bio n'est pas gardée |
-| Chess.com | `PSEUDO` | A1 A5 C1 F2 | Un appel à la fois |
+| Keybase | `PSEUDO` | A1 A5 C1 F2, rebonds `PROFIL` et `PSEUDO` | Écarté (T26) |
+| Chess.com | `PSEUDO` | A1 A5 C1 F2 | Pas de source dédiée : déjà vérifié et lu par Maigret (T27) |
 
 Trois contraintes du moteur :
 

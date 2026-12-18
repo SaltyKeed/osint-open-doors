@@ -39,6 +39,8 @@ const SAN_FRANCISCO: Place = { city: "San Francisco", lat: 37.77, lon: -122.42 }
  */
 export const SERVICES: Readonly<Record<string, Service>> = {
   xposedornot: { name: "XposedOrNot", short: "XposedOrNot", receives: ["email"], takes: ["email"] },
+  // No arc: no reliable source found for its headquarters (SOURCES.md, section 12).
+  leakcheck: { name: "LeakCheck", short: "LeakCheck", receives: ["empreinte de l'email", "pseudo"], takes: ["email", "pseudo"] },
   gravatar: {
     name: "Gravatar",
     short: "Gravatar",
@@ -62,6 +64,13 @@ export const SERVICES: Readonly<Record<string, Service>> = {
     receives: ["email", "téléphone", "nom", "pseudo", "ville, employeur ou école trouvés"],
     takes: ["email", "tel", "nom", "pseudo"],
     place: { city: "New York", lat: 40.71, lon: -74.01 },
+  },
+  // No arc: no reliable source found for its headquarters.
+  serper: {
+    name: "Serper (recherche Google)",
+    short: "Serper",
+    receives: ["email", "téléphone", "nom", "pseudo"],
+    takes: ["email", "tel", "nom", "pseudo"],
   },
   searchch: {
     name: "search.ch",

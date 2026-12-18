@@ -119,8 +119,8 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 | ProxyNova COMB | Email, pseudo | Paires email et mot de passe | Compilation COMB, déjà incluse dans Snusbase | Gratuit | Doublon |
 | Revealer Pro | Email, pseudo | Fuites, infostealers (50 par jour), comptes | Son « énumération de comptes » est une technique exclue (`CADRAGE.md`, section 6.4) | 79.99 USD par mois | Doublon |
 | Leak-Lookup public | Comme l'API privée | Noms des fuites seulement | 10 recherches par jour, insuffisant pour 200 visiteurs | Gratuit | Doublon de l'API privée |
-| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place, seule source de fuites par email |
-| LeakCheck public | Email, pseudo | Nom et date des fuites | Deuxième liste de fuites gratuite à côté de XposedOrNot, et recherche par pseudo | Gratuit, 1 requête par seconde | Nouveau (lot 6, #68, en réserve) |
+| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place ; LeakCheck public s'y ajoute (T29) |
+| LeakCheck public | Email, pseudo | Nom et date des fuites | Deuxième liste de fuites gratuite à côté de XposedOrNot, et recherche par pseudo. `GET https://leakcheck.io/api/public?check=…` : empreinte SHA-256 de l'email (24 caractères) ou pseudo ; lien « Powered by LeakCheck » affiché | Gratuit, sans clé, 1 requête par seconde | En place (T29), en attente de l'accord de l'enseignant (#62) |
 | IPQS | Email | Liste des fuites | Couvert par XposedOrNot et LeakCheck public | Gratuit | Doublon |
 | Catalogue XposedOrNot | aucune | Description de 801 fuites | Moins complet que le catalogue HIBP (1052) | Gratuit | Doublon |
 
@@ -147,7 +147,7 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 | Libravatar | `GET https://seccdn.libravatar.org/avatar/{hash}?d=404` | Photo | A5 | aucun | Gratuit | Nouveau |
 | GitHub | `GET https://api.github.com/search/commits?q=author-email:{email}` puis `GET https://api.github.com/users/{login}` (3 comptes au plus) | Compte qui a commité avec cet email : nom, photo, email public, ville, employeur, dépôts, pseudo X, site. La bio et les messages de commit ne sont pas gardés ; les comptes fictifs de GitHub (`invalid-email-address`, `ghost`) comptent comme « aucun compte » | A1 A5 B1 C1 E1 E3 F1 F2 F3 | `PSEUDO` `EMAIL` `DOMAINE` | Gratuit ; jeton optionnel (`GITHUB_TOKEN`) : sans jeton, 60 appels par heure et 10 recherches par minute par adresse IP | En place |
 | Clés PGP | `GET https://keys.openpgp.org/vks/v1/by-email/{email}` | Nom et autres emails de la clé | A1 B1 | `EMAIL` | Gratuit | Prototype |
-| Keybase | `GET https://keybase.io/_/api/1.0/user/lookup.json?…` | Comptes prouvés (GitHub, domaine, réseaux) | F1 F2 F3 | `PSEUDO` `PROFIL` `DOMAINE` | Gratuit | Prototype |
+| Keybase | `GET https://keybase.io/_/api/1.0/user/lookup.json?…` | Comptes prouvés (GitHub, domaine, réseaux) | F1 F2 F3 | `PSEUDO` `PROFIL` `DOMAINE` | Gratuit | Écarté (T26) : presque abandonné depuis 2020, peu de jeunes y ont un compte ; l'existence du compte reste vérifiée par WhatsMyName |
 | Domaine de l'email | Calcul local, puis RDAP (section 8) si ce n'est pas un webmail | Organisation (école, employeur) | E1 D1 | `ORGA` `DOMAINE` | Gratuit | Nouveau |
 
 ## 3. Comptes liés au pseudo
@@ -156,7 +156,7 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 
 | Source | Appel | Renvoie | Remplit | Rebonds | Accès | Statut |
 | --- | --- | --- | --- | --- | --- | --- |
-| WhatsMyName (`wmn-data.json`) | Copie figée dans le dépôt (projet archivé le 2026-11-09 ; CC BY-SA 4.0, Micah Hoffman et contributeurs), puis une requête par site sur l'adresse du profil. 569 sites sur 691 : sans sites pour adultes, sans protection anti-robot, sans `POST` (T7) | Compte trouvé, absent ou inconnu (code HTTP et texte de la page, les deux exigés). Pour un compte trouvé : son adresse, et le nom affiché (la partie avant la première parenthèse ou le premier séparateur du titre) et la photo `https` si la page les publie (balises `og:title` et `og:image`, ou `author_name` et `thumbnail_url` d'une réponse oEmbed comme celle de TikTok, T10) ; rien d'autre de la page n'est gardé | A1 A5 F2 | aucun (T7) | Gratuit | En place |
+| WhatsMyName (`wmn-data.json`) | Copie figée dans le dépôt (projet archivé le 2026-11-09 ; CC BY-SA 4.0, Micah Hoffman et contributeurs), puis une requête par site sur l'adresse du profil. 569 sites sur 691 : sans sites pour adultes, sans protection anti-robot, sans `POST` (T7) | Compte trouvé, absent ou inconnu (code HTTP et texte de la page, les deux exigés). Arrêt à 20 secondes avec les comptes déjà trouvés (T25). Pour un compte trouvé : son adresse, et le nom affiché (la partie avant la première parenthèse ou le premier séparateur du titre) et la photo `https` si la page les publie (balises `og:title` et `og:image`, ou `author_name` et `thumbnail_url` d'une réponse oEmbed comme celle de TikTok, T10) ; rien d'autre de la page n'est gardé | A1 A5 F2 | aucun (T7) | Gratuit | En place |
 | Page de profil (`profile-page`) | Pour un compte confirmé par le visiteur : un `GET` sur l'adresse du profil, 512 Ko au plus, trois redirections au plus suivies à la main. Seulement les domaines de la liste WhatsMyName (un compte de la liste Maigret est lu par la source `maigret`, T15), résolus vers des adresses publiques (sinon le serveur pourrait ouvrir n'importe quelle adresse, T10) | Nom affiché (`og:title`), photo (`og:image`) et bio (`og:description`), dont seuls les adresses `http(s)` et les emails sont gardés, au plus « probable » (une bio cite d'autres personnes) | A1 A5 | `PROFIL` `EMAIL` (T10) | Gratuit | En place |
 | Maigret (`maigret/sites.json`) | Service Python du compose, joignable seulement par le site (T15). `POST /search` avec le pseudo : 1876 sites figés (Maigret 0.6.7, sans sites pour adultes, de rencontre ou de jeux d'argent, sans site protégé sauf réseau social vérifié, sans faux positif mesuré, sans adresse d'API ni page de recherche, #114). `POST /profile` avec un compte coché : Maigret vérifie ce seul site, l'adresse reçue n'est jamais ouverte | Comptes trouvés : adresse, nom, photo, lieu ; pour un compte coché, aussi les emails et adresses de la bio (« probable » au plus) | A1 A5 C1 F2 | `PROFIL` `EMAIL` (bio d'un compte coché, T10) | Gratuit (MIT) | En place |
 
@@ -172,7 +172,7 @@ la réponse est plus sûre et donne plus de champs.
 | Codeberg | `GET https://codeberg.org/api/v1/users/{pseudo}` | Nom, lieu, site | A1 C1 F2 | Gratuit | Prototype |
 | Mastodon | `GET https://mastodon.social/api/v1/accounts/lookup?acct={pseudo}` | Nom, bio, liens, date | A1 F2 | Gratuit | Prototype |
 | Bluesky | `GET https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={pseudo}` | Nom, bio, photo, date | A1 A5 F2 | Gratuit | Prototype |
-| Chess.com | `GET https://api.chess.com/pub/player/{pseudo}` | Nom, pays, ville, date d'inscription | A1 C1 F2 G2 | Gratuit | Prototype |
+| Chess.com | `GET https://api.chess.com/pub/player/{pseudo}` | Nom, pays, ville, date d'inscription | A1 C1 F2 G2 | Gratuit | Pas de source dédiée : vérifié par Maigret, qui lit le nom, la photo et la ville dans la réponse de l'API (T27) |
 | Lichess | `GET https://lichess.org/api/user/{pseudo}` | Bio, pays, date | F2 G2 | Gratuit | Prototype |
 | Minecraft | `GET https://api.mojang.com/users/profiles/minecraft/{pseudo}` | Existence du compte | F2 G2 | Gratuit | Prototype |
 | Scratch | `GET https://api.scratch.mit.edu/users/{pseudo}` | Pays, bio, date | F2 G2 | Gratuit | Prototype |
@@ -197,7 +197,8 @@ recherche : titre et extrait de la page publique.
 
 | Source | Appel | Accès | Statut |
 | --- | --- | --- | --- |
-| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone, puis les dorks ci-dessous ; 10 recherches au premier tour, 2 au deuxième (T5, T11), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
+| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone (pour un téléphone, une page dont l'extrait contient plus de 5 numéros est un annuaire et est écartée, T25), puis les dorks ci-dessous ; 12 recherches au premier tour, 2 au deuxième (T5, T11, T31), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
+| Serper | `POST https://google.serper.dev/search`, en-tête `X-API-KEY`, `gl=ch`, `hl=fr`, 10 résultats (1 crédit). L'email, le téléphone et les dorks du nom et du pseudo ; les listes de sites deviennent des opérateurs `site:` ; un pseudo qui ressemble à un nom de domaine part sans guillemets, refusé sinon par l'offre gratuite (T36) ; 16 recherches par enquête au plus (T33, T34) | 2500 recherches gratuites une seule fois, sans carte bancaire (`SERPER_API_KEY`) ; sans clé, Tavily fait tous les dorks | En place (T33), en attente de l'accord de l'enseignant (#62) |
 | Brave Search API | `GET https://api.search.brave.com/res/v1/web/search?q=…`, en-tête `X-Subscription-Token` | 5 USD par 1000 requêtes, 5 USD offerts par mois, carte bancaire exigée | Écarté (T5, T14) : payant |
 | Google Custom Search | API JSON | Fermée aux nouveaux clients, arrêt le 2027-01-01 (le mois de la démo) | Écarté |
 
@@ -213,11 +214,18 @@ Nom » entre guillemets.
 | Nom et ville confirmée | `"{nom}" "{C1}"` | aucun | I1 |
 | Nom et employeur confirmé | `"{nom}" "{E1}"` | aucun | E1 |
 | Nom et école ou organisation confirmée | `"{nom}" "{D1}"` ou `"{nom}" "{ORGA}"` | aucun | D1 |
-| Pseudo | `"{pseudo}" site:instagram.com OR site:tiktok.com OR site:facebook.com` (sans cantons : une page de profil les cite rarement) | adresse sur ces trois sites | F2 |
+| Pseudo | `"{pseudo}" site:instagram.com OR site:tiktok.com OR site:facebook.com OR site:strava.com OR site:twitch.tv OR site:youtube.com OR site:reddit.com` (sans cantons : une page de profil les cite rarement, T27) | adresse sur ces sept sites | F2 |
+| Pseudo rare | `"{pseudo}"` seul, sans cantons (T34) | pseudo dans l'adresse ou le texte | I1 |
+| Nom | `"{nom}" filetype:pdf`, cantons romands ajoutés, avant les autres dorks du nom (T30, T32, T35) | aucun | I3 |
+| Nom, nom de famille d'abord | `"{nom} {prénom}"`, cantons romands ajoutés (T34) | aucun | G1, G3 ou I3 selon le site ou le fichier, sinon I1 |
 | Nom | `"{nom}" site:linkedin.com/in`, cantons romands ajoutés | adresse sur `linkedin.com` | F2 |
-| Nom | `"{nom}" club OR résultats OR classement`, cantons romands ajoutés | aucun | G1 |
-| Nom | `"{nom}"`, cantons romands ajoutés | Presse suisse : arcinfo.ch, rts.ch, 20min.ch, lenouvelliste.ch, laliberte.ch, tdg.ch, 24heures.ch, lecourrier.ch (`include_domains`) | G3 |
-| Nom | `"{nom}" filetype:pdf`, cantons romands ajoutés | aucun | I3 |
+| Nom | `"{nom}"`, sans cantons (T27, T34) | Résultats sportifs : datasport.com, football.ch, swiss-athletics.ch, swiss-ski.ch, swimrankings.net (`include_domains`) | G1 |
+| Nom | `"{nom}"`, sans cantons (T34) | Presse suisse : arcinfo.ch, rts.ch, 20min.ch, lenouvelliste.ch, laliberte.ch, tdg.ch, 24heures.ch, lecourrier.ch, rfj.ch, lqj.ch, journaldujura.ch, rtn.ch (`include_domains`) | G3 |
+| Nom | `"{nom}" site:instagram.com OR site:tiktok.com OR site:facebook.com`, sans cantons (T34) | adresse sur ces trois sites | F2 |
+
+Une page qui liste les personnes d'un réseau portant ce nom n'est jamais gardée
+(T37) : `facebook.com/public/` et `/directory/`, `linkedin.com/pub/dir/`,
+`instagram.com/explore/`, `tiktok.com/discover` et `/search`.
 
 Les cantons romands sont `(Neuchâtel OR Vaud OR Genève OR Fribourg OR Valais OR
 Jura)`. Un dork qui les contient et ne garde aucune page est relancé une fois
@@ -228,9 +236,9 @@ son nom ; le dork du pseudo, seulement s'il a saisi un pseudo.
 En place (T5, T6, T11) : l'email, le téléphone et les dorks ci-dessus. Les
 opérateurs `site:` et `filetype:` donnent des résultats avec l'API réelle
 (essai du 2026-11-27). `include_domains` (presse) n'a encore rien donné pour le
-panel : pas encore prouvé. Pas encore codés : les filtres sport et
-clubs par domaine, les variantes d'initiale du nom et le nom seul sans autre
-information.
+panel : pas encore prouvé. Le filtre sport (T27) trouve des pages de
+résultats individuelles (essai du 2026-12-16). Pas encore codés : les
+variantes d'initiale du nom et le nom seul sans autre information.
 
 ## 5. Annuaires et registres suisses
 
@@ -287,8 +295,8 @@ XposedOrNot en plus. Depuis T14, les choix payants sont écartés.
 | Présence dans les fuites récentes | Écarté (T14). Choix d'avant : Have I Been Pwned Core 1 (D23) | Clé payante. |
 | Infostealers et combolists | Hudson Rock (gratuit) ; LeakRadar Enterprise (D24) écarté (T14) | Hudson Rock est gratuit ; LeakRadar est payant et renvoie des mots de passe. |
 | Présentation des fuites | Catalogue HIBP | Description et logo de chaque fuite trouvée. |
-| Liste des fuites par email, gratuite | XposedOrNot (T1) | Gratuit et déjà en place ; seule source de fuites par email (T14). |
-| Moteur de recherche | Tavily (T5) ; Brave écarté (T14) | Tavily a une offre gratuite sans carte bancaire ; Brave exige une carte bancaire. |
+| Liste des fuites par email, gratuite | XposedOrNot (T1), LeakCheck public (T29) | Gratuits ; LeakCheck cherche aussi par pseudo. |
+| Moteur de recherche | Tavily (T5), Serper pour les dorks du nom et du pseudo (T33) ; Brave écarté (T14) | Offres gratuites sans carte bancaire ; Brave exige une carte bancaire. |
 | Géolocalisation d'IP | Écarté (T14). Choix d'avant : ip-api.com | Les adresses IP venaient des fiches de fuites, écartées. |
 | Intelligence X, Google Custom Search | Écartés | Hors budget ; API fermée le 2027-01-01. Autres sources écartées : section 1.4. |
 
@@ -324,6 +332,7 @@ vérification réelle (T15). Ces arcs suivent l'état de Maigret.
 | Tavily | New York | [Insight Partners, levée de fonds de Tavily](https://www.insightpartners.com/ideas/tavily-raises-25-million-to-power-the-internet-of-agents/) |
 | search.ch | Zurich, Swisscom Directories AG | [À propos de search.ch](https://search.ch/about.fr.html) |
 | XposedOrNot | Pas d'arc : aucune source sûre trouvée. Une copie de sa page LinkedIn indique Chennai (Inde), sans confirmation. | Aucune |
+| LeakCheck | Pas d'arc : aucune source sûre trouvée (T29). | Aucune |
 | Facebook (Maigret) | Menlo Park, siège de Meta | [Meta Platforms, Wikipedia](https://en.wikipedia.org/wiki/Meta_Platforms) |
 | YouTube (Maigret) | San Bruno | [YouTube, Wikipedia](https://en.wikipedia.org/wiki/YouTube) |
 | Twitter (Maigret) | Bastrop (Texas), siège de X Corp. depuis 2024 | [X Corp., Wikipedia](https://en.wikipedia.org/wiki/X_Corp.) |

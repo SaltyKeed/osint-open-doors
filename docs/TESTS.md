@@ -38,7 +38,7 @@ Date : 9.12.2026. Testé par Tiago sur le PC de l'école, avec
 
 A1. Cartes de la recherche web pour un nom courant. Avec un prénom et un nom
 seuls, les dorks de mot-clé (LinkedIn, club, presse, PDF) montrent jusqu'à
-3 cartes « à confirmer ». C'est l'exception décidée en T6 et T11, donc le
+3 cartes « à confirmer » (5 depuis T34). C'est l'exception décidée en T6 et T11, donc le
 comportement est conforme. Mais quand l'annuaire compte beaucoup de personnes
 de ce nom (98 pour le cas 4), ces pages concernent presque sûrement des
 inconnus. Piste à trancher : ne pas lancer les dorks de mot-clé quand
