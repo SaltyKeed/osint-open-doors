@@ -14,8 +14,10 @@ Une source payante ne peut revenir que par une nouvelle décision dans
 | Service | Recherche | Limite |
 | --- | --- | --- |
 | XposedOrNot | Fuites par email | Renvoie seulement le nom des fuites, 100 requêtes par jour par IP |
+| LeakCheck (API publique) | Fuites par email et par pseudo | Sans clé, 1 requête par seconde, lien « Powered by LeakCheck » obligatoire |
 | search.ch | Annuaire par téléphone ou nom | Quota mensuel à confirmer, 4 requêtes par enquête |
-| Tavily | Recherche web et presse | 1000 crédits par mois, 12 recherches par enquête au plus (environ 80 enquêtes) |
+| Tavily | Recherche web : email, téléphone, dorks avec une valeur confirmée | 1000 crédits par mois, 14 recherches par enquête au plus (environ 70 enquêtes complètes, T31) |
+| Serper | Recherche Google : email, téléphone, dorks du nom et du pseudo (T33, T34) | 2500 recherches une seule fois, 16 par enquête au plus (environ 150 enquêtes complètes) |
 
 Les autres sources (Gravatar, GitHub, Hudson Rock, WhatsMyName, Maigret) sont
 gratuites. Le détail est dans `SOURCES.md`.

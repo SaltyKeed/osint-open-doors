@@ -5,7 +5,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { searchView } from "@/app/_search/rounds";
 import { useSearch } from "@/app/_search/search-provider";
+import { SourceCredits } from "@/app/_search/source-credits";
 import type { Finding } from "@/server/domain/finding";
+import type { DataCategory } from "@/server/domain/types";
 import { Panel, PanelTitle } from "@/components/site/panel";
 import { buttonVariants } from "@/components/ui/button";
 import { textLink } from "@/components/ui/styles";
@@ -24,6 +26,18 @@ const URGENCY: Record<Urgency, { label: string; tone: string }> = {
   urgent: { label: "Urgent", tone: "text-danger" },
   important: { label: "Important", tone: "text-accent-text" },
   review: { label: "À revoir", tone: "text-muted" },
+};
+
+const DATA_LABELS: Record<DataCategory, string> = {
+  email: "email",
+  password: "mot de passe",
+  phone: "téléphone",
+  name: "nom",
+  address: "adresse",
+  birthdate: "date de naissance",
+  username: "pseudo",
+  ip: "adresse IP",
+  other: "autres",
 };
 
 const themeOf = (action: Action): ThemeId | undefined => THEMES.find((t) => t.fields.includes(action.field))?.id;
@@ -59,6 +73,12 @@ function FindingLine({ finding, action }: { finding: Finding; action: Action | u
           </a>
         )}
       </div>
+      {finding.breach && (
+        // LeakCheck gives the categories for all its breaches together, not breach by breach (T29).
+        <p className="text-[15px] text-danger">
+          Données exposées : {finding.breach.dataTypes.map((d) => DATA_LABELS[d]).join(", ") || "non précisées"}
+        </p>
+      )}
       <p className="text-[14px] text-muted">Trouvé grâce à : {foundThrough(finding)}</p>
     </li>
   );
@@ -81,7 +101,7 @@ function ThemePanel({ theme, actions }: { theme: ThemeView; actions: readonly Ac
               <span key={i} className={cn("size-2.5 rounded-full", i < theme.filled ? "bg-accent" : "bg-line-strong")} />
             ))}
           </span>
-          {theme.filled} sur {theme.searchable}
+          {theme.filled} type{theme.filled > 1 ? "s" : ""} d’info sur {theme.searchable}
         </span>
       </div>
       <ul className="flex flex-col gap-3">
@@ -289,9 +309,7 @@ export function ResultsView(): ReactNode {
         </ul>
       </details>
 
-      {findings.some((f) => f.sources.includes("searchch")) && (
-        <p className="text-[14px] text-muted">Données d’annuaire : search.ch, Swisscom Directories AG</p>
-      )}
+      <SourceCredits findings={findings} className="text-[14px] text-muted" />
     </div>
   );
 }

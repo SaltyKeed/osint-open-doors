@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import found from "@/tests/fixtures/tavily/found.json";
-import { phoneFormats, toRecords } from "./mapper";
-import { tavilyResponseSchema } from "./schema";
+import { tavilyResponseSchema } from "./tavily/schema";
+import { phoneFormats, toRecords } from "./web-pages";
 
 describe("toRecords", () => {
   it("keeps only the pages that really cite the identifier, with their address and title", () => {

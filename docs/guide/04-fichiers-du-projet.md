@@ -67,6 +67,7 @@ src/
 │   │   ├── form.ts
 │   │   ├── cards.ts
 │   │   ├── cards-to-confirm.tsx
+│   │   ├── source-credits.tsx
 │   │   ├── idle.ts
 │   │   └── ndjson.ts
 │   ├── labos/
@@ -106,15 +107,22 @@ src/
 │       │   ├── client.ts
 │       │   ├── schema.ts
 │       │   └── mapper.ts
+│       ├── leakcheck/
+│       │   └── (mêmes fichiers)
 │       ├── gravatar/
 │       │   └── (mêmes fichiers)
 │       ├── hudsonrock/
 │       │   └── (mêmes fichiers)
 │       ├── github/
 │       │   └── (mêmes fichiers)
-│       ├── tavily/
-│       │   ├── (mêmes fichiers)
-│       │   └── dorks.ts          ← liste des dorks et filtre des deux informations
+│       ├── dorks.ts              ← liste des dorks, filtre des deux informations, envoi et relances (T33)
+│       ├── web-pages.ts          ← pages qui citent un email ou un téléphone (T34)
+│       ├── tavily/               ← recherche web
+│       │   ├── index.ts
+│       │   ├── client.ts
+│       │   └── schema.ts
+│       ├── serper/               ← recherche Google : email, téléphone, dorks du nom et du pseudo (T33, T34)
+│       │   └── (mêmes fichiers)
 │       ├── searchch/
 │       │   ├── index.ts
 │       │   ├── client.ts
@@ -153,6 +161,7 @@ src/
     ├── fixtures/xposedornot/
     ├── fixtures/gravatar/
     ├── fixtures/hudsonrock/
+    ├── fixtures/leakcheck/
     ├── fixtures/github/
     ├── fixtures/tavily/
     ├── fixtures/searchch/
@@ -171,14 +180,16 @@ src/
   `_search/idle.ts`).
 - `osint/` affiche les résultats, en lecture seule (`results-view.tsx`) : le
   bilan, les six thèmes avec les valeurs masquées et leur bouton « voir »
-  (`masked-value.tsx`), le plan d'action avec les liens vers les labos
+  (`masked-value.tsx`, absent quand rien n'est masqué, comme le nom d'une
+  fuite), les données exposées sous chaque fuite, le plan d'action avec les liens vers les labos
   (`next-steps.tsx`), puis « Ce qu'un attaquant ferait de plus » (T24).
 - `_search/` contient la recherche du visiteur. Le `_` dit à Next.js que ce
   dossier n'est pas une adresse. `search-provider.tsx` garde l'état dans la mise
   en page, `form.ts` décrit le brouillon de la saisie, `run-search.ts` envoie la requête et lit
   le flux (avec `ndjson.ts`), `rounds.ts` prépare le deuxième tour et `cards.ts`
-  regroupe les constats « à confirmer » en cartes, puis les cartes en trois
-  groupes (annuaire, pages web, comptes).
+  regroupe les constats « à confirmer » en cartes, puis les cartes en quatre
+  groupes (annuaire, pages web, comptes, fuites). `source-credits.tsx` affiche
+  les mentions demandées par search.ch et LeakCheck.
 - `labos/page.tsx` affiche une carte par entrée de `labos.ts`. Pour ajouter un
   labo : [Créer un labo](07-creer-un-labo.md).
 - `globals.css` importe Tailwind CSS et définit les jetons du design :

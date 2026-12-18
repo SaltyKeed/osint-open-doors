@@ -81,6 +81,8 @@ export type DorkKind = "value" | "pseudo" | "keyword";
 export interface DorkContext {
   /** The NOM typed by the visitor, never one found by a source (T1). */
   name?: string;
+  /** The same name, last name first ("Martin Léa"): lists of graduates and results are written this way (T34). */
+  reversedName?: string;
   values: Partial<Record<"C1" | "E1" | "D1" | "ORGA", string[]>>;
   pseudo?: { value: string; rare: boolean };
   /** Second round: only the dorks about a value confirmed during this round (T9). */
@@ -115,6 +117,11 @@ export interface Source {
   sitesChecked?: number;
   /** Paid by the request (web search): the engine stops calling it after this many calls in one investigation. */
   maxCallsPerInvestigation?: number;
+  /**
+   * The source only says that a breach holds the identifier (LeakCheck, T29): found by a rare pseudo, the
+   * breach becomes a card to confirm (« As-tu eu un compte sur ce site ? »), as an account address does.
+   */
+  existenceOnly?: boolean;
   /** Replaces the 8 seconds per call of the engine, for a source that checks many sites (T7). */
   callTimeoutMs?: number;
   investigate(input: Identifier, signal: AbortSignal): Promise<SourceRecord[]>;

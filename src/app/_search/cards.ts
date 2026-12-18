@@ -94,19 +94,20 @@ export function cardCities(cards: readonly Card[], ticked: ReadonlySet<string>):
   return [...new Set(cities)].filter((city) => city.length <= MAX_CITY_LENGTH).slice(0, MAX_CITIES);
 }
 
-export type CardGroupId = "directory" | "pages" | "accounts";
+export type CardGroupId = "directory" | "pages" | "accounts" | "breaches";
 
 /**
  * The cards in three groups, from the easiest to recognize to the hardest (T24): directory entries, web pages
- * found by a dork, accounts found by the pseudo. Empty groups are left out.
+ * found by a dork, accounts found by the pseudo, then breaches found by the pseudo (T29). Empty groups are left out.
  */
 export function cardGroups(cards: readonly Card[]): { id: CardGroupId; cards: Card[] }[] {
   const groupOf = (card: Card): CardGroupId => {
     if (card.findings.some((f) => f.page)) return "pages";
     if (card.findings.some((f) => f.field === "F2")) return "accounts";
+    if (card.findings.some((f) => f.field === "H1")) return "breaches";
     return "directory";
   };
-  return (["directory", "pages", "accounts"] as const)
+  return (["directory", "pages", "accounts", "breaches"] as const)
     .map((id) => ({ id, cards: cards.filter((card) => groupOf(card) === id) }))
     .filter((group) => group.cards.length > 0);
 }

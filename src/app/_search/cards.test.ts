@@ -152,4 +152,9 @@ describe("cardGroups", () => {
   it("leaves out an empty group", () => {
     expect(cardGroups(cardsToConfirm(account)).map((g) => g.id)).toEqual(["accounts"]);
   });
+
+  it("puts the breaches found by the pseudo last, in a group of their own (T29)", () => {
+    const leak = finding({ field: "H1", value: "ExampleShop", sources: ["leakcheck"], card: "H1:exampleshop" });
+    expect(cardGroups(cardsToConfirm([leak, ...account])).map((g) => g.id)).toEqual(["accounts", "breaches"]);
+  });
 });

@@ -24,6 +24,8 @@ describe("nameSideBySide", () => {
   it.each([
     ["Résultats : Léa Martin, 2e", "Léa Martin"],
     ["MARTIN Léa (Neuchâtel)", "Lea Martin"],
+    // A list of graduates in a press review PDF: last name first, then the town (T32).
+    ["Dupont Paul, Bienne. Da Costa Martin Léa, Tramelan. Droz Loan, Tramelan.", "Léa Da Costa Martin"],
     // Last name first, as on a Datasport page; the last name has several words.
     ["De Almeida Costa Léa - Course de Noël", "Léa De Almeida Costa"],
   ])("%s holds %s side by side", (text, name) => expect(nameSideBySide(text, name)).toBe(true));

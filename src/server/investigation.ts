@@ -7,7 +7,7 @@ import { isRarePseudo } from "@/server/domain/pseudo";
 import { SourceQuotaError, type DorkContext, type DorkResult, type Source, type SourceRecord } from "@/server/domain/source";
 
 /** Most web searches of one source in an investigation (spec of the dorks), for the timeout of the dork step. */
-const MAX_DORK_SEARCHES = 10;
+const MAX_DORK_SEARCHES = 12;
 
 /** What the engine tells the screen while it works (T4). */
 export type InvestigationEvent =
@@ -38,12 +38,14 @@ export interface InvestigationOptions {
   alreadyConfirmed?: readonly Identifier[];
   /** Cities (C1) of the directory cards the visitor ticked (T20). */
   confirmedCities?: readonly string[];
+  /** The typed name, last name first, for a dork (T34). */
+  reversedName?: string;
 }
 
 export async function* investigate(
   inputs: readonly Identifier[],
   sources: readonly Source[],
-  { signal, callTimeoutMs = 8000, alreadySearched = [], alreadyConfirmed = [], confirmedCities = [] }: InvestigationOptions,
+  { signal, callTimeoutMs = 8000, alreadySearched = [], alreadyConfirmed = [], confirmedCities = [], reversedName }: InvestigationOptions,
 ): AsyncGenerator<InvestigationEvent> {
   const queue: QueueItem[] = [];
   /** Identifiers already queued, so that each one is searched once. */
@@ -160,7 +162,7 @@ export async function* investigate(
       const maxCalls = secondRound ? Math.min(left, ROUND_TWO_DORK_CALLS) : left;
       if (!source.dork || quotaReached.has(source.id) || maxCalls <= 0) continue;
       const context: DorkContext = {
-        ...(nameInput && { name: nameInput.value }),
+        ...(nameInput && { name: nameInput.value, ...(reversedName && { reversedName }) }),
         values: Object.fromEntries(
           Object.entries(dorkValues).filter(([, set]) => set.size > 0).map(([field, set]) => [field, [...set]]),
         ),
@@ -238,7 +240,7 @@ export async function* investigate(
       queried: { type: queried.type, confidence: item.confidence },
       linkedToConfirmed: isLinkedToConfirmed(record, confirmedKeys),
       rarePseudo: queried.type === "PSEUDO" && isRarePseudo(queried.value) && !commonPseudo,
-      existenceCheck: source.sitesChecked !== undefined,
+      existenceCheck: source.sitesChecked !== undefined || source.existenceOnly === true,
       coherentHints: isDirectory ? 0 : countHints(record, confirmedValues),
       fewHomonyms: record.homonyms !== undefined && record.homonyms <= MAX_HOMONYMS,
     });
@@ -252,8 +254,9 @@ export async function* investigate(
     const aboutVisitor = record.about === "subject";
     // An account to confirm sends only its address (F2): the name and photo of a stranger never become a
     // finding of their own, they travel inside the F2 details (T10). Only a directory card sends all its fields.
-    const fields =
-      confidence === "to_confirm" && !isDirectory && !record.dork ? record.fields.filter((f) => f.field === "F2") : record.fields;
+    // A breach card keeps its name (H1): a breach name and its date say nothing about a person (T29).
+    const kept = (f: SourceRecord["fields"][number]) => f.field === "F2" || (source.existenceOnly === true && f.field === "H1");
+    const fields = confidence === "to_confirm" && !isDirectory && !record.dork ? record.fields.filter(kept) : record.fields;
     // The findings of one card to confirm share a key: the visitor confirms them together (T13). An account is
     // identified by its address; a directory entry gets a number, because two homonyms can share name and city.
     const first = fields[0];

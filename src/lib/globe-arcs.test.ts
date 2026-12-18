@@ -62,10 +62,12 @@ describe("sourcesFor", () => {
   it("lists every service that receives the fields, with its real name and city", () => {
     const sources = sourcesFor(new Set(["pseudo"]), [done("github")]);
     expect(sources).toEqual([
+      { id: "leakcheck", name: "LeakCheck", city: undefined, state: "on" },
       { id: "hudsonrock", name: "Hudson Rock", city: "Tel Aviv", state: "on" },
       { id: "github", name: "GitHub", city: "San Francisco", state: "done" },
       { id: "whatsmyname", name: "569 sites de la liste WhatsMyName", city: undefined, state: "on" },
       { id: "tavily", name: "Tavily", city: "New York", state: "on" },
+      { id: "serper", name: "Serper (recherche Google)", city: undefined, state: "on" },
       { id: "maigret", name: "Maigret, 1876 sites", city: undefined, state: "on" },
     ]);
   });
