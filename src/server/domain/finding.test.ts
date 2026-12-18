@@ -161,3 +161,14 @@ describe("findingKey: account addresses", () => {
     expect(merged[0]?.sources).toEqual(["whatsmyname", "maigret"]);
   });
 });
+
+describe("findingKey: breach names (T29)", () => {
+  it("is the same breach whatever the case and the final domain extension", () => {
+    expect(findingKey("H1", "ExampleShop")).toBe(findingKey("H1", "exampleshop.com"));
+    expect(findingKey("H1", "Example Shop")).toBe(findingKey("H1", "example shop.co"));
+  });
+
+  it("keeps two different breaches apart", () => {
+    expect(findingKey("H1", "ExampleShop")).not.toBe(findingKey("H1", "ExampleStore.com"));
+  });
+});

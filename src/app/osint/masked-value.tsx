@@ -14,7 +14,8 @@ export function MaskedValue({ finding }: { finding: Finding }): ReactNode {
   const [shown, setShown] = useState(false);
   const { field, value } = finding;
 
-  let content: ReactNode = maskValue(field, value);
+  const masked = maskValue(field, value);
+  let content: ReactNode = masked;
   if (shown && field === "A5" && isWebAddress(value)) {
     content = (
       // A plain <img>, as in the cards: the photo comes from a site we do not know in advance (T10).
@@ -35,19 +36,22 @@ export function MaskedValue({ finding }: { finding: Finding }): ReactNode {
     <span className="inline-flex min-w-0 flex-wrap items-center gap-2">
       <span className="break-all">{content}</span>
       {finding.confidence === "probable" && <span className="rounded-full border border-line-strong px-2 py-0.5 font-sans text-[13px] text-label">probable</span>}
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        aria-pressed={shown}
-        // The field in the name: a page with twenty "Montrer" buttons is useless with a screen reader.
-        aria-label={`${shown ? "Cacher" : "Montrer"} : ${FIELD_LABELS[field].toLowerCase()}`}
-        onClick={() => setShown(!shown)}
-        className="h-8 font-sans"
-      >
-        {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-        {shown ? "cacher" : "voir"}
-      </Button>
+      {/* Nothing to reveal when the value is never masked (a breach name, an infection date). */}
+      {masked !== value && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          aria-pressed={shown}
+          // The field in the name: a page with twenty "Montrer" buttons is useless with a screen reader.
+          aria-label={`${shown ? "Cacher" : "Montrer"} : ${FIELD_LABELS[field].toLowerCase()}`}
+          onClick={() => setShown(!shown)}
+          className="h-8 font-sans"
+        >
+          {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          {shown ? "cacher" : "voir"}
+        </Button>
+      )}
     </span>
   );
 }

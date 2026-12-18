@@ -9,12 +9,14 @@ La partie OSINT est un outil d'enquête. Un volontaire saisit
 ses propres informations (email, téléphone, pseudo, nom et prénom) sur un PC
 de l'école. L'outil rebondit d'une information à l'autre et reconstitue sa
 fiche de vie à partir de ce qui est public et légal, avec un plan d'action
-(`docs/DECISIONS.md`, T1). Aujourd'hui, huit sources sont branchées :
-XposedOrNot (fuites liées à un email), Gravatar (profil public lié à un
+(`docs/DECISIONS.md`, T1). Aujourd'hui, onze sources sont branchées :
+XposedOrNot (fuites liées à un email), LeakCheck (fuites liées à un email
+ou un pseudo), Gravatar (profil public lié à un
 email), Hudson Rock (ordinateur infecté par un logiciel espion), GitHub
 (compte et projets liés à un email ou un pseudo), Tavily (pages web qui
-citent l'email ou le téléphone, avec une clé), search.ch (adresse et ville
-d'un numéro de téléphone, personnes d'un nom, avec une clé), WhatsMyName
+citent l'email ou le téléphone, avec une clé), Serper (recherche Google des
+pages qui citent le nom ou le pseudo, avec une clé, T33), search.ch (adresse
+et ville d'un numéro de téléphone, personnes d'un nom, avec une clé), WhatsMyName
 (comptes qui portent un pseudo, sur 569 sites), Maigret (comptes qui portent
 un pseudo, sur 1876 sites, avec nom, photo et ville ; seulement avec Docker)
 et la page de profil (nom, photo et liens d'un compte que le visiteur a

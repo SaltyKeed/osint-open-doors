@@ -22,7 +22,7 @@ function fake(
   return { id, accepts, investigate: vi.fn(async (input: Identifier, signal: AbortSignal) => respond(input, signal)), inspect: vi.fn(), ...extra };
 }
 
-async function run(inputs: Identifier[], sources: Source[], options: { signal?: AbortSignal; callTimeoutMs?: number; alreadySearched?: Identifier[]; alreadyConfirmed?: Identifier[]; confirmedCities?: string[] } = {}) {
+async function run(inputs: Identifier[], sources: Source[], options: { signal?: AbortSignal; callTimeoutMs?: number; alreadySearched?: Identifier[]; alreadyConfirmed?: Identifier[]; confirmedCities?: string[]; reversedName?: string } = {}) {
   const events: InvestigationEvent[] = [];
   for await (const event of investigate(inputs, sources, { signal: options.signal ?? new AbortController().signal, ...options })) {
     events.push(event);
@@ -197,6 +197,30 @@ describe("investigate", () => {
     ]);
     expect(ofType(events, "lead")).toEqual([]);
     expect(ofType(events, "done")[0]?.hidden).toEqual({ possible: 0, namesake: 0 });
+  });
+
+  describe("breaches found by a source that only says they exist (T29)", () => {
+    const pseudo: Identifier = { type: "PSEUDO", value: "lmartin_06" };
+    const breach = { domain: null, year: 2019, dataTypes: [], records: null, verified: false };
+    const leaks = fake("leaks", ["EMAIL", "PSEUDO"], () => [record({ fields: [{ field: "H1", value: "ExampleShop", breach }] })], {
+      existenceOnly: true,
+    });
+
+    it("asks the visitor about a breach found by a rare pseudo, with the breach name", async () => {
+      const findings = ofType(await run([pseudo], [leaks]), "finding").map((e) => e.finding);
+      expect(findings).toEqual([expect.objectContaining({ field: "H1", value: "ExampleShop", confidence: "to_confirm", card: "H1:exampleshop", breach })]);
+    });
+
+    it("hides a breach found by a common pseudo", async () => {
+      const events = await run([{ type: "PSEUDO", value: "lea" }], [leaks]);
+      expect(ofType(events, "finding")).toEqual([]);
+      expect(ofType(events, "done")[0]?.hidden.possible).toBe(1);
+    });
+
+    it("confirms a breach found by the email the visitor typed", async () => {
+      const findings = ofType(await run([email], [leaks]), "finding").map((e) => e.finding);
+      expect(findings).toEqual([expect.objectContaining({ field: "H1", confidence: "confirmed" })]);
+    });
   });
 
   describe("name and photo read on a found account (T10)", () => {
@@ -565,6 +589,12 @@ describe("dorks", () => {
     });
   });
 
+  it("gives the name last name first when the request has it (T34)", async () => {
+    const source = web(none);
+    await run([name], [source], { reversedName: "Martin Léa" });
+    expect(contextOf(source)[0]).toMatchObject({ name: "Léa Martin", reversedName: "Martin Léa" });
+  });
+
   it("says the pseudo is not rare when it exists on too many sites", async () => {
     const source = web(none);
     const sites = fake("p", ["PSEUDO"], () => [record({}), record({})], { sitesChecked: 5 });
@@ -599,21 +629,25 @@ describe("dorks", () => {
     expect(ofType(common, "finding")[0]?.finding).toMatchObject({ confidence: "to_confirm", card: expect.any(String) });
   });
 
-  it("keyword dork: three cards to confirm that keep their field, the fourth page is counted", async () => {
+  it("keyword dork: five cards to confirm that keep their field, the sixth page is counted (T34)", async () => {
     const records = [
       page("keyword", "G1", "https://club.example/1"),
       page("keyword", "G3", "https://rts.ch/2"),
       page("keyword", "I3", "https://exemple.ch/3.pdf"),
-      page("keyword", "G1", "https://club.example/4"),
+      page("keyword", "I1", "https://exemple.ch/4"),
+      page("keyword", "F2", "https://www.instagram.com/5"),
+      page("keyword", "G1", "https://club.example/6"),
     ];
-    const events = await run([name], [web({ calls: 4, records })]);
+    const events = await run([name], [web({ calls: 6, records })]);
     const found = ofType(events, "finding").map((e) => e.finding);
     expect(found.map((f) => [f.field, f.confidence, f.page?.title])).toEqual([
       ["G1", "to_confirm", "Léa Martin - Page"],
       ["G3", "to_confirm", "Léa Martin - Page"],
       ["I3", "to_confirm", "Léa Martin - Page"],
+      ["I1", "to_confirm", "Léa Martin - Page"],
+      ["F2", "to_confirm", "Léa Martin - Page"],
     ]);
-    expect(new Set(found.map((f) => f.card)).size).toBe(3);
+    expect(new Set(found.map((f) => f.card)).size).toBe(5);
     expect(ofType(events, "done")[0]?.hidden.possible).toBe(1);
   });
 

@@ -1,5 +1,5 @@
 import type { SourceRecord } from "@/server/domain/source";
-import type { TavilyResponse } from "./schema";
+import type { FoundPage } from "./dorks";
 
 /** "+41791234567" → the three ways a Swiss number is written on a web page. */
 export function phoneFormats(phone: string): string[] {
@@ -24,7 +24,7 @@ const MAX_NUMBERS = 5;
  * `dropNumberLists`, for a phone search: a page listing many numbers only shows the visitor's
  * number among its neighbours (telefonforsaljare.nu, mirrors on cloudfront.net).
  */
-export function toRecords(raw: TavilyResponse, forms: string[], { dropNumberLists = false } = {}): SourceRecord[] {
+export function toRecords(raw: { results: readonly FoundPage[] }, forms: string[], { dropNumberLists = false } = {}): SourceRecord[] {
   const wanted = forms.map((f) => f.toLowerCase());
   return raw.results
     .filter((r) => {

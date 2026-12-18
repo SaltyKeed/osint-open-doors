@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "found": 3,
+  "fields": ["username", "first_name", "password"],
+  "sources": [
+    { "name": "ExampleShop.com", "date": "2019-07" },
+    { "name": "Forum Exemple (2021)", "date": "2020-11" },
+    { "name": "Jeux Exemple", "date": "" }
+  ]
+}

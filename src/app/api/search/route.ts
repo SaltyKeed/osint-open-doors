@@ -48,6 +48,7 @@ export async function POST(request: Request): Promise<Response> {
     alreadySearched: followUp.data.searched,
     alreadyConfirmed: followUp.data.alreadyConfirmed,
     confirmedCities: followUp.data.confirmedCities,
+    ...(query.data.name && { reversedName: `${query.data.name.last} ${query.data.name.first}` }),
   });
   return new Response(toNdjson(events), {
     headers: { ...NO_STORE, "Content-Type": "application/x-ndjson" },

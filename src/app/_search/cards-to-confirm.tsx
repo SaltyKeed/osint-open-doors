@@ -40,7 +40,7 @@ export function CardsToConfirm({ button }: { button: string }): ReactNode {
   );
 }
 
-/** One card with its checkbox: an account, a web page or a directory entry. Shared by /dev and the welcome screen. */
+/** One card with its checkbox: an account, a web page, a breach or a directory entry. Shared by /dev and the welcome screen. */
 export function CardLine({ card, id }: { card: Card; id: string }): ReactNode {
   const { ticked, toggle } = useSearch();
   // An account (F2) or a web page found by a dork (G1, G3, I3...): both show an address to open.
@@ -86,6 +86,12 @@ export function CardLine({ card, id }: { card: Card; id: string }): ReactNode {
             ) : (
               <span className="font-mono text-[15px] text-text-2">{account.value}</span>
             )}
+          </>
+        ) : valueOf("H1") ? (
+          // A breach found by the pseudo (T29): its name and year, nothing about a person.
+          <>
+            <span className="font-semibold">{valueOf("H1")}</span>
+            {card.findings[0]?.breach?.year && <span className="text-text-2">{card.findings[0].breach.year}</span>}
           </>
         ) : (
           <>

@@ -6,6 +6,7 @@ beforeEach(() => {
   vi.resetModules();
   // Invented keys, so that the registry holds the sources that need one.
   vi.stubEnv("TAVILY_API_KEY", "test-key");
+  vi.stubEnv("SERPER_API_KEY", "test-key");
   vi.stubEnv("SEARCH_CH_API_KEY", "test-key");
   vi.stubEnv("MAIGRET_URL", "http://maigret:8000");
 });

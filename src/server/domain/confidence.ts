@@ -8,7 +8,7 @@ export const CONFIDENCE_LEVELS = ["confirmed", "probable", "to_confirm", "possib
 export const MAX_HOMONYMS = 3;
 
 /** At most this many web pages found by a keyword dork are shown as cards to confirm (T6). */
-export const MAX_PAGE_CARDS = 3;
+export const MAX_PAGE_CARDS = 5;
 
 /** Web searches left to the dorks about a value confirmed in the second round (T11). */
 export const ROUND_TWO_DORK_CALLS = 2;

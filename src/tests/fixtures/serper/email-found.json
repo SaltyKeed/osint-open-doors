@@ -1,0 +1,18 @@
+{
+  "searchParameters": { "q": "\"lea.martin@exemple.ch\"", "gl": "ch", "hl": "fr", "type": "search", "engine": "google" },
+  "organic": [
+    {
+      "title": "Contact du club",
+      "link": "https://club.example/contact",
+      "snippet": "Pour s'inscrire, écrire à lea.martin@exemple.ch avant le 1er mars.",
+      "position": 1
+    },
+    {
+      "title": "Annuaire des membres",
+      "link": "https://autre.example/membres",
+      "snippet": "Une page qui ne cite pas l'adresse.",
+      "position": 2
+    }
+  ],
+  "credits": 1
+}

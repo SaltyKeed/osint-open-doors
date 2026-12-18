@@ -119,8 +119,8 @@ l'apport unique, le prix et, quand c'est possible, la couverture mesurée.
 | ProxyNova COMB | Email, pseudo | Paires email et mot de passe | Compilation COMB, déjà incluse dans Snusbase | Gratuit | Doublon |
 | Revealer Pro | Email, pseudo | Fuites, infostealers (50 par jour), comptes | Son « énumération de comptes » est une technique exclue (`CADRAGE.md`, section 6.4) | 79.99 USD par mois | Doublon |
 | Leak-Lookup public | Comme l'API privée | Noms des fuites seulement | 10 recherches par jour, insuffisant pour 200 visiteurs | Gratuit | Doublon de l'API privée |
-| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place, seule source de fuites par email |
-| LeakCheck public | Email, pseudo | Nom et date des fuites | Deuxième liste de fuites gratuite à côté de XposedOrNot, et recherche par pseudo | Gratuit, 1 requête par seconde | Nouveau (lot 6, #68, en réserve) |
+| XposedOrNot | Email | Liste des fuites | Couvert par HIBP Core, qui est payant | Gratuit | Gardé (T1, T14) : gratuit et déjà en place ; LeakCheck public s'y ajoute (T29) |
+| LeakCheck public | Email, pseudo | Nom et date des fuites | Deuxième liste de fuites gratuite à côté de XposedOrNot, et recherche par pseudo. `GET https://leakcheck.io/api/public?check=…` : empreinte SHA-256 de l'email (24 caractères) ou pseudo ; lien « Powered by LeakCheck » affiché | Gratuit, sans clé, 1 requête par seconde | En place (T29), en attente de l'accord de l'enseignant (#62) |
 | IPQS | Email | Liste des fuites | Couvert par XposedOrNot et LeakCheck public | Gratuit | Doublon |
 | Catalogue XposedOrNot | aucune | Description de 801 fuites | Moins complet que le catalogue HIBP (1052) | Gratuit | Doublon |
 
@@ -197,7 +197,8 @@ recherche : titre et extrait de la page publique.
 
 | Source | Appel | Accès | Statut |
 | --- | --- | --- | --- |
-| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone (pour un téléphone, une page dont l'extrait contient plus de 5 numéros est un annuaire et est écartée, T25), puis les dorks ci-dessous ; 10 recherches au premier tour, 2 au deuxième (T5, T11), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
+| Tavily | `POST https://api.tavily.com/search`, profondeur `basic` (1 crédit), `exact_match`, sans réponse générée ni texte des pages. Email et téléphone (pour un téléphone, une page dont l'extrait contient plus de 5 numéros est un annuaire et est écartée, T25), puis les dorks ci-dessous ; 12 recherches au premier tour, 2 au deuxième (T5, T11, T31), pays `switzerland` | 1000 crédits gratuits par mois sans carte bancaire (`TAVILY_API_KEY`), gratuit pour les étudiants (à demander), puis 0.008 USD par crédit | En place |
+| Serper | `POST https://google.serper.dev/search`, en-tête `X-API-KEY`, `gl=ch`, `hl=fr`, 10 résultats (1 crédit). L'email, le téléphone et les dorks du nom et du pseudo ; les listes de sites deviennent des opérateurs `site:` ; un pseudo qui ressemble à un nom de domaine part sans guillemets, refusé sinon par l'offre gratuite (T36) ; 16 recherches par enquête au plus (T33, T34) | 2500 recherches gratuites une seule fois, sans carte bancaire (`SERPER_API_KEY`) ; sans clé, Tavily fait tous les dorks | En place (T33), en attente de l'accord de l'enseignant (#62) |
 | Brave Search API | `GET https://api.search.brave.com/res/v1/web/search?q=…`, en-tête `X-Subscription-Token` | 5 USD par 1000 requêtes, 5 USD offerts par mois, carte bancaire exigée | Écarté (T5, T14) : payant |
 | Google Custom Search | API JSON | Fermée aux nouveaux clients, arrêt le 2027-01-01 (le mois de la démo) | Écarté |
 
@@ -214,10 +215,17 @@ Nom » entre guillemets.
 | Nom et employeur confirmé | `"{nom}" "{E1}"` | aucun | E1 |
 | Nom et école ou organisation confirmée | `"{nom}" "{D1}"` ou `"{nom}" "{ORGA}"` | aucun | D1 |
 | Pseudo | `"{pseudo}" site:instagram.com OR site:tiktok.com OR site:facebook.com OR site:strava.com OR site:twitch.tv OR site:youtube.com OR site:reddit.com` (sans cantons : une page de profil les cite rarement, T27) | adresse sur ces sept sites | F2 |
+| Pseudo rare | `"{pseudo}"` seul, sans cantons (T34) | pseudo dans l'adresse ou le texte | I1 |
+| Nom | `"{nom}" filetype:pdf`, cantons romands ajoutés, avant les autres dorks du nom (T30, T32, T35) | aucun | I3 |
+| Nom, nom de famille d'abord | `"{nom} {prénom}"`, cantons romands ajoutés (T34) | aucun | G1, G3 ou I3 selon le site ou le fichier, sinon I1 |
 | Nom | `"{nom}" site:linkedin.com/in`, cantons romands ajoutés | adresse sur `linkedin.com` | F2 |
-| Nom | `"{nom}"`, sans cantons (T27) | Résultats sportifs : datasport.com, football.ch, swiss-athletics.ch, swiss-ski.ch, swimrankings.net (`include_domains`) | G1 |
-| Nom | `"{nom}"`, cantons romands ajoutés | Presse suisse : arcinfo.ch, rts.ch, 20min.ch, lenouvelliste.ch, laliberte.ch, tdg.ch, 24heures.ch, lecourrier.ch (`include_domains`) | G3 |
-| Nom | `"{nom}" filetype:pdf`, cantons romands ajoutés | aucun | I3 |
+| Nom | `"{nom}"`, sans cantons (T27, T34) | Résultats sportifs : datasport.com, football.ch, swiss-athletics.ch, swiss-ski.ch, swimrankings.net (`include_domains`) | G1 |
+| Nom | `"{nom}"`, sans cantons (T34) | Presse suisse : arcinfo.ch, rts.ch, 20min.ch, lenouvelliste.ch, laliberte.ch, tdg.ch, 24heures.ch, lecourrier.ch, rfj.ch, lqj.ch, journaldujura.ch, rtn.ch (`include_domains`) | G3 |
+| Nom | `"{nom}" site:instagram.com OR site:tiktok.com OR site:facebook.com`, sans cantons (T34) | adresse sur ces trois sites | F2 |
+
+Une page qui liste les personnes d'un réseau portant ce nom n'est jamais gardée
+(T37) : `facebook.com/public/` et `/directory/`, `linkedin.com/pub/dir/`,
+`instagram.com/explore/`, `tiktok.com/discover` et `/search`.
 
 Les cantons romands sont `(Neuchâtel OR Vaud OR Genève OR Fribourg OR Valais OR
 Jura)`. Un dork qui les contient et ne garde aucune page est relancé une fois
@@ -287,8 +295,8 @@ XposedOrNot en plus. Depuis T14, les choix payants sont écartés.
 | Présence dans les fuites récentes | Écarté (T14). Choix d'avant : Have I Been Pwned Core 1 (D23) | Clé payante. |
 | Infostealers et combolists | Hudson Rock (gratuit) ; LeakRadar Enterprise (D24) écarté (T14) | Hudson Rock est gratuit ; LeakRadar est payant et renvoie des mots de passe. |
 | Présentation des fuites | Catalogue HIBP | Description et logo de chaque fuite trouvée. |
-| Liste des fuites par email, gratuite | XposedOrNot (T1) | Gratuit et déjà en place ; seule source de fuites par email (T14). |
-| Moteur de recherche | Tavily (T5) ; Brave écarté (T14) | Tavily a une offre gratuite sans carte bancaire ; Brave exige une carte bancaire. |
+| Liste des fuites par email, gratuite | XposedOrNot (T1), LeakCheck public (T29) | Gratuits ; LeakCheck cherche aussi par pseudo. |
+| Moteur de recherche | Tavily (T5), Serper pour les dorks du nom et du pseudo (T33) ; Brave écarté (T14) | Offres gratuites sans carte bancaire ; Brave exige une carte bancaire. |
 | Géolocalisation d'IP | Écarté (T14). Choix d'avant : ip-api.com | Les adresses IP venaient des fiches de fuites, écartées. |
 | Intelligence X, Google Custom Search | Écartés | Hors budget ; API fermée le 2027-01-01. Autres sources écartées : section 1.4. |
 
@@ -324,6 +332,7 @@ vérification réelle (T15). Ces arcs suivent l'état de Maigret.
 | Tavily | New York | [Insight Partners, levée de fonds de Tavily](https://www.insightpartners.com/ideas/tavily-raises-25-million-to-power-the-internet-of-agents/) |
 | search.ch | Zurich, Swisscom Directories AG | [À propos de search.ch](https://search.ch/about.fr.html) |
 | XposedOrNot | Pas d'arc : aucune source sûre trouvée. Une copie de sa page LinkedIn indique Chennai (Inde), sans confirmation. | Aucune |
+| LeakCheck | Pas d'arc : aucune source sûre trouvée (T29). | Aucune |
 | Facebook (Maigret) | Menlo Park, siège de Meta | [Meta Platforms, Wikipedia](https://en.wikipedia.org/wiki/Meta_Platforms) |
 | YouTube (Maigret) | San Bruno | [YouTube, Wikipedia](https://en.wikipedia.org/wiki/YouTube) |
 | Twitter (Maigret) | Bastrop (Texas), siège de X Corp. depuis 2024 | [X Corp., Wikipedia](https://en.wikipedia.org/wiki/X_Corp.) |
