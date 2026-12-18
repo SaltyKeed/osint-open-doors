@@ -141,7 +141,7 @@ describe("keepsPage", () => {
     expect(keepsPage(social, ctx.name, { url: "https://fr-fr.facebook.com/directory/people/L", title })).toBe(false);
     expect(keepsPage(social, ctx.name, { url: "https://www.instagram.com/explore/search/keyword/?q=lea", title })).toBe(false);
     expect(keepsPage(social, ctx.name, { url: "https://www.tiktok.com/discover/lea-martin", title })).toBe(false);
-    const linkedIn = dorks.find((d) => d.site?.includes("linkedin.com"))!;
+    const linkedIn = keywordDork("F2", "linkedin.com");
     expect(keepsPage(linkedIn, ctx.name, { url: "https://ch.linkedin.com/pub/dir/Léa/Martin", title: "Léa Martin - LinkedIn" })).toBe(false);
     // A profile of one person stays.
     expect(keepsPage(social, ctx.name, { url: "https://www.facebook.com/lea.martin.42", title: "Léa Martin | Facebook" })).toBe(true);
